@@ -1,6 +1,6 @@
 # KosKu — Find a Kos Near Campus
 
-An Android app that helps students find a **kos** (an Indonesian boarding house, usually a furnished room rented monthly) near their campus that matches their **campus area, kos type, budget, and preferred facilities**. Users get recommendations, save favorites, and send rental requests directly from the app.
+An Android app that helps students find a **kos** (an Indonesian boarding house, usually a furnished room rented monthly) near their campus that matches their **campus area, kos type, budget, and preferred facilities**. Anyone can browse kos as a guest; after signing up, users get personal recommendations, save favorites, and send rental requests directly from the app.
 
 Final Project, Mobile Application Development, Semester 2026-1.
 
@@ -17,10 +17,14 @@ New students usually look for a kos by asking friends or walking around the neig
 
 ## Features
 
+- **Browse as a guest**: the app opens on Home without an account; every kos, search, and kos details are open to everyone
+- **Sign in only when needed**: saving a kos, sending a rental request, or opening Saved / Bookings / Profile asks a guest to sign in or sign up, then continues the action they started (like checkout in an online shop)
+- **Stay signed in**: the session is kept in SharedPreferences, so a returning user goes straight to their personal Home
 - **Sign up and sign in** (passwords are stored as SHA-256 hashes)
 - **Kos preferences** in the sign-up form: campus area, kos type, facilities, and maximum budget
 - **Automatic recommendations**, sorted by how many wanted facilities each kos has
-- **Search and filter** by name/address and kos type (Male / Female / Mixed)
+- **Search and filter** by name/address and kos type (Male / Female / Mixed), plus "Within budget" and "My area" for signed-in users
+- **Floating bottom navigation**: Home, Search, Saved, Bookings, Profile
 - **Kos details**: facilities, description, rooms left, owner contact, open the location in Maps, call the owner
 - **Favorites**: save kos you like
 - **Rental request**: pick a move-in date, rental period (long-stay discount), and payment method
@@ -31,7 +35,7 @@ New students usually look for a kos by asking friends or walking around the neig
 
 | Requirement | Implementation |
 |---|---|
-| Intent & Activity | 9 Activities. Explicit Intents to move between screens and pass data (`EXTRA_KOS_ID`, `EXTRA_EDIT_MODE`). Implicit Intents to open Maps (`geo:`) and the phone app (`ACTION_DIAL`). |
+| Intent & Activity | 10 Activities. Explicit Intents to move between screens and pass data (`EXTRA_KOS_ID`, `EXTRA_EDIT_MODE`). Login is opened for a result (Activity Result API) and returns `RESULT_OK` so the screen that asked can finish the guest's action. Implicit Intents to open Maps (`geo:`) and the phone app (`ACTION_DIAL`). |
 | Form: Text input | Name, email, phone number (`RegisterActivity`), note (`BookingFormActivity`) |
 | Form: Password | Password + confirm password (`RegisterActivity`), sign in (`LoginActivity`) |
 | Form: Spinner | Campus area (`RegisterActivity`) |
@@ -45,18 +49,17 @@ All required form components are in **one form**: the sign-up form in `RegisterA
 ## App flow
 
 ```
-Splash ──► Login ──► Register (main form)
-             │            │
-             ▼            ▼
-           Home (recommendations, search, filter)
-             │
-   ┌─────────┼──────────────┬──────────────┐
-   ▼         ▼              ▼              ▼
-Kos detail  Favorites   My bookings      Profile
-   │                        ▲              │
-   ▼                        │              ▼
-Rental request form ────────┘      Edit profile (Register in edit mode)
+Splash ──► Home ◄──── bottom navigation ────► Search · Saved · Bookings · Profile
+            │                                    │
+            ▼                                    ▼
+        Kos detail ── Save / Request to rent ── (guest?) ──► Login ──► Register (main form)
+            │                                                   │            │
+            │        ◄──────── RESULT_OK: the action continues ─┴────────────┘
+            ▼
+   Rental request form ──► Bookings            Profile ──► Edit profile (Register in edit mode)
 ```
+
+Guests get "Popular kos" on Home. Signed-in users get "For you": the kos that match the preferences from the sign-up form.
 
 ## Tech stack
 
@@ -75,7 +78,8 @@ app/src/main/java/com/example/kosku/
 ├── SplashActivity.java        opening screen, checks the login session
 ├── LoginActivity.java         sign in
 ├── RegisterActivity.java      MAIN FORM: sign up + edit profile
-├── MainActivity.java          home: recommendations, search, filter
+├── MainActivity.java          home: popular kos (guest) or personal matches
+├── SearchActivity.java        search by name/street, type and budget filters
 ├── DetailKosActivity.java     kos details, favorite, Maps, phone call
 ├── BookingFormActivity.java   rental request form
 ├── BookingListActivity.java   my bookings, cancel, delete
@@ -85,7 +89,9 @@ app/src/main/java/com/example/kosku/
 ├── data/                      DatabaseHelper, KosSeeder, SessionManager
 ├── model/                     User, Kos, Booking, Facilities
 └── util/                      KosMatcher, PriceCalculator, FormatUtils,
-                               PasswordUtils, KosImageHelper, SystemBars
+                               PasswordUtils, KosImageHelper, SystemBars,
+                               BottomNav (floating tab bar),
+                               SignInPrompt (sign in only when needed)
 ```
 
 ## Database schema
@@ -104,7 +110,7 @@ Creating a booking and decreasing `rooms_available` run in one **transaction**, 
 1. Clone this repository and open the folder in Android Studio (**File → Open**).
 2. Wait for the Gradle sync to finish.
 3. Choose an emulator or a phone, then click **Run ▶**.
-4. Create an account with **Sign up**. Choose the *Kemanggisan* area and the *Male* type to see example recommendations.
+4. Browse as a guest, then tap **Save** on a kos. Choose **Create an account**, pick the *Kemanggisan* area and the *Male* type, and you return to the same kos, already saved. Home now shows your matches.
 
 Run the unit tests (recommendation logic, pricing, and formatting) with:
 
@@ -112,9 +118,11 @@ Run the unit tests (recommendation logic, pricing, and formatting) with:
 ./gradlew testDebugUnitTest
 ```
 
-## Using real kos photos
+## Design
 
-Each kos currently shows a building illustration in a different color. To use a real photo, put an image in `app/src/main/res/drawable/` named `kos_<id>`, for example `kos_1.jpg` for the kos with id 1. The app uses it automatically.
+The interface uses Material Components 3 with a custom theme: the Figtree typeface (SIL Open Font License, `res/font/`), a white background with one blue action color, pill-shaped buttons, and a floating bottom navigation bar.
+
+Kos photos are in `app/src/main/res/drawable-nodpi/` as `kos_<id>.jpg` (for example `kos_1.jpg` for the kos with id 1) and are loaded by name in `KosImageHelper`. A kos without a photo falls back to a colored illustration. The photos come from Unsplash under the [Unsplash License](https://unsplash.com/license); sources are listed in [PHOTO_CREDITS.md](PHOTO_CREDITS.md). All kos names, owners, and prices are fictional.
 
 ## License
 

@@ -10,8 +10,8 @@ Two members, two parts. Every file has **one owner**, so the Pull Request can be
 ## Member 1: Foundation & Account
 
 **Activities**
-- `SplashActivity.java`: opening screen, checks the login session
-- `LoginActivity.java`: sign in
+- `SplashActivity.java`: opening screen, always continues to Home (guests can browse)
+- `LoginActivity.java`: sign in, opened for a result when a guest needs an account
 - `RegisterActivity.java`: **main form** (all required components) + edit-profile mode
 - `ProfileActivity.java`: profile, preferences, sign out
 
@@ -20,6 +20,9 @@ Two members, two parts. Every file has **one owner**, so the Pull Request can be
 - `data/SessionManager.java`: stores the signed-in user (SharedPreferences)
 - `model/User.java`, `model/Facilities.java`
 - `util/PasswordUtils.java` (SHA-256 hash), `util/FormatUtils.java` (money and date formatting), `util/SystemBars.java` (status bar colors)
+- `util/SignInPrompt.java`: runs an account action now, or after the guest signs in
+- `util/BottomNav.java`: floating bottom navigation shared by the five main screens
+- `SearchActivity.java` + `activity_search.xml`: search and filters (added in the UI redesign)
 
 **Resources**
 - `AndroidManifest.xml`, all Gradle files
@@ -34,6 +37,7 @@ Two members, two parts. Every file has **one owner**, so the Pull Request can be
 - Budget SeekBar: `progress × 100,000 + 500,000`
 - One Activity with two modes, switched by the `EXTRA_EDIT_MODE` Intent extra
 - Why passwords are stored as a hash instead of plain text
+- Guest mode: Login is started with `registerForActivityResult`; on success it calls `setResult(RESULT_OK)` and `finish()`, and the waiting action (save, request to rent) runs
 
 ## Member 2: Kos & Booking
 
