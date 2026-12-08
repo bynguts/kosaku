@@ -14,22 +14,22 @@ import static org.junit.Assert.assertTrue;
 public class FormatUtilsTest {
 
     @Test
-    public void rupiahUsesDotSeparator() {
-        assertEquals("Rp1.500.000", FormatUtils.rupiah(1_500_000));
+    public void rupiahUsesThousandSeparator() {
+        assertEquals("Rp1,500,000", FormatUtils.rupiah(1_500_000));
         assertEquals("Rp500", FormatUtils.rupiah(500));
-        assertEquals("-Rp435.000", FormatUtils.rupiah(-435_000));
+        assertEquals("-Rp435,000", FormatUtils.rupiah(-435_000));
     }
 
     @Test
     public void distanceInMetersOrKilometers() {
         assertEquals("350 m", FormatUtils.distance(350));
-        assertEquals("1,2 km", FormatUtils.distance(1200));
+        assertEquals("1.2 km", FormatUtils.distance(1200));
     }
 
     @Test
-    public void dbDateIsShownInIndonesian() {
+    public void dbDateIsShownReadable() {
         assertEquals("15 Jan 2027", FormatUtils.displayDate("2027-01-15"));
-        assertEquals("3 Agu 2027", FormatUtils.displayDate("2027-08-03"));
+        assertEquals("3 Aug 2027", FormatUtils.displayDate("2027-08-03"));
     }
 
     @Test

@@ -13,7 +13,7 @@
         android:orientation="vertical"
         android:paddingBottom="24dp">
 
-        <!-- Header hijau -->
+        <!-- Green header -->
         <LinearLayout
             android:id="@+id/header"
             android:layout_width="match_parent"
@@ -93,7 +93,7 @@
                 tools:text="081234567890" />
         </LinearLayout>
 
-        <!-- Statistik -->
+        <!-- Stats -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -169,7 +169,7 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Preferensi -->
+        <!-- Preferences -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

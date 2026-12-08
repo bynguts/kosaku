@@ -5,8 +5,8 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
 /**
- * Password tidak disimpan apa adanya di database, tapi di-hash dengan SHA-256.
- * Saat login, password yang diketik di-hash lagi lalu dibandingkan.
+ * Passwords are never stored as plain text in the database; they are hashed with SHA-256.
+ * On login, the typed password is hashed again and compared.
  */
 public final class PasswordUtils {
 
@@ -22,7 +22,7 @@ public final class PasswordUtils {
             }
             return hex.toString();
         } catch (NoSuchAlgorithmException e) {
-            // SHA-256 selalu tersedia di Android, jadi ini tidak akan terjadi.
+            // SHA-256 is always available on Android, so this never happens.
             throw new IllegalStateException(e);
         }
     }

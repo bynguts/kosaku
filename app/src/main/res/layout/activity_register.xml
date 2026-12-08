@@ -41,7 +41,7 @@
                 android:text="@string/register_subtitle"
                 android:textAppearance="@style/TextAppearance.KosKu.Body" />
 
-            <!-- ================= Data akun ================= -->
+            <!-- ================= Account details ================= -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -142,7 +142,7 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- ================= Preferensi kos ================= -->
+            <!-- ================= Kos preferences ================= -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -209,25 +209,25 @@
                         android:orientation="horizontal">
 
                         <RadioButton
-                            android:id="@+id/radioPutra"
+                            android:id="@+id/radioMale"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="@string/type_putra" />
+                            android:text="@string/type_male" />
 
                         <RadioButton
-                            android:id="@+id/radioPutri"
+                            android:id="@+id/radioFemale"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="@string/type_putri" />
+                            android:text="@string/type_female" />
 
                         <RadioButton
-                            android:id="@+id/radioCampur"
+                            android:id="@+id/radioMixed"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="@string/type_campur" />
+                            android:text="@string/type_mixed" />
                     </RadioGroup>
 
                     <TextView
@@ -268,25 +268,25 @@
                         android:text="@string/facility_wifi" />
 
                     <CheckBox
-                        android:id="@+id/cbKmDalam"
+                        android:id="@+id/cbBathroom"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_columnWeight="1"
-                        android:text="@string/facility_km_dalam" />
+                        android:text="@string/facility_bathroom" />
 
                     <CheckBox
-                        android:id="@+id/cbParkir"
+                        android:id="@+id/cbParking"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_columnWeight="1"
-                        android:text="@string/facility_parkir" />
+                        android:text="@string/facility_parking" />
 
                     <CheckBox
-                        android:id="@+id/cbDapur"
+                        android:id="@+id/cbKitchen"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_columnWeight="1"
-                        android:text="@string/facility_dapur" />
+                        android:text="@string/facility_kitchen" />
 
                     <CheckBox
                         android:id="@+id/cbLaundry"
@@ -317,7 +317,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:textAppearance="@style/TextAppearance.KosKu.Price"
-                            tools:text="Rp2.000.000" />
+                            tools:text="Rp2,000,000" />
                     </LinearLayout>
 
                     <SeekBar
@@ -342,7 +342,7 @@
                             android:layout_weight="1"
                             android:textColor="@color/text_hint"
                             android:textSize="12sp"
-                            tools:text="Rp500.000" />
+                            tools:text="Rp500,000" />
 
                         <TextView
                             android:id="@+id/tvBudgetMax"
@@ -350,7 +350,7 @@
                             android:layout_height="wrap_content"
                             android:textColor="@color/text_hint"
                             android:textSize="12sp"
-                            tools:text="Rp5.000.000" />
+                            tools:text="Rp5,000,000" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

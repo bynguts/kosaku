@@ -3,7 +3,7 @@ package com.example.kosku.data;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-/** Menyimpan user yang sedang login di SharedPreferences. */
+/** Stores the signed-in user in SharedPreferences. */
 public class SessionManager {
 
     private static final String PREF_NAME = "kosku_session";

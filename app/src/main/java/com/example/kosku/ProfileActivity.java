@@ -20,7 +20,7 @@ import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-/** Profil user: data diri, preferensi kos, ringkasan favorit & booking, edit, dan logout. */
+/** User profile: personal details, kos preferences, favorite and booking counts, edit, and sign out. */
 public class ProfileActivity extends AppCompatActivity {
 
     private TextView tvAvatar, tvName, tvEmail, tvPhone, tvFavoriteCount, tvBookingCount;
@@ -66,7 +66,7 @@ public class ProfileActivity extends AppCompatActivity {
         findViewById(R.id.statBooking).setOnClickListener(v ->
                 startActivity(new Intent(this, BookingListActivity.class)));
         findViewById(R.id.btnEditProfile).setOnClickListener(v -> {
-            // Buka form Register dalam mode edit (mengirim data lewat Intent extra)
+            // Open the Register form in edit mode (data passed through an Intent extra)
             Intent intent = new Intent(this, RegisterActivity.class);
             intent.putExtra(RegisterActivity.EXTRA_EDIT_MODE, true);
             startActivity(intent);

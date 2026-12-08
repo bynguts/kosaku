@@ -3,7 +3,7 @@ package com.example.kosku.model;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Data akun pencari kos beserta preferensinya (diisi di form Register). */
+/** A kos seeker's account and preferences (filled in on the Register form). */
 public class User {
 
     private long id;
@@ -29,7 +29,7 @@ public class User {
         this.maxBudget = maxBudget;
     }
 
-    /** Nama depan, untuk sapaan "Halo, Budi". */
+    /** First name, for the "Hi, Budi" greeting. */
     public String getFirstName() {
         if (name == null || name.trim().isEmpty()) {
             return "";
@@ -37,7 +37,7 @@ public class User {
         return name.trim().split("\\s+")[0];
     }
 
-    /** Inisial untuk avatar, contoh "Budi Santoso" -> "BS". */
+    /** Initials for the avatar, e.g. "Budi Santoso" -> "BS". */
     public String getInitials() {
         if (name == null || name.trim().isEmpty()) {
             return "?";

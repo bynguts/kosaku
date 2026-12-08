@@ -6,20 +6,20 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Daftar fasilitas kos. Disimpan di database sebagai teks dipisah koma,
- * contoh: "AC,WiFi,KM Dalam".
+ * Kos facilities. Stored in the database as comma-separated text,
+ * e.g. "AC,WiFi,Private Bath".
  */
 public final class Facilities {
 
     public static final String AC = "AC";
     public static final String WIFI = "WiFi";
-    public static final String KM_DALAM = "KM Dalam";
-    public static final String PARKIR = "Parkir Motor";
-    public static final String DAPUR = "Dapur";
+    public static final String PRIVATE_BATH = "Private Bath";
+    public static final String PARKING = "Parking";
+    public static final String KITCHEN = "Kitchen";
     public static final String LAUNDRY = "Laundry";
 
     public static final List<String> ALL = Collections.unmodifiableList(
-            Arrays.asList(AC, WIFI, KM_DALAM, PARKIR, DAPUR, LAUNDRY));
+            Arrays.asList(AC, WIFI, PRIVATE_BATH, PARKING, KITCHEN, LAUNDRY));
 
     private Facilities() { }
 

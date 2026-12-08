@@ -17,7 +17,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- Header hijau -->
+            <!-- Green header -->
             <LinearLayout
                 android:id="@+id/header"
                 android:layout_width="match_parent"
@@ -77,7 +77,7 @@
                     android:textSize="15sp" />
             </LinearLayout>
 
-            <!-- Form login -->
+            <!-- Login form -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

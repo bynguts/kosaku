@@ -14,7 +14,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.kosku.data.DatabaseHelper;
 import com.example.kosku.data.SessionManager;
 
-/** Layar pembuka. Setelah 1,2 detik pindah ke Beranda (kalau sudah login) atau ke Login. */
+/** Opening screen. After 1.2 seconds it goes to Home (if signed in) or to Login. */
 public class SplashActivity extends AppCompatActivity {
 
     private static final long SPLASH_DELAY_MS = 1200;
@@ -30,7 +30,7 @@ public class SplashActivity extends AppCompatActivity {
                 SystemBarStyle.dark(Color.TRANSPARENT));
         setContentView(R.layout.activity_splash);
 
-        // Animasi kecil: logo membesar + teks muncul perlahan
+        // Small animation: the logo scales up and the text fades in
         View logo = findViewById(R.id.logoContainer);
         logo.setScaleX(0.6f);
         logo.setScaleY(0.6f);

@@ -5,34 +5,33 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-/** Format angka dan tanggal ke gaya Indonesia. */
+/** Formats money, distances, ratings and dates for display. */
 public final class FormatUtils {
 
-    public static final Locale INDONESIA = Locale.forLanguageTag("id-ID");
     public static final String DB_DATE_PATTERN = "yyyy-MM-dd";
 
     private FormatUtils() { }
 
-    /** 1500000 -> "Rp1.500.000" */
+    /** 1500000 -> "Rp1,500,000" */
     public static String rupiah(long amount) {
-        String number = String.format(Locale.US, "%,d", Math.abs(amount)).replace(',', '.');
+        String number = String.format(Locale.US, "%,d", Math.abs(amount));
         return (amount < 0 ? "-Rp" : "Rp") + number;
     }
 
-    /** 450 -> "450 m", 1200 -> "1,2 km" */
+    /** 450 -> "450 m", 1200 -> "1.2 km" */
     public static String distance(int meters) {
         if (meters < 1000) {
             return meters + " m";
         }
-        return String.format(Locale.US, "%.1f km", meters / 1000.0).replace('.', ',');
+        return String.format(Locale.US, "%.1f km", meters / 1000.0);
     }
 
-    /** 4.75 -> "4,8" */
+    /** 4.75 -> "4.8" */
     public static String rating(double rating) {
-        return String.format(Locale.US, "%.1f", rating).replace('.', ',');
+        return String.format(Locale.US, "%.1f", rating);
     }
 
-    /** Date -> "2027-01-15" (format penyimpanan di database) */
+    /** Date -> "2027-01-15" (the format stored in the database) */
     public static String toDbDate(Date date) {
         return new SimpleDateFormat(DB_DATE_PATTERN, Locale.US).format(date);
     }
@@ -44,7 +43,7 @@ public final class FormatUtils {
         }
         try {
             Date date = new SimpleDateFormat(DB_DATE_PATTERN, Locale.US).parse(dbDate);
-            return new SimpleDateFormat("d MMM yyyy", INDONESIA).format(date);
+            return new SimpleDateFormat("d MMM yyyy", Locale.US).format(date);
         } catch (ParseException e) {
             return dbDate;
         }

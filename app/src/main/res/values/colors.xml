@@ -3,7 +3,7 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- Warna utama KosKu: hijau pinus + aksen kuning hangat -->
+    <!-- KosKu brand colors: pine green with a warm amber accent -->
     <color name="primary">#1E5B4F</color>
     <color name="primary_dark">#143F37</color>
     <color name="primary_light">#2F7D66</color>
@@ -21,7 +21,7 @@
     <color name="outline">#E3E0D8</color>
     <color name="outline_strong">#C9C5BB</color>
 
-    <!-- Warna status -->
+    <!-- Status colors -->
     <color name="success">#2E7D5B</color>
     <color name="success_container">#DDF0E6</color>
     <color name="warning">#9A6412</color>

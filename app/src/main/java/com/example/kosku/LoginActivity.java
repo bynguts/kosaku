@@ -38,7 +38,7 @@ public class LoginActivity extends AppCompatActivity {
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
             v.setPadding(bars.left, 0, bars.right, bars.bottom);
-            // Header hijau dipanjangkan sampai ke belakang status bar
+            // Extend the green header behind the status bar
             header.setPadding(header.getPaddingLeft(), headerTop + bars.top,
                     header.getPaddingRight(), header.getPaddingBottom());
             return insets;

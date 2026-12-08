@@ -1,169 +1,166 @@
 <resources>
     <string name="app_name">KosKu</string>
-    <string name="tagline">Cari kos dekat kampus,\nsesuai budget kamu.</string>
-    <string name="back">Kembali</string>
+    <string name="tagline">Find a kos near campus\nthat fits your budget.</string>
+    <string name="back">Back</string>
 
     <!-- Login -->
-    <string name="login_title">Selamat datang kembali</string>
-    <string name="login_subtitle">Masuk untuk lanjut cari kos impianmu.</string>
+    <string name="login_title">Welcome back</string>
+    <string name="login_subtitle">Sign in to keep looking for your ideal kos.</string>
     <string name="hint_email">Email</string>
     <string name="hint_password">Password</string>
-    <string name="login_button">Masuk</string>
-    <string name="login_no_account">Belum punya akun?</string>
-    <string name="login_to_register">Daftar sekarang</string>
-    <string name="login_failed">Email atau password salah.</string>
+    <string name="login_button">Sign in</string>
+    <string name="login_no_account">Don\'t have an account?</string>
+    <string name="login_to_register">Sign up</string>
+    <string name="login_failed">Incorrect email or password.</string>
 
-    <!-- Register / Edit profil (FORM UTAMA) -->
-    <string name="register_title">Buat akun</string>
-    <string name="register_subtitle">Isi data diri dan preferensi kos supaya rekomendasinya pas buat kamu.</string>
-    <string name="edit_title">Edit profil</string>
-    <string name="edit_subtitle">Ubah data diri atau preferensi kos kapan saja.</string>
-    <string name="section_account">Data akun</string>
-    <string name="section_preference">Preferensi kos</string>
-    <string name="hint_name">Nama lengkap</string>
-    <string name="hint_phone">Nomor HP</string>
-    <string name="hint_confirm_password">Konfirmasi password</string>
-    <string name="hint_new_password">Password baru (opsional)</string>
-    <string name="hint_confirm_new_password">Konfirmasi password baru</string>
-    <string name="label_area">Area kampus tujuan</string>
-    <string name="label_type">Tipe kos yang dicari</string>
-    <string name="label_facilities">Fasilitas yang diinginkan</string>
-    <string name="label_budget">Budget maksimal per bulan</string>
-    <string name="type_putra">Putra</string>
-    <string name="type_putri">Putri</string>
-    <string name="type_campur">Campur</string>
-    <string name="agree_terms">Saya setuju data saya disimpan untuk mencari kos yang sesuai.</string>
-    <string name="register_button">Daftar sekarang</string>
-    <string name="save_button">Simpan perubahan</string>
-    <string name="register_have_account">Sudah punya akun?</string>
-    <string name="register_to_login">Masuk</string>
-    <string name="register_success">Akun berhasil dibuat. Selamat datang!</string>
-    <string name="profile_saved">Profil berhasil disimpan.</string>
-
-    <string name="error_name">Nama minimal 3 huruf.</string>
-    <string name="error_email">Format email tidak valid.</string>
-    <string name="error_email_taken">Email ini sudah terdaftar.</string>
-    <string name="error_phone">Nomor HP harus diawali 08 dan berisi 10–13 angka.</string>
-    <string name="error_password">Password minimal 6 karakter.</string>
-    <string name="error_password_match">Konfirmasi password tidak sama.</string>
-    <string name="error_area">Pilih area kampus dulu.</string>
-    <string name="error_type">Pilih tipe kos dulu.</string>
-    <string name="error_terms">Centang persetujuan dulu ya.</string>
-    <string name="error_required">Wajib diisi.</string>
-    <string name="error_generic">Terjadi kesalahan, coba lagi.</string>
-
-    <!-- Home -->
-    <string name="greeting">Halo, %1$s</string>
-    <string name="home_subtitle">Mau ngekos di mana hari ini?</string>
-    <string name="search_hint">Cari nama kos atau alamat</string>
-    <string name="hero_title">%1$d kos cocok untukmu</string>
-    <string name="hero_subtitle">%1$s · %2$s · maks %3$s</string>
-    <string name="chip_recommended">Rekomendasi</string>
-    <string name="chip_all">Semua</string>
-    <string name="result_count">%1$d kos ditemukan</string>
-    <string name="favorite">Favorit</string>
-    <string name="my_booking">Booking saya</string>
-    <string name="profile">Profil</string>
-
-    <!-- Kartu kos -->
-    <string name="per_month">/bulan</string>
-    <string name="price_per_month">%1$s/bulan</string>
-    <string name="kos_type_label">Kos %1$s</string>
-    <string name="kos_type_area">Kos %1$s · %2$s</string>
-    <string name="location_line">%1$s · %2$s</string>
-    <string name="distance_from_campus">%1$s dari kampus %2$s</string>
+    <!-- Register / edit profile (MAIN FORM) -->
+    <string name="register_title">Create account</string>
+    <string name="register_subtitle">Fill in your details and kos preferences so we can recommend the right places.</string>
+    <string name="edit_title">Edit profile</string>
+    <string name="edit_subtitle">Update your details or kos preferences any time.</string>
+    <string name="section_account">Account details</string>
+    <string name="section_preference">Kos preferences</string>
+    <string name="hint_name">Full name</string>
+    <string name="hint_phone">Phone number</string>
+    <string name="hint_confirm_password">Confirm password</string>
+    <string name="hint_new_password">New password (optional)</string>
+    <string name="hint_confirm_new_password">Confirm new password</string>
+    <string name="label_area">Campus area</string>
+    <string name="label_type">Kos type</string>
+    <string name="label_facilities">Preferred facilities</string>
+    <string name="label_budget">Maximum monthly budget</string>
+    <string name="type_male">Male</string>
+    <string name="type_female">Female</string>
+    <string name="type_mixed">Mixed</string>
     <string name="facility_ac">AC</string>
     <string name="facility_wifi">WiFi</string>
-    <string name="facility_km_dalam">KM Dalam</string>
-    <string name="facility_parkir">Parkir Motor</string>
-    <string name="facility_dapur">Dapur</string>
+    <string name="facility_bathroom">Private Bath</string>
+    <string name="facility_parking">Parking</string>
+    <string name="facility_kitchen">Kitchen</string>
     <string name="facility_laundry">Laundry</string>
-    <string name="distance_from">%1$s dari kampus</string>
-    <string name="match_facilities">Cocok %1$d/%2$d fasilitas</string>
-    <string name="match_budget">Sesuai budget</string>
-    <string name="rooms_left">Sisa %1$d kamar</string>
-    <string name="rooms_full">Penuh</string>
+    <string name="agree_terms">I agree that my data is stored to find a suitable kos.</string>
+    <string name="register_button">Sign up</string>
+    <string name="save_button">Save changes</string>
+    <string name="register_have_account">Already have an account?</string>
+    <string name="register_to_login">Sign in</string>
+    <string name="register_success">Account created. Welcome!</string>
+    <string name="profile_saved">Profile saved.</string>
 
-    <!-- Detail kos -->
-    <string name="detail_facilities">Fasilitas</string>
-    <string name="detail_about">Tentang kos ini</string>
-    <string name="detail_owner">Pemilik kos</string>
-    <string name="detail_location">Lokasi</string>
-    <string name="open_maps">Buka di Maps</string>
-    <string name="call_owner">Telepon</string>
-    <string name="apply_rent">Ajukan sewa</string>
-    <string name="favorite_added">Disimpan ke favorit</string>
-    <string name="favorite_removed">Dihapus dari favorit</string>
-    <string name="no_app_found">Tidak ada aplikasi yang bisa membuka ini.</string>
-    <string name="kos_full_message">Kamar di kos ini sedang penuh.</string>
+    <string name="error_name">Name must be at least 3 letters.</string>
+    <string name="error_email">Invalid email format.</string>
+    <string name="error_email_taken">This email is already registered.</string>
+    <string name="error_phone">Phone number must start with 08 and have 10–13 digits.</string>
+    <string name="error_password">Password must be at least 6 characters.</string>
+    <string name="error_password_match">Passwords do not match.</string>
+    <string name="error_area">Please select a campus area.</string>
+    <string name="error_type">Please select a kos type.</string>
+    <string name="error_terms">Please tick the agreement first.</string>
+    <string name="error_required">Required.</string>
+    <string name="error_generic">Something went wrong, please try again.</string>
 
-    <!-- Booking -->
-    <string name="booking_title">Ajukan sewa</string>
-    <string name="label_start_date">Mulai ngekos</string>
-    <string name="hint_start_date">Pilih tanggal</string>
-    <string name="label_duration">Lama sewa</string>
-    <string name="duration_value">%1$d bulan</string>
-    <string name="label_payment">Metode pembayaran</string>
-    <string name="pay_transfer">Transfer bank</string>
+    <!-- Home -->
+    <string name="greeting">Hi, %1$s</string>
+    <string name="home_subtitle">Where do you want to stay?</string>
+    <string name="search_hint">Search kos name or address</string>
+    <string name="hero_title">%1$d kos match you</string>
+    <string name="hero_subtitle">%1$s · %2$s · max %3$s</string>
+    <string name="chip_recommended">Recommended</string>
+    <string name="chip_all">All</string>
+    <string name="result_count">%1$d kos found</string>
+    <string name="favorite">Favorites</string>
+    <string name="my_booking">My bookings</string>
+    <string name="profile">Profile</string>
+
+    <!-- Kos card -->
+    <string name="per_month">/month</string>
+    <string name="price_per_month">%1$s/month</string>
+    <string name="kos_type_area">%1$s · %2$s</string>
+    <string name="location_line">%1$s · %2$s</string>
+    <string name="distance_from">%1$s from campus</string>
+    <string name="distance_from_campus">%1$s from %2$s campus</string>
+    <string name="match_facilities">%1$d/%2$d facilities match</string>
+    <string name="match_budget">Within budget</string>
+    <string name="rooms_full">Full</string>
+
+    <!-- Kos detail -->
+    <string name="detail_facilities">Facilities</string>
+    <string name="detail_about">About this kos</string>
+    <string name="detail_owner">Owner</string>
+    <string name="detail_location">Location</string>
+    <string name="open_maps">Open in Maps</string>
+    <string name="call_owner">Call</string>
+    <string name="apply_rent">Book now</string>
+    <string name="favorite_added">Saved to favorites</string>
+    <string name="favorite_removed">Removed from favorites</string>
+    <string name="no_app_found">No app can open this.</string>
+    <string name="kos_full_message">This kos is fully booked.</string>
+
+    <!-- Booking form -->
+    <string name="booking_title">Book this kos</string>
+    <string name="label_start_date">Move-in date</string>
+    <string name="hint_start_date">Select a date</string>
+    <string name="label_duration">Rental period</string>
+    <string name="label_payment">Payment method</string>
+    <string name="pay_transfer">Bank transfer</string>
     <string name="pay_ewallet">E-wallet</string>
-    <string name="pay_cash">Bayar di tempat</string>
-    <string name="hint_note">Catatan untuk pemilik (opsional)</string>
-    <string name="label_summary">Ringkasan biaya</string>
-    <string name="summary_rent">Sewa %1$s × %2$d bulan</string>
-    <string name="summary_discount">Diskon sewa panjang (%1$d%%)</string>
+    <string name="pay_cash">Pay on site</string>
+    <string name="hint_note">Note for the owner (optional)</string>
+    <string name="label_summary">Cost summary</string>
+    <string name="summary_rent">Rent %1$s × %2$s</string>
+    <string name="summary_discount">Long-stay discount (%1$d%%)</string>
     <string name="summary_total">Total</string>
-    <string name="discount_hint" formatted="false">Hemat 5% untuk sewa 6 bulan, 10% untuk 12 bulan.</string>
-    <string name="submit_booking">Kirim pengajuan</string>
-    <string name="error_start_date">Pilih tanggal mulai dulu.</string>
-    <string name="error_payment">Pilih metode pembayaran dulu.</string>
-    <string name="error_active_booking">Kamu sudah punya pengajuan aktif untuk kos ini.</string>
-    <string name="booking_success_title">Pengajuan terkirim</string>
-    <string name="booking_success_message">Pemilik kos akan menghubungi kamu lewat nomor HP yang terdaftar. Status pengajuan bisa dicek di Booking saya.</string>
-    <string name="see_booking">Lihat booking</string>
+    <string name="discount_hint" formatted="false">Save 5% on 6–11 months and 10% on 12 months.</string>
+    <string name="submit_booking">Send request</string>
+    <string name="error_start_date">Please select a move-in date.</string>
+    <string name="error_payment">Please select a payment method.</string>
+    <string name="error_active_booking">You already have an active request for this kos.</string>
+    <string name="booking_success_title">Request sent</string>
+    <string name="booking_success_message">The owner will contact you at your registered phone number. You can track the status in My bookings.</string>
+    <string name="see_booking">View bookings</string>
 
-    <!-- Booking saya -->
-    <string name="booking_list_title">Booking saya</string>
-    <string name="booking_start">Mulai %1$s · %2$d bulan</string>
-    <string name="cancel_booking">Batalkan</string>
-    <string name="delete_booking">Hapus</string>
-    <string name="cancel_confirm_title">Batalkan pengajuan?</string>
-    <string name="cancel_confirm_message">Pengajuan sewa di %1$s akan dibatalkan.</string>
-    <string name="delete_confirm_title">Hapus dari riwayat?</string>
-    <string name="delete_confirm_message">Riwayat booking ini akan dihapus permanen.</string>
-    <string name="booking_cancelled">Pengajuan dibatalkan.</string>
-    <string name="booking_deleted">Riwayat dihapus.</string>
-    <string name="yes">Ya</string>
-    <string name="no">Tidak</string>
-    <string name="status_pending">Menunggu konfirmasi</string>
-    <string name="status_cancelled">Dibatalkan</string>
+    <!-- My bookings -->
+    <string name="booking_list_title">My bookings</string>
+    <string name="booking_start">Starts %1$s · %2$s</string>
+    <string name="cancel_booking">Cancel</string>
+    <string name="delete_booking">Delete</string>
+    <string name="cancel_confirm_title">Cancel this request?</string>
+    <string name="cancel_confirm_message">Your rental request for %1$s will be cancelled.</string>
+    <string name="delete_confirm_title">Delete from history?</string>
+    <string name="delete_confirm_message">This booking will be permanently removed from your history.</string>
+    <string name="booking_cancelled">Request cancelled.</string>
+    <string name="booking_deleted">Booking deleted.</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="status_pending">Awaiting confirmation</string>
+    <string name="status_cancelled">Cancelled</string>
 
-    <!-- Favorit -->
-    <string name="favorite_title">Kos favorit</string>
+    <!-- Favorites -->
+    <string name="favorite_title">Favorite kos</string>
 
-    <!-- Kosong -->
-    <string name="empty_recommend_title">Belum ada kos yang cocok</string>
-    <string name="empty_recommend_message">Coba naikkan budget atau ubah tipe kos di profil.</string>
-    <string name="empty_search_title">Kos tidak ditemukan</string>
-    <string name="empty_search_message">Coba kata kunci lain atau pilih filter Semua.</string>
-    <string name="empty_favorite_title">Belum ada favorit</string>
-    <string name="empty_favorite_message">Tekan ikon hati di kos yang kamu suka supaya gampang dicari lagi.</string>
-    <string name="empty_booking_title">Belum ada booking</string>
-    <string name="empty_booking_message">Pengajuan sewa kos yang kamu kirim akan muncul di sini.</string>
-    <string name="explore_kos">Cari kos</string>
-    <string name="edit_preference">Ubah preferensi</string>
+    <!-- Empty states -->
+    <string name="empty_recommend_title">No matching kos yet</string>
+    <string name="empty_recommend_message">Try raising your budget or changing the kos type in your profile.</string>
+    <string name="empty_search_title">No kos found</string>
+    <string name="empty_search_message">Try another keyword or choose the All filter.</string>
+    <string name="empty_favorite_title">No favorites yet</string>
+    <string name="empty_favorite_message">Tap the heart on a kos you like so you can find it again easily.</string>
+    <string name="empty_booking_title">No bookings yet</string>
+    <string name="empty_booking_message">Rental requests you send will appear here.</string>
+    <string name="explore_kos">Browse kos</string>
+    <string name="edit_preference">Edit preferences</string>
 
-    <!-- Profil -->
-    <string name="profile_title">Profil</string>
-    <string name="profile_preference">Preferensi kos</string>
-    <string name="pref_area">Area kampus</string>
-    <string name="pref_type">Tipe kos</string>
-    <string name="pref_budget">Budget maksimal</string>
-    <string name="pref_facilities">Fasilitas</string>
-    <string name="pref_no_facilities">Tidak ada fasilitas khusus</string>
-    <string name="stat_favorite">Favorit</string>
-    <string name="stat_booking">Booking</string>
-    <string name="edit_profile">Edit profil &amp; preferensi</string>
-    <string name="logout">Keluar</string>
-    <string name="logout_confirm_title">Keluar dari akun?</string>
-    <string name="logout_confirm_message">Kamu perlu masuk lagi untuk melihat rekomendasi kos.</string>
+    <!-- Profile -->
+    <string name="profile_title">Profile</string>
+    <string name="profile_preference">Kos preferences</string>
+    <string name="pref_area">Campus area</string>
+    <string name="pref_type">Kos type</string>
+    <string name="pref_budget">Maximum budget</string>
+    <string name="pref_facilities">Facilities</string>
+    <string name="pref_no_facilities">No specific facilities</string>
+    <string name="stat_favorite">Favorites</string>
+    <string name="stat_booking">Bookings</string>
+    <string name="edit_profile">Edit profile &amp; preferences</string>
+    <string name="logout">Sign out</string>
+    <string name="logout_confirm_title">Sign out?</string>
+    <string name="logout_confirm_message">You will need to sign in again to see kos recommendations.</string>
 </resources>

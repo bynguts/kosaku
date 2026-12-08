@@ -39,21 +39,21 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * FORM UTAMA aplikasi. Berisi semua komponen yang diminta:
- * Text input, Password, Spinner, RadioButton, CheckBox, SeekBar, dan Button.
+ * The app's MAIN FORM. It contains every required component:
+ * Text input, Password, Spinner, RadioButton, CheckBox, SeekBar, and Button.
  *
- * Activity ini dipakai untuk 2 mode:
- * - Daftar akun baru (default)
- * - Edit profil (kalau Intent membawa EXTRA_EDIT_MODE = true, dibuka dari Profil)
+ * This Activity has 2 modes:
+ * - Create a new account (default)
+ * - Edit profile (when the Intent carries EXTRA_EDIT_MODE = true, opened from Profile)
  */
 public class RegisterActivity extends AppCompatActivity {
 
     public static final String EXTRA_EDIT_MODE = "extra_edit_mode";
 
-    // SeekBar budget: Rp500.000 sampai Rp5.000.000, naik per Rp100.000
+    // Budget SeekBar: Rp500,000 to Rp5,000,000 in Rp100,000 steps
     private static final long BUDGET_MIN = 500_000;
     private static final long BUDGET_STEP = 100_000;
-    private static final int DEFAULT_BUDGET_PROGRESS = 15; // Rp2.000.000
+    private static final int DEFAULT_BUDGET_PROGRESS = 15; // Rp2,000,000
 
     private TextInputLayout layoutName, layoutEmail, layoutPhone, layoutPassword, layoutConfirm;
     private TextInputEditText inputName, inputEmail, inputPhone, inputPassword, inputConfirm;
@@ -117,13 +117,13 @@ public class RegisterActivity extends AppCompatActivity {
         tvBudgetValue = findViewById(R.id.tvBudgetValue);
         cbAgree = findViewById(R.id.cbAgree);
 
-        // Urutan checkbox sama dengan urutan Facilities.ALL
+        // Checkbox order matches the order of Facilities.ALL
         facilityCheckBoxes = Arrays.asList(
                 findViewById(R.id.cbAC),
                 findViewById(R.id.cbWifi),
-                findViewById(R.id.cbKmDalam),
-                findViewById(R.id.cbParkir),
-                findViewById(R.id.cbDapur),
+                findViewById(R.id.cbBathroom),
+                findViewById(R.id.cbParking),
+                findViewById(R.id.cbKitchen),
                 findViewById(R.id.cbLaundry));
 
         clearErrorOnType(inputName, layoutName);
@@ -141,7 +141,7 @@ public class RegisterActivity extends AppCompatActivity {
             @Override
             public View getView(int position, View convertView, @NonNull ViewGroup parent) {
                 TextView view = (TextView) super.getView(position, convertView, parent);
-                // Item pertama ("Pilih area kampus") ditampilkan abu-abu seperti hint
+                // The first item ("Select campus area") is shown in grey like a hint
                 view.setTextColor(ContextCompat.getColor(getContext(),
                         position == 0 ? R.color.text_hint : R.color.text_primary));
                 return view;
@@ -170,16 +170,16 @@ public class RegisterActivity extends AppCompatActivity {
 
     private String getSelectedType() {
         int checkedId = radioGroupType.getCheckedRadioButtonId();
-        if (checkedId == R.id.radioPutra) return Kos.TYPE_PUTRA;
-        if (checkedId == R.id.radioPutri) return Kos.TYPE_PUTRI;
-        if (checkedId == R.id.radioCampur) return Kos.TYPE_CAMPUR;
+        if (checkedId == R.id.radioMale) return Kos.TYPE_MALE;
+        if (checkedId == R.id.radioFemale) return Kos.TYPE_FEMALE;
+        if (checkedId == R.id.radioMixed) return Kos.TYPE_MIXED;
         return null;
     }
 
     private void checkType(String type) {
-        if (Kos.TYPE_PUTRA.equals(type)) radioGroupType.check(R.id.radioPutra);
-        else if (Kos.TYPE_PUTRI.equals(type)) radioGroupType.check(R.id.radioPutri);
-        else if (Kos.TYPE_CAMPUR.equals(type)) radioGroupType.check(R.id.radioCampur);
+        if (Kos.TYPE_MALE.equals(type)) radioGroupType.check(R.id.radioMale);
+        else if (Kos.TYPE_FEMALE.equals(type)) radioGroupType.check(R.id.radioFemale);
+        else if (Kos.TYPE_MIXED.equals(type)) radioGroupType.check(R.id.radioMixed);
     }
 
     // ---------------- CheckBox ----------------
@@ -225,7 +225,7 @@ public class RegisterActivity extends AppCompatActivity {
         return Math.max(0, Math.min(seekBudget.getMax(), progress));
     }
 
-    // ---------------- Mode edit profil ----------------
+    // ---------------- Edit profile mode ----------------
     private void setupEditMode() {
         editingUser = db.getUserById(session.getUserId());
         if (editingUser == null) {
@@ -238,7 +238,7 @@ public class RegisterActivity extends AppCompatActivity {
         findViewById(R.id.loginLinkRow).setVisibility(View.GONE);
         cbAgree.setVisibility(View.GONE);
 
-        // Email tidak bisa diganti; password boleh dikosongkan
+        // Email cannot be changed; the password may be left empty
         layoutEmail.setEnabled(false);
         layoutPassword.setHint(R.string.hint_new_password);
         layoutConfirm.setHint(R.string.hint_confirm_new_password);
@@ -259,7 +259,7 @@ public class RegisterActivity extends AppCompatActivity {
         seekBudget.setProgress(budgetToProgress(editingUser.getMaxBudget()));
     }
 
-    // ---------------- Simpan ----------------
+    // ---------------- Save ----------------
     private void submit() {
         String name = textOf(inputName);
         String email = textOf(inputEmail);
@@ -283,7 +283,7 @@ public class RegisterActivity extends AppCompatActivity {
             valid = false;
         }
 
-        // Password wajib saat daftar; saat edit hanya dicek kalau diisi
+        // Password is required on sign up; in edit mode it is only checked when filled in
         boolean passwordRequired = !isEditMode || !password.isEmpty() || !confirm.isEmpty();
         if (passwordRequired) {
             if (password.length() < 6) {

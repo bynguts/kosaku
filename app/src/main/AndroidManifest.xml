@@ -12,7 +12,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.KosKu">
 
-        <!-- Layar pertama yang dibuka saat aplikasi dijalankan -->
+        <!-- First screen shown when the app starts -->
         <activity
             android:name=".SplashActivity"
             android:exported="true"

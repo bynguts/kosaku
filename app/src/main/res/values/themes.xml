@@ -34,12 +34,12 @@
 
     <style name="Theme.KosKu" parent="Base.Theme.KosKu" />
 
-    <!-- Splash: latar hijau penuh -->
+    <!-- Splash: full green background -->
     <style name="Theme.KosKu.Splash" parent="Theme.KosKu">
         <item name="android:windowBackground">@color/primary</item>
     </style>
 
-    <!-- ====== Komponen ====== -->
+    <!-- ====== Components ====== -->
     <style name="Widget.KosKu.Button" parent="Widget.Material3.Button">
         <item name="android:minHeight">56dp</item>
         <item name="cornerRadius">16dp</item>
@@ -140,7 +140,7 @@
         <item name="colorSurfaceContainerHigh">@color/surface</item>
     </style>
 
-    <!-- ====== Teks ====== -->
+    <!-- ====== Text ====== -->
     <style name="TextAppearance.KosKu.Display" parent="TextAppearance.Material3.HeadlineMedium">
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/text_primary</item>

@@ -21,7 +21,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Database SQLite KosKu. Isinya 4 tabel:
+ * KosKu SQLite database with 4 tables:
  * users, kos, favorites, bookings.
  */
 public class DatabaseHelper extends SQLiteOpenHelper {
@@ -29,7 +29,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String DATABASE_NAME = "KosKu.db";
     private static final int DATABASE_VERSION = 1;
 
-    // ---------- Tabel users ----------
+    // ---------- users table ----------
     public static final String TABLE_USERS = "users";
     public static final String USER_ID = "id";
     public static final String USER_NAME = "name";
@@ -41,7 +41,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String USER_FACILITIES = "facilities";
     public static final String USER_MAX_BUDGET = "max_budget";
 
-    // ---------- Tabel kos ----------
+    // ---------- kos table ----------
     public static final String TABLE_KOS = "kos";
     public static final String KOS_ID = "id";
     public static final String KOS_NAME = "name";
@@ -60,12 +60,12 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String KOS_ROOMS = "rooms_available";
     public static final String KOS_COLOR = "color_index";
 
-    // ---------- Tabel favorites ----------
+    // ---------- favorites table ----------
     public static final String TABLE_FAVORITES = "favorites";
     public static final String FAV_USER_ID = "user_id";
     public static final String FAV_KOS_ID = "kos_id";
 
-    // ---------- Tabel bookings ----------
+    // ---------- bookings table ----------
     public static final String TABLE_BOOKINGS = "bookings";
     public static final String BOOK_ID = "id";
     public static final String BOOK_USER_ID = "user_id";
@@ -80,7 +80,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static DatabaseHelper instance;
 
-    /** Satu objek DatabaseHelper dipakai bersama oleh semua Activity. */
+    /** One DatabaseHelper instance is shared by every Activity. */
     public static synchronized DatabaseHelper getInstance(Context context) {
         if (instance == null) {
             instance = new DatabaseHelper(context.getApplicationContext());
@@ -150,7 +150,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + "FOREIGN KEY (" + BOOK_USER_ID + ") REFERENCES " + TABLE_USERS + "(" + USER_ID + ") ON DELETE CASCADE, "
                 + "FOREIGN KEY (" + BOOK_KOS_ID + ") REFERENCES " + TABLE_KOS + "(" + KOS_ID + ") ON DELETE CASCADE)");
 
-        // Isi data kos contoh saat database pertama kali dibuat.
+        // Insert sample kos data when the database is first created.
         KosSeeder.seed(db);
     }
 
@@ -164,7 +164,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     // =====================================================================
-    //  USER (register, login, profil)
+    //  USER (register, login, profile)
     // =====================================================================
 
     public boolean isEmailRegistered(String email) {
@@ -175,7 +175,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
-    /** @return id user baru, atau -1 kalau gagal (misal email sudah dipakai). */
+    /** @return the new user id, or -1 on failure (e.g. the email is already used). */
     public long registerUser(User user, String password) {
         ContentValues values = userToValues(user);
         values.put(USER_EMAIL, normalizeEmail(user.getEmail()));
@@ -183,7 +183,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return getWritableDatabase().insert(TABLE_USERS, null, values);
     }
 
-    /** @return data user kalau email & password benar, null kalau salah. */
+    /** @return the user if the email and password are correct, otherwise null. */
     public User login(String email, String password) {
         SQLiteDatabase db = getReadableDatabase();
         try (Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_USERS
@@ -201,7 +201,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
-    /** Update profil. newPassword boleh null kalau password tidak diganti. */
+    /** Update the profile. newPassword may be null if the password is unchanged. */
     public boolean updateUser(User user, String newPassword) {
         ContentValues values = userToValues(user);
         if (newPassword != null && !newPassword.isEmpty()) {
@@ -284,7 +284,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     // =====================================================================
-    //  FAVORIT
+    //  FAVORITES
     // =====================================================================
 
     public boolean isFavorite(long userId, long kosId) {
@@ -296,7 +296,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
-    /** Tambah kalau belum favorit, hapus kalau sudah. @return status favorit yang baru. */
+    /** Add if not a favorite yet, remove if it is. @return the new favorite state. */
     public boolean toggleFavorite(long userId, long kosId) {
         SQLiteDatabase db = getWritableDatabase();
         if (isFavorite(userId, kosId)) {
@@ -355,9 +355,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     /**
-     * Simpan pengajuan sewa dan kurangi sisa kamar kos.
-     * Dua perubahan ini dibungkus transaction supaya selalu berhasil/gagal bersamaan.
-     * @return id booking baru, atau -1 kalau gagal / kamar penuh.
+     * Save a rental request and decrease the kos's available rooms.
+     * Both changes run in one transaction so they always succeed or fail together.
+     * @return the new booking id, or -1 on failure / when the kos is full.
      */
     public long createBooking(Booking booking) {
         SQLiteDatabase db = getWritableDatabase();
@@ -421,7 +421,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return list;
     }
 
-    /** Batalkan pengajuan dan kembalikan sisa kamar kos. */
+    /** Cancel a request and give the room back to the kos. */
     public boolean cancelBooking(long bookingId, long kosId) {
         SQLiteDatabase db = getWritableDatabase();
         db.beginTransaction();
@@ -443,7 +443,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
-    /** Hapus riwayat booking (hanya yang sudah dibatalkan). */
+    /** Delete a booking from history (only cancelled ones). */
     public boolean deleteBooking(long bookingId) {
         int rows = getWritableDatabase().delete(TABLE_BOOKINGS,
                 BOOK_ID + " = ? AND " + BOOK_STATUS + " = ?",
