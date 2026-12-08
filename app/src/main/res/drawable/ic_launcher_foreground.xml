@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Launcher icon foreground: the door-k mark, centered inside the adaptive-icon safe zone -->
+<!-- Launcher icon foreground: the door-k rising from the bottom edge, as in the app icon design -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <group
-        android:scaleX="0.43956"
-        android:scaleY="0.43956"
-        android:translateX="29.3846"
-        android:translateY="29.3846">
+        android:scaleX="0.54000"
+        android:scaleY="0.54000"
+        android:translateX="23.760"
+        android:translateY="35.990">
         <group android:translateX="21" android:translateY="10.5">
             <path
                 android:fillColor="#FFFFFF"

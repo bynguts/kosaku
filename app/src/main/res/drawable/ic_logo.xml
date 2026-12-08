@@ -1,18 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Kosaku app icon: the white door-k mark on the brand blue tile -->
+<!-- Kosaku app icon: the white door-k rises from the bottom edge of the brand blue tile -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="48dp"
     android:height="48dp"
     android:viewportWidth="180"
     android:viewportHeight="180">
+    <clip-path android:pathData="M44,0h92a44,44 0,0 1,44,44v92a44,44 0,0 1,-44,44h-92a44,44 0,0 1,-44,-44v-92a44,44 0,0 1,44,-44z" />
     <path
         android:fillColor="@color/primary"
         android:pathData="M44,0h92a44,44 0,0 1,44,44v92a44,44 0,0 1,-44,44h-92a44,44 0,0 1,-44,-44v-92a44,44 0,0 1,44,-44z" />
     <group
-        android:scaleX="0.96429"
-        android:scaleY="0.96429"
-        android:translateX="36"
-        android:translateY="36">
+        android:scaleX="1.35000"
+        android:scaleY="1.35000"
+        android:translateX="14.4"
+        android:translateY="44.975">
         <group android:translateX="21" android:translateY="10.5">
             <path
                 android:fillColor="#FFFFFF"

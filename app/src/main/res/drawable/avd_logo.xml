@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Splash: the blue tile grows in, then the door-k rises into it -->
+<!-- Splash: the blue tile grows in, then the door-k rises into it from the bottom edge -->
 <animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt">
     <aapt:attr name="android:drawable">
@@ -14,33 +14,34 @@
                 android:pivotY="90"
                 android:scaleX="0.3"
                 android:scaleY="0.3">
-                <path
-                    android:fillColor="@color/primary"
-                    android:pathData="M44,0h92a44,44 0,0 1,44,44v92a44,44 0,0 1,-44,44h-92a44,44 0,0 1,-44,-44v-92a44,44 0,0 1,44,-44z" />
-            </group>
-            <group
-                android:name="mark"
-                android:translateY="40">
-                <group
-                    android:scaleX="0.96429"
-                    android:scaleY="0.96429"
-                    android:translateX="36"
-                    android:translateY="36">
-                    <group android:translateX="21" android:translateY="10.5">
-                        <path
-                            android:name="door"
-                            android:fillAlpha="0"
-                            android:fillColor="#FFFFFF"
-                            android:pathData="M0,91v-56c0,-19.33 15.67,-35 35,-35c19.33,0 35,15.67 35,35v56h-10.5l-23.625,-32.812 23.625,-24.063h-14.875l-17.5,18.375v-31.5h-11.375v70z" />
+                    <clip-path android:pathData="M44,0h92a44,44 0,0 1,44,44v92a44,44 0,0 1,-44,44h-92a44,44 0,0 1,-44,-44v-92a44,44 0,0 1,44,-44z" />
+                    <path
+                        android:fillColor="@color/primary"
+                        android:pathData="M44,0h92a44,44 0,0 1,44,44v92a44,44 0,0 1,-44,44h-92a44,44 0,0 1,-44,-44v-92a44,44 0,0 1,44,-44z" />
+                    <group
+                        android:name="markGroup"
+                        android:translateY="60">
+                        <group
+                            android:scaleX="1.35000"
+                            android:scaleY="1.35000"
+                            android:translateX="14.4"
+                            android:translateY="44.975">
+                            <group android:translateX="21" android:translateY="10.5">
+                                <path
+                                    android:name="door"
+                                    android:fillAlpha="0"
+                                    android:fillColor="#FFFFFF"
+                                    android:pathData="M0,91v-56c0,-19.33 15.67,-35 35,-35c19.33,0 35,15.67 35,35v56h-10.5l-23.625,-32.812 23.625,-24.063h-14.875l-17.5,18.375v-31.5h-11.375v70z" />
+                            </group>
+                            <group android:translateX="48.125" android:translateY="77">
+                                <path
+                                    android:name="leg"
+                                    android:fillAlpha="0"
+                                    android:fillColor="#FFFFFF"
+                                    android:pathData="M0,1.75l1.75,-1.75 17.5,24.5h-19.25z" />
+                            </group>
+                        </group>
                     </group>
-                    <group android:translateX="48.125" android:translateY="77">
-                        <path
-                            android:name="leg"
-                            android:fillAlpha="0"
-                            android:fillColor="#FFFFFF"
-                            android:pathData="M0,1.75l1.75,-1.75 17.5,24.5h-19.25z" />
-                    </group>
-                </group>
             </group>
         </vector>
     </aapt:attr>
@@ -66,14 +67,14 @@
         </aapt:attr>
     </target>
 
-    <target android:name="mark">
+    <target android:name="markGroup">
         <aapt:attr name="android:animation">
             <objectAnimator
-                android:duration="620"
+                android:duration="680"
                 android:interpolator="@interpolator/emphasized_decelerate"
                 android:propertyName="translateY"
-                android:startOffset="180"
-                android:valueFrom="40"
+                android:startOffset="200"
+                android:valueFrom="60"
                 android:valueTo="0"
                 android:valueType="floatType" />
         </aapt:attr>
@@ -82,9 +83,9 @@
     <target android:name="door">
         <aapt:attr name="android:animation">
             <objectAnimator
-                android:duration="320"
+                android:duration="300"
                 android:propertyName="fillAlpha"
-                android:startOffset="180"
+                android:startOffset="200"
                 android:valueFrom="0"
                 android:valueTo="1"
                 android:valueType="floatType" />
@@ -94,9 +95,9 @@
     <target android:name="leg">
         <aapt:attr name="android:animation">
             <objectAnimator
-                android:duration="320"
+                android:duration="300"
                 android:propertyName="fillAlpha"
-                android:startOffset="180"
+                android:startOffset="200"
                 android:valueFrom="0"
                 android:valueTo="1"
                 android:valueType="floatType" />
