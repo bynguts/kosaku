@@ -115,3 +115,7 @@ Run the unit tests (recommendation logic, pricing, and formatting) with:
 ## Using real kos photos
 
 Each kos currently shows a building illustration in a different color. To use a real photo, put an image in `app/src/main/res/drawable/` named `kos_<id>`, for example `kos_1.jpg` for the kos with id 1. The app uses it automatically.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
