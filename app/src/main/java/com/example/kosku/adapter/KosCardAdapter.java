@@ -21,7 +21,8 @@ import java.util.List;
 public class KosCardAdapter extends RecyclerView.Adapter<KosCardAdapter.CardViewHolder> {
 
     public interface OnKosClickListener {
-        void onKosClick(Kos kos);
+        /** photo is the card image, used for the photo transition into the detail screen. */
+        void onKosClick(Kos kos, View photo);
     }
 
     /** A kos rated this high or more gets the "Popular" badge. */
@@ -58,7 +59,7 @@ public class KosCardAdapter extends RecyclerView.Adapter<KosCardAdapter.CardView
                 FormatUtils.rating(kos.getRating()),
                 holder.itemView.getContext().getString(R.string.price_per_month, FormatUtils.rupiah(kos.getPrice()))));
         holder.tvBadge.setVisibility(kos.getRating() >= POPULAR_RATING ? View.VISIBLE : View.GONE);
-        holder.itemView.setOnClickListener(v -> listener.onKosClick(kos));
+        holder.itemView.setOnClickListener(v -> listener.onKosClick(kos, holder.imgKos));
     }
 
     @Override

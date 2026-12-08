@@ -1,16 +1,20 @@
 package com.example.kosku;
 
 import android.content.Intent;
+import android.graphics.drawable.Animatable;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
-import android.view.animation.DecelerateInterpolator;
+import android.view.animation.Interpolator;
+import android.widget.ImageView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.kosku.data.DatabaseHelper;
 import com.example.kosku.data.SessionManager;
+import com.example.kosku.util.Motion;
 import com.example.kosku.util.SystemBars;
 
 /**
@@ -19,7 +23,7 @@ import com.example.kosku.util.SystemBars;
  */
 public class SplashActivity extends AppCompatActivity {
 
-    private static final long SPLASH_DELAY_MS = 1200;
+    private static final long SPLASH_DELAY_MS = 1500;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable openNextScreen = this::openNextScreen;
@@ -30,20 +34,24 @@ public class SplashActivity extends AppCompatActivity {
         SystemBars.enableLight(this);
         setContentView(R.layout.activity_splash);
 
-        // Small animation: the logo settles in and the text fades in
-        View logo = findViewById(R.id.logoContainer);
-        logo.setScaleX(0.85f);
-        logo.setScaleY(0.85f);
-        logo.setAlpha(0f);
-        logo.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(420)
-                .setInterpolator(new DecelerateInterpolator(2f)).start();
-
+        // Opening moment: the blue tile grows in and the house rises into it (animated vector),
+        // then the name and tagline lift in underneath
+        Drawable logo = ((ImageView) findViewById(R.id.logoContainer)).getDrawable();
+        if (logo instanceof Animatable) {
+            ((Animatable) logo).start();
+        }
         View name = findViewById(R.id.tvAppName);
         View tagline = findViewById(R.id.tvTagline);
-        name.setAlpha(0f);
-        tagline.setAlpha(0f);
-        name.animate().alpha(1f).setStartDelay(250).setDuration(400).start();
-        tagline.animate().alpha(1f).setStartDelay(400).setDuration(400).start();
+        Interpolator settle = Motion.emphasized(this);
+        float rise = 14 * getResources().getDisplayMetrics().density;
+        for (View view : new View[] {name, tagline}) {
+            view.setAlpha(0f);
+            view.setTranslationY(rise);
+        }
+        name.animate().alpha(1f).translationY(0f).setStartDelay(320).setDuration(520)
+                .setInterpolator(settle).start();
+        tagline.animate().alpha(1f).translationY(0f).setStartDelay(440).setDuration(520)
+                .setInterpolator(settle).start();
 
         handler.postDelayed(openNextScreen, SPLASH_DELAY_MS);
     }
@@ -57,6 +65,8 @@ public class SplashActivity extends AppCompatActivity {
         }
         startActivity(new Intent(this, MainActivity.class));
         finish();
+        // Cross-fade into Home instead of the sliding screen transition
+        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
     }
 
     @Override

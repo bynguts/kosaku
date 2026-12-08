@@ -2,6 +2,8 @@ package com.example.kosku;
 
 import android.app.DatePickerDialog;
 import android.content.Intent;
+import android.graphics.drawable.Animatable;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageView;
@@ -24,6 +26,7 @@ import com.example.kosku.model.Booking;
 import com.example.kosku.model.Kos;
 import com.example.kosku.util.FormatUtils;
 import com.example.kosku.util.KosImageHelper;
+import com.example.kosku.util.Motion;
 import com.example.kosku.util.PriceCalculator;
 import com.example.kosku.util.SystemBars;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -44,6 +47,7 @@ public class BookingFormActivity extends AppCompatActivity {
     private RadioGroup radioGroupPayment;
     private TextView tvDurationValue, tvPaymentError;
     private TextView tvSubtotalLabel, tvSubtotal, tvDiscountLabel, tvDiscount, tvTotal;
+    private long shownTotal = -1;
     private View rowDiscount;
 
     private DatabaseHelper db;
@@ -153,7 +157,10 @@ public class BookingFormActivity extends AppCompatActivity {
         rowDiscount.setVisibility(discountPercent > 0 ? View.VISIBLE : View.GONE);
         tvDiscountLabel.setText(getString(R.string.summary_discount, discountPercent));
         tvDiscount.setText(FormatUtils.rupiah(-PriceCalculator.discount(price, months)));
-        tvTotal.setText(FormatUtils.rupiah(PriceCalculator.total(price, months)));
+        // The total counts up or down to the new amount so the change is easy to follow
+        long total = PriceCalculator.total(price, months);
+        Motion.countTo(tvTotal, shownTotal < 0 ? total : shownTotal, total, FormatUtils::rupiah);
+        shownTotal = total;
     }
 
     private void showDatePicker() {
@@ -204,10 +211,9 @@ public class BookingFormActivity extends AppCompatActivity {
             return;
         }
 
+        View successView = getLayoutInflater().inflate(R.layout.dialog_success, null);
         successDialog = new MaterialAlertDialogBuilder(this)
-                .setIcon(R.drawable.ic_check_circle)
-                .setTitle(R.string.booking_success_title)
-                .setMessage(R.string.booking_success_message)
+                .setView(successView)
                 .setCancelable(false)
                 .setPositiveButton(R.string.see_booking, (d, which) -> {
                     Intent intent = new Intent(this, BookingListActivity.class);
@@ -217,5 +223,10 @@ public class BookingFormActivity extends AppCompatActivity {
                     finish();
                 })
                 .show();
+        // The check mark draws itself once the dialog is on screen
+        Drawable check = ((ImageView) successView.findViewById(R.id.ivSuccess)).getDrawable();
+        if (check instanceof Animatable) {
+            ((Animatable) check).start();
+        }
     }
 }

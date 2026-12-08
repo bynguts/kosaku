@@ -167,6 +167,8 @@
 
                     <RadioButton
                         android:id="@+id/radioTransfer"
+                        android:drawableStart="@drawable/ic_pay_bank"
+                        android:drawablePadding="14dp"
                         style="@style/Widget.KosKu.RadioRow"
                         android:text="@string/pay_transfer" />
 
@@ -177,6 +179,8 @@
 
                     <RadioButton
                         android:id="@+id/radioEwallet"
+                        android:drawableStart="@drawable/ic_pay_wallet"
+                        android:drawablePadding="14dp"
                         style="@style/Widget.KosKu.RadioRow"
                         android:text="@string/pay_ewallet" />
 
@@ -187,6 +191,8 @@
 
                     <RadioButton
                         android:id="@+id/radioCash"
+                        android:drawableStart="@drawable/ic_pay_cash"
+                        android:drawablePadding="14dp"
                         style="@style/Widget.KosKu.RadioRow"
                         android:text="@string/pay_cash" />
 

@@ -23,6 +23,9 @@ Two members, two parts. Every file has **one owner**, so the Pull Request can be
 - `util/SignInPrompt.java`: runs an account action now, or after the guest signs in
 - `util/BottomNav.java`: floating bottom navigation shared by the five main screens
 - `widget/GlassBarLayout.java`: frosted-glass background of the bottom navigation
+- `util/Motion.java` + `res/anim`, `res/animator`, `res/interpolator`: screen transitions, press feedback, list arrivals, counting total, heart pulse
+- Photo transition from the lists into `DetailKosActivity` (`DetailKosActivity.open`), the fading top bar and the photo parallax
+- `util/FacilityIcons.java` and the line icons for facilities, payment methods, and profile rows; the Profile member card; animated logo and success check (`avd_logo.xml`, `avd_success.xml`)
 - `SearchActivity.java` + `activity_search.xml`: search, campus tiles, sorting, and filters (added in the UI redesign)
 - Redesign additions: `model/Review.java`, `data/ReviewSeeder.java` (reviews table), `adapter/KosCardAdapter.java` (carousels), `adapter/ReviewAdapter.java`, `adapter/GalleryAdapter.java` (ViewPager2 photos), the logo (`ic_logo.xml`, launcher icon)
 

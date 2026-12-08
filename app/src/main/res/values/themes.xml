@@ -26,6 +26,14 @@
         <item name="android:textColorHighlight">#331F4BFF</item>
         <item name="android:textCursorDrawable">@null</item>
 
+        <!-- Motion: screens slide on a shared axis, kos photos fly into the detail screen -->
+        <item name="android:windowAnimationStyle">@style/Animation.KosKu.Screen</item>
+        <item name="android:windowContentTransitions">true</item>
+        <item name="android:windowActivityTransitions">true</item>
+        <!-- The list stays in place while the photo flies out; the detail fades in over it -->
+        <item name="android:windowExitTransition">@null</item>
+        <item name="android:windowReenterTransition">@null</item>
+
         <item name="android:textViewStyle">@style/Widget.KosKu.TextView</item>
         <item name="editTextStyle">@style/Widget.KosKu.EditText</item>
         <item name="textAppearanceDisplaySmall">@style/TextAppearance.KosKu.Display</item>
@@ -52,6 +60,13 @@
     </style>
 
     <style name="Theme.KosKu" parent="Base.Theme.KosKu" />
+
+    <style name="Animation.KosKu.Screen" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/screen_open_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/screen_open_exit</item>
+        <item name="android:activityCloseEnterAnimation">@anim/screen_close_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/screen_close_exit</item>
+    </style>
 
     <!-- Splash: plain white, like the rest of the app -->
     <style name="Theme.KosKu.Splash" parent="Theme.KosKu">

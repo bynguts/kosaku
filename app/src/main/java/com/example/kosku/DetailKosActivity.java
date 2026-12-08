@@ -1,19 +1,37 @@
 package com.example.kosku;
 
+import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.transition.ChangeBounds;
+import android.transition.ChangeClipBounds;
+import android.transition.ChangeImageTransform;
+import android.transition.ChangeTransform;
+import android.transition.Fade;
+import android.transition.Transition;
+import android.transition.TransitionSet;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewTreeObserver;
+import android.widget.GridLayout;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityOptionsCompat;
+import android.app.SharedElementCallback;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.core.widget.NestedScrollView;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.widget.ViewPager2;
 
@@ -25,26 +43,58 @@ import com.example.kosku.data.SessionManager;
 import com.example.kosku.model.Kos;
 import com.example.kosku.model.Review;
 import com.example.kosku.model.User;
+import com.example.kosku.util.FacilityIcons;
 import com.example.kosku.util.FormatUtils;
 import com.example.kosku.util.KosImageHelper;
 import com.example.kosku.util.KosMatcher;
+import com.example.kosku.util.Motion;
 import com.example.kosku.util.SignInPrompt;
 import com.example.kosku.util.SystemBars;
 
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.chip.Chip;
-import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.snackbar.Snackbar;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /** Details of one kos. Receives the kos id through the Intent extra EXTRA_KOS_ID. */
 public class DetailKosActivity extends AppCompatActivity {
 
     public static final String EXTRA_KOS_ID = "extra_kos_id";
+    /** True when the screen was opened with the photo transition. */
+    private static final String EXTRA_SHARED_PHOTO = "extra_shared_photo";
+    private static final String SHARED_PHOTO = "kos_photo";
+
+    /** The list photo that was tapped last; only one view may carry the shared name. */
+    private static WeakReference<View> lastSharedPhoto;
+
+    /**
+     * Opens the detail of a kos (explicit Intent with EXTRA_KOS_ID). When the tapped photo
+     * is given, it flies from the list into the top of the detail screen.
+     */
+    public static void open(Activity from, long kosId, @Nullable View photo) {
+        Intent intent = new Intent(from, DetailKosActivity.class);
+        intent.putExtra(EXTRA_KOS_ID, kosId);
+        if (photo == null || from instanceof DetailKosActivity
+                || !photo.isAttachedToWindow() || !Motion.enabled(from)) {
+            from.startActivity(intent);
+            return;
+        }
+        View previous = lastSharedPhoto == null ? null : lastSharedPhoto.get();
+        if (previous != null && previous != photo) {
+            previous.setTransitionName(null);
+        }
+        photo.setTransitionName(SHARED_PHOTO);
+        lastSharedPhoto = new WeakReference<>(photo);
+        intent.putExtra(EXTRA_SHARED_PHOTO, true);
+        ActivityOptionsCompat options =
+                ActivityOptionsCompat.makeSceneTransitionAnimation(from, photo, SHARED_PHOTO);
+        from.startActivity(intent, options.toBundle());
+    }
 
     private ViewPager2 pagerPhotos;
     private TextView tvPhotoCounter, tvReviewAverage, tvReviewCount;
@@ -54,7 +104,13 @@ public class DetailKosActivity extends AppCompatActivity {
     private MaterialButton btnFavorite;
     private TextView tvType, tvRooms, tvRating, tvName, tvAddress, tvDistance, tvDescription;
     private TextView tvOwnerInitial, tvOwnerName, tvOwnerPhone, tvPrice;
-    private ChipGroup chipGroupFacilities;
+    private GridLayout gridFacilities;
+    private View photoHeader, topOverlay, btnBack;
+    private TextView tvTopTitle;
+    private final ColorDrawable topBarBackground = new ColorDrawable(0xFFFFFFFF);
+    private WindowInsetsControllerCompat insetsController;
+    private boolean darkStatusIcons;
+    private boolean sharedEnter;
     private MaterialButton btnApply;
     private View matchStrip;
     private TextView tvMatchSummary;
@@ -71,8 +127,12 @@ public class DetailKosActivity extends AppCompatActivity {
         // Transparent status bar with white icons because it sits over the kos image
         SystemBars.enableDarkTop(this);
         setContentView(R.layout.activity_detail_kos);
+        sharedEnter = getIntent().getBooleanExtra(EXTRA_SHARED_PHOTO, false) && savedInstanceState == null;
+        if (sharedEnter) {
+            setUpPhotoTransition();
+        }
 
-        View topOverlay = findViewById(R.id.topOverlay);
+        topOverlay = findViewById(R.id.topOverlay);
         View bottomBar = findViewById(R.id.bottomBar);
         View scrollContent = findViewById(R.id.scrollContent);
         int overlayTop = topOverlay.getPaddingTop();
@@ -95,7 +155,18 @@ public class DetailKosActivity extends AppCompatActivity {
         kosId = getIntent().getLongExtra(EXTRA_KOS_ID, -1);
 
         pagerPhotos = findViewById(R.id.pagerPhotos);
+        if (sharedEnter) {
+            galleryAdapter.setFirstPhotoTransitionName(SHARED_PHOTO);
+        }
         pagerPhotos.setAdapter(galleryAdapter);
+        photoHeader = findViewById(R.id.photoHeader);
+        tvTopTitle = findViewById(R.id.tvTopTitle);
+        btnBack = findViewById(R.id.btnBack);
+        topBarBackground.setAlpha(0);
+        topOverlay.setBackground(topBarBackground);
+        insetsController = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        ((NestedScrollView) scrollContent).setOnScrollChangeListener(
+                (NestedScrollView.OnScrollChangeListener) (v, x, y, oldX, oldY) -> onContentScrolled(y));
         tvPhotoCounter = findViewById(R.id.tvPhotoCounter);
         pagerPhotos.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
             @Override
@@ -107,12 +178,8 @@ public class DetailKosActivity extends AppCompatActivity {
         tvReviewAverage = findViewById(R.id.tvReviewAverage);
         tvReviewCount = findViewById(R.id.tvReviewCount);
         ((RecyclerView) findViewById(R.id.recyclerReviews)).setAdapter(reviewAdapter);
-        similarAdapter = new KosCardAdapter(other -> {
-            // Explicit Intent to another kos detail
-            Intent intent = new Intent(this, DetailKosActivity.class);
-            intent.putExtra(EXTRA_KOS_ID, other.getId());
-            startActivity(intent);
-        });
+        // Explicit Intent to another kos detail
+        similarAdapter = new KosCardAdapter((other, photo) -> open(this, other.getId(), null));
         ((RecyclerView) findViewById(R.id.recyclerSimilar)).setAdapter(similarAdapter);
         btnFavorite = findViewById(R.id.btnFavorite);
         tvType = findViewById(R.id.tvType);
@@ -126,12 +193,12 @@ public class DetailKosActivity extends AppCompatActivity {
         tvOwnerName = findViewById(R.id.tvOwnerName);
         tvOwnerPhone = findViewById(R.id.tvOwnerPhone);
         tvPrice = findViewById(R.id.tvPrice);
-        chipGroupFacilities = findViewById(R.id.chipGroupFacilities);
+        gridFacilities = findViewById(R.id.gridFacilities);
         btnApply = findViewById(R.id.btnApply);
         matchStrip = findViewById(R.id.matchStrip);
         tvMatchSummary = findViewById(R.id.tvMatchSummary);
 
-        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+        btnBack.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         // Saving and renting need an account: guests sign in first, then the action continues
         btnFavorite.setOnClickListener(v -> {
             if (signInPrompt.isSignedIn()) {
@@ -166,7 +233,11 @@ public class DetailKosActivity extends AppCompatActivity {
         if (galleryAdapter.getItemCount() == 0) {
             galleryAdapter.setPhotos(KosImageHelper.galleryPhotos(kos.getId()), kos.getColorIndex());
             tvPhotoCounter.setText(getString(R.string.photo_counter, 1, galleryAdapter.getItemCount()));
+            if (sharedEnter) {
+                startPhotoTransitionWhenReady();
+            }
         }
+        tvTopTitle.setText(kos.getName());
         tvType.setText(getString(R.string.dot_prefix, getString(R.string.kos_type_only, kos.getType())));
         tvRating.setText(FormatUtils.rating(kos.getRating()));
         tvName.setText(kos.getName());
@@ -192,18 +263,106 @@ public class DetailKosActivity extends AppCompatActivity {
             btnApply.setEnabled(true);
         }
 
-        chipGroupFacilities.removeAllViews();
-        LayoutInflater inflater = LayoutInflater.from(this);
-        for (String facility : kos.getFacilities()) {
-            Chip chip = (Chip) inflater.inflate(R.layout.item_chip_facility, chipGroupFacilities, false);
-            chip.setText(facility);
-            chipGroupFacilities.addView(chip);
-        }
+        bindFacilities();
 
         updateFavoriteIcon(db.isFavorite(session.getUserId(), kos.getId()));
         bindMatch();
         bindReviews();
         bindSimilar();
+    }
+
+    /** Two columns of facilities, each with its own line icon. */
+    private void bindFacilities() {
+        gridFacilities.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(this);
+        for (String facility : kos.getFacilities()) {
+            View cell = inflater.inflate(R.layout.item_facility, gridFacilities, false);
+            ((ImageView) cell.findViewById(R.id.ivFacility)).setImageResource(FacilityIcons.forName(facility));
+            ((TextView) cell.findViewById(R.id.tvFacility)).setText(facility);
+            GridLayout.LayoutParams params = new GridLayout.LayoutParams(
+                    GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f));
+            params.width = 0;
+            gridFacilities.addView(cell, params);
+        }
+    }
+
+    /**
+     * The photo moves and grows from the tapped card into the gallery, the rest of the
+     * screen fades in around it. Going back, the photo on screen flies back to the card.
+     */
+    private void setUpPhotoTransition() {
+        supportPostponeEnterTransition();
+        TransitionSet photoMove = new TransitionSet()
+                .addTransition(new ChangeBounds())
+                .addTransition(new ChangeTransform())
+                .addTransition(new ChangeClipBounds())
+                .addTransition(new ChangeImageTransform())
+                .setInterpolator(Motion.emphasized(this));
+        getWindow().setSharedElementEnterTransition(photoMove.clone().setDuration(480));
+        getWindow().setSharedElementReturnTransition(photoMove.clone().setDuration(360));
+        Transition fade = new Fade().setDuration(260);
+        fade.excludeTarget(android.R.id.statusBarBackground, true);
+        fade.excludeTarget(android.R.id.navigationBarBackground, true);
+        getWindow().setEnterTransition(fade);
+        getWindow().setReturnTransition(fade.clone().setDuration(200));
+        setEnterSharedElementCallback(new SharedElementCallback() {
+            @Override
+            public void onMapSharedElements(List<String> names, Map<String, View> sharedElements) {
+                // After swiping the gallery, return with the photo that is on screen now
+                View current = currentGalleryPhoto();
+                if (current != null && sharedElements.containsKey(SHARED_PHOTO)) {
+                    sharedElements.put(SHARED_PHOTO, current);
+                }
+            }
+        });
+    }
+
+    private void startPhotoTransitionWhenReady() {
+        pagerPhotos.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+            @Override
+            public boolean onPreDraw() {
+                pagerPhotos.getViewTreeObserver().removeOnPreDrawListener(this);
+                supportStartPostponedEnterTransition();
+                return true;
+            }
+        });
+        // Never keep the screen waiting if the photo is late
+        pagerPhotos.postDelayed(this::supportStartPostponedEnterTransition, 400);
+    }
+
+    @Nullable
+    private View currentGalleryPhoto() {
+        View child = pagerPhotos.getChildAt(0);
+        if (!(child instanceof RecyclerView)) {
+            return null;
+        }
+        RecyclerView.ViewHolder holder = ((RecyclerView) child)
+                .findViewHolderForAdapterPosition(pagerPhotos.getCurrentItem());
+        return holder == null ? null : holder.itemView;
+    }
+
+    /**
+     * Photo parallax, and a white bar with the kos name that fades in once the photo
+     * has scrolled away (status bar icons turn dark to stay readable on white).
+     */
+    private void onContentScrolled(int scrollY) {
+        int photoHeight = photoHeader.getHeight();
+        if (scrollY < photoHeight) {
+            pagerPhotos.setTranslationY(scrollY * 0.4f);
+        }
+        float density = getResources().getDisplayMetrics().density;
+        float start = photoHeight - topOverlay.getHeight() - 56 * density;
+        float progress = Math.max(0f, Math.min(1f, (scrollY - start) / (48 * density)));
+        topBarBackground.setAlpha(Math.round(255 * progress));
+        topOverlay.setElevation(progress * 3 * density);
+        tvTopTitle.setAlpha(progress);
+        tvTopTitle.setTranslationY((1 - progress) * 8 * density);
+        btnBack.setElevation((1 - progress) * 2 * density);
+        boolean dark = progress > 0.5f;
+        if (dark != darkStatusIcons) {
+            darkStatusIcons = dark;
+            insetsController.setAppearanceLightStatusBars(dark);
+        }
     }
 
     /** Overall rating, then the latest reviews from the reviews table. */
@@ -257,6 +416,7 @@ public class DetailKosActivity extends AppCompatActivity {
     private void toggleFavorite() {
         boolean favorite = db.toggleFavorite(session.getUserId(), kos.getId());
         updateFavoriteIcon(favorite);
+        Motion.pop(btnFavorite);
         Snackbar.make(findViewById(R.id.main), favorite ? R.string.favorite_added : R.string.favorite_removed,
                 Snackbar.LENGTH_SHORT).setAnchorView(R.id.bottomBar).show();
     }

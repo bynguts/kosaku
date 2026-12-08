@@ -21,8 +21,9 @@
             android:orientation="vertical">
 
             <FrameLayout
+                android:id="@+id/photoHeader"
                 android:layout_width="match_parent"
-                android:layout_height="320dp">
+                android:layout_height="340dp">
 
                 <!-- Swipeable photos (ViewPager2) with a "1/3" counter -->
                 <androidx.viewpager2.widget.ViewPager2
@@ -299,12 +300,12 @@
                     android:text="@string/detail_facilities"
                     android:textAppearance="@style/TextAppearance.KosKu.Section" />
 
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/chipGroupFacilities"
+                <!-- Two-column list of facilities with line icons (filled in code) -->
+                <GridLayout
+                    android:id="@+id/gridFacilities"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:chipSpacingHorizontal="8dp"
-                    app:chipSpacingVertical="4dp" />
+                    android:columnCount="2" />
 
                 <View
                     android:layout_width="match_parent"
@@ -394,6 +395,7 @@
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/recyclerSimilar"
+                android:layoutAnimation="@anim/layout_slide_in"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:clipToPadding="false"
@@ -407,13 +409,28 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- Back button over the photo -->
+    <!-- Back button over the photo. A white bar with the kos name fades in behind it on scroll. -->
     <FrameLayout
         android:id="@+id/topOverlay"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingStart="12dp"
-        android:paddingTop="8dp">
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp">
+
+        <TextView
+            android:id="@+id/tvTopTitle"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_gravity="bottom"
+            android:layout_marginStart="60dp"
+            android:layout_marginEnd="20dp"
+            android:alpha="0"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.KosKu.Section"
+            tools:text="Griya Asri" />
 
         <ImageButton
             android:id="@+id/btnBack"

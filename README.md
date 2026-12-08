@@ -94,7 +94,8 @@ app/src/main/java/com/example/kosku/
 └── util/                      KosMatcher, PriceCalculator, FormatUtils,
                                PasswordUtils, KosImageHelper, SystemBars,
                                BottomNav (floating tab bar),
-                               SignInPrompt (sign in only when needed)
+                               SignInPrompt (sign in only when needed),
+                               Motion (animations), FacilityIcons
 ```
 
 ## Database schema
@@ -127,6 +128,18 @@ Run the unit tests (recommendation logic, pricing, and formatting) with:
 The logo is a house whose door is a keyhole: a home you rent. It is drawn as a vector (`ic_logo.xml`, `ic_launcher_foreground.xml`) and paired with the lowercase "kosku" wordmark in Figtree ExtraBold.
 
 The interface uses Material Components 3 with a custom theme: the Figtree typeface (SIL Open Font License, `res/font/`), a white background with one blue action color, pill-shaped buttons, and a floating bottom navigation bar with a frosted-glass effect: `widget/GlassBarLayout` draws the screen behind the bar into a small bitmap, blurs it, and paints it under a translucent white tint, so it works on every Android version.
+
+Motion is used to explain what happened, not to decorate:
+
+- **Photo transition**: tapping a kos photo makes it grow into the top of the detail screen (shared-element Activity transition), and it flies back to its card on Back.
+- **Screen transitions**: other screens slide in on a shared horizontal axis (`res/anim/screen_*.xml`); the bottom tabs cross-fade.
+- **Feedback**: cards sink slightly when pressed (`res/animator/press_scale.xml`), the heart pulses when a kos is saved, and the rental total counts to its new amount when the period changes.
+- **Arrivals**: lists rise in one after another when a screen opens, filtered search results settle in, the splash logo assembles itself and a sent request draws a check mark (animated vectors `avd_logo.xml`, `avd_success.xml`).
+- **Detail screen**: the photo scrolls with a slight parallax and a white bar with the kos name fades in once the photo is gone.
+
+All of it lives in `util/Motion.java` and the theme, uses Material 3 easing curves (`res/interpolator/`), and is skipped when the phone's "Remove animations" setting is on.
+
+Facilities, payment methods, and profile rows use one set of line icons drawn as vectors (`ic_fac_*`, `ic_pay_*`). Profile opens with a member card that shows the saved kos and rental requests.
 
 Kos photos are in `app/src/main/res/drawable-nodpi/` as `kos_<id>.jpg` (for example `kos_1.jpg` for the kos with id 1) and are loaded by name in `KosImageHelper`. A kos without a photo falls back to a colored illustration. The detail gallery shows each kos's own photo first, followed by two photos borrowed from the same sample set. The photos come from Unsplash under the [Unsplash License](https://unsplash.com/license); sources are listed in [PHOTO_CREDITS.md](PHOTO_CREDITS.md). All kos names, owners, and prices are fictional.
 

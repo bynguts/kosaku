@@ -1,6 +1,7 @@
 package com.example.kosku;
 
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
@@ -17,6 +18,7 @@ import com.example.kosku.data.SessionManager;
 import com.example.kosku.model.User;
 import com.example.kosku.util.BottomNav;
 import com.example.kosku.util.FormatUtils;
+import com.example.kosku.util.Motion;
 import com.example.kosku.util.SignInPrompt;
 import com.example.kosku.util.SystemBars;
 
@@ -81,6 +83,27 @@ public class ProfileActivity extends AppCompatActivity {
             startActivity(intent);
         });
         findViewById(R.id.btnLogout).setOnClickListener(v -> confirmLogout());
+        findViewById(R.id.rowHelp).setOnClickListener(v -> showInfo(R.string.help_title,
+                getString(R.string.help_message)));
+        findViewById(R.id.rowAbout).setOnClickListener(v -> showInfo(R.string.about_title,
+                getString(R.string.about_message, appVersion())));
+        Motion.enter(findViewById(R.id.memberCard), findViewById(R.id.btnEditProfile));
+    }
+
+    private void showInfo(int title, String message) {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(title)
+                .setMessage(message)
+                .setPositiveButton(R.string.ok, null)
+                .show();
+    }
+
+    private String appVersion() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (PackageManager.NameNotFoundException e) {
+            return "";
+        }
     }
 
     @Override

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Going back: the current screen leaves to the right, faster than it came in -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@interpolator/emphasized_accelerate"
+    android:zAdjustment="top">
+    <translate
+        android:duration="220"
+        android:fromXDelta="0"
+        android:toXDelta="12%" />
+    <alpha
+        android:duration="220"
+        android:fromAlpha="1"
+        android:toAlpha="0" />
+</set>

@@ -3,6 +3,7 @@ package com.example.kosku.adapter;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.RatingBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -39,18 +40,10 @@ public class ReviewAdapter extends RecyclerView.Adapter<ReviewAdapter.ReviewView
         holder.tvInitial.setText(review.getInitial());
         holder.tvAuthor.setText(review.getAuthor());
         holder.tvDate.setText(FormatUtils.displayDate(review.getDate()));
-        holder.tvStars.setText(stars(review.getRating()));
-        holder.tvStars.setContentDescription(review.getRating() + " / 5");
+        holder.ratingStars.setRating(review.getRating());
+        holder.ratingStars.setContentDescription(holder.itemView.getContext().getString(
+                R.string.cd_rating, review.getRating()));
         holder.tvComment.setText(review.getComment());
-    }
-
-    /** "★★★★☆" for a rating of 4. */
-    static String stars(int rating) {
-        StringBuilder sb = new StringBuilder();
-        for (int i = 1; i <= 5; i++) {
-            sb.append(i <= rating ? '★' : '☆');
-        }
-        return sb.toString();
     }
 
     @Override
@@ -59,14 +52,15 @@ public class ReviewAdapter extends RecyclerView.Adapter<ReviewAdapter.ReviewView
     }
 
     static class ReviewViewHolder extends RecyclerView.ViewHolder {
-        final TextView tvInitial, tvAuthor, tvDate, tvStars, tvComment;
+        final TextView tvInitial, tvAuthor, tvDate, tvComment;
+        final RatingBar ratingStars;
 
         ReviewViewHolder(@NonNull View itemView) {
             super(itemView);
             tvInitial = itemView.findViewById(R.id.tvInitial);
             tvAuthor = itemView.findViewById(R.id.tvAuthor);
             tvDate = itemView.findViewById(R.id.tvDate);
-            tvStars = itemView.findViewById(R.id.tvStars);
+            ratingStars = itemView.findViewById(R.id.ratingStars);
             tvComment = itemView.findViewById(R.id.tvComment);
         }
     }

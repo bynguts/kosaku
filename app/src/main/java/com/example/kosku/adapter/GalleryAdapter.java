@@ -16,6 +16,12 @@ public class GalleryAdapter extends RecyclerView.Adapter<GalleryAdapter.PhotoVie
 
     private long[] photoIds = new long[0];
     private int colorIndex;
+    private String firstPhotoTransitionName;
+
+    /** The first photo carries this name so the tapped list photo can fly into it. */
+    public void setFirstPhotoTransitionName(String name) {
+        firstPhotoTransitionName = name;
+    }
 
     public void setPhotos(long[] photoIds, int colorIndex) {
         this.photoIds = photoIds;
@@ -33,6 +39,7 @@ public class GalleryAdapter extends RecyclerView.Adapter<GalleryAdapter.PhotoVie
     @Override
     public void onBindViewHolder(@NonNull PhotoViewHolder holder, int position) {
         KosImageHelper.bind(holder.imgPhoto, photoIds[position], colorIndex, 48);
+        holder.imgPhoto.setTransitionName(position == 0 ? firstPhotoTransitionName : null);
         holder.imgPhoto.setContentDescription(holder.itemView.getContext().getString(
                 R.string.cd_photo, position + 1, photoIds.length));
     }

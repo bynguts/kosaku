@@ -246,6 +246,8 @@
 
             <CheckBox
                 android:id="@+id/cbAC"
+                android:drawableStart="@drawable/ic_fac_ac"
+                android:drawablePadding="14dp"
                 style="@style/Widget.KosKu.CheckRow"
                 android:text="@string/facility_ac" />
 
@@ -256,6 +258,8 @@
 
             <CheckBox
                 android:id="@+id/cbWifi"
+                android:drawableStart="@drawable/ic_fac_wifi"
+                android:drawablePadding="14dp"
                 style="@style/Widget.KosKu.CheckRow"
                 android:text="@string/facility_wifi" />
 
@@ -266,6 +270,8 @@
 
             <CheckBox
                 android:id="@+id/cbBathroom"
+                android:drawableStart="@drawable/ic_fac_bath"
+                android:drawablePadding="14dp"
                 style="@style/Widget.KosKu.CheckRow"
                 android:text="@string/facility_bathroom" />
 
@@ -276,6 +282,8 @@
 
             <CheckBox
                 android:id="@+id/cbParking"
+                android:drawableStart="@drawable/ic_fac_parking"
+                android:drawablePadding="14dp"
                 style="@style/Widget.KosKu.CheckRow"
                 android:text="@string/facility_parking" />
 
@@ -286,6 +294,8 @@
 
             <CheckBox
                 android:id="@+id/cbKitchen"
+                android:drawableStart="@drawable/ic_fac_kitchen"
+                android:drawablePadding="14dp"
                 style="@style/Widget.KosKu.CheckRow"
                 android:text="@string/facility_kitchen" />
 
@@ -296,6 +306,8 @@
 
             <CheckBox
                 android:id="@+id/cbLaundry"
+                android:drawableStart="@drawable/ic_fac_laundry"
+                android:drawablePadding="14dp"
                 style="@style/Widget.KosKu.CheckRow"
                 android:text="@string/facility_laundry" />
 

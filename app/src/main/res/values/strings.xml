@@ -172,6 +172,14 @@
     <string name="saved_count">%1$d kos saved</string>
     <string name="bookings_subtitle">Rental requests you\'ve sent</string>
     <string name="profile_account">Account</string>
+    <string name="profile_saved_label">Saved kos</string>
+    <string name="profile_requests_label">Rental requests</string>
+    <string name="section_more">More</string>
+    <string name="help_title">How KosKu works</string>
+    <string name="help_message">1. Browse kos near your campus, no account needed.\n\n2. Save the ones you like and compare them later under Saved.\n\n3. Send a rental request with your move-in date and rental period. Stays of 6 months or more get a discount.\n\n4. The owner contacts you by phone to arrange payment and a visit. Track every request under Bookings.</string>
+    <string name="about_title">About KosKu</string>
+    <string name="about_message">KosKu %1$s\n\nFind a kos near campus that fits your budget and the facilities you need.\n\nMade by Muhammad Muqorrobin Al Anshori and Tyo Naufal Asyarif for the Mobile Application Development final project, 2026.</string>
+    <string name="ok">OK</string>
     <string name="price_total">Total %1$s</string>
     <string name="or">or</string>
     <string name="booking_owner_note">Nothing is paid in the app. The owner contacts you to arrange payment.</string>
@@ -230,6 +238,7 @@
     <string name="detail_reviews">Reviews</string>
     <string name="detail_similar">Similar kos nearby</string>
     <string name="detail_promo">Stay 12 months and save 10% on rent</string>
+    <string name="cd_rating">Rated %1$d out of 5</string>
     <string name="cd_photo">Photo %1$d of %2$d</string>
     <string name="greeting_home">Hi %1$s, these kos fit what you told us.</string>
 </resources>

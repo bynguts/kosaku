@@ -19,6 +19,7 @@ import com.example.kosku.model.User;
 import com.example.kosku.util.FormatUtils;
 import com.example.kosku.util.KosImageHelper;
 import com.example.kosku.util.KosMatcher;
+import com.example.kosku.util.Motion;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -28,8 +29,11 @@ import java.util.Set;
 /** RecyclerView adapter for the kos list (Home, Search and Saved). */
 public class KosAdapter extends RecyclerView.Adapter<KosAdapter.KosViewHolder> {
 
+    private static final Object PAYLOAD_FAVORITE = new Object();
+
     public interface OnKosActionListener {
-        void onKosClick(Kos kos);
+        /** photo is the list image, used for the photo transition into the detail screen. */
+        void onKosClick(Kos kos, View photo);
         void onFavoriteClick(Kos kos);
     }
 
@@ -60,7 +64,7 @@ public class KosAdapter extends RecyclerView.Adapter<KosAdapter.KosViewHolder> {
         }
         for (int i = 0; i < items.size(); i++) {
             if (items.get(i).getId() == kosId) {
-                notifyItemChanged(i);
+                notifyItemChanged(i, PAYLOAD_FAVORITE);
                 break;
             }
         }
@@ -71,6 +75,17 @@ public class KosAdapter extends RecyclerView.Adapter<KosAdapter.KosViewHolder> {
     public KosViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_kos, parent, false);
         return new KosViewHolder(view);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull KosViewHolder holder, int position, @NonNull List<Object> payloads) {
+        if (payloads.contains(PAYLOAD_FAVORITE)) {
+            // Only the heart changed: swap the icon and pulse it instead of rebinding the row
+            bindFavorite(holder, items.get(position));
+            Motion.pop(holder.btnFavorite);
+            return;
+        }
+        super.onBindViewHolder(holder, position, payloads);
     }
 
     @Override
@@ -98,15 +113,18 @@ public class KosAdapter extends RecyclerView.Adapter<KosAdapter.KosViewHolder> {
             holder.tvRooms.setTextColor(ContextCompat.getColor(context, R.color.text_secondary));
         }
 
-        boolean favorite = favoriteIds.contains(kos.getId());
-        holder.btnFavorite.setImageResource(favorite ? R.drawable.ic_heart_filled : R.drawable.ic_nav_saved);
-        holder.btnFavorite.setContentDescription(context.getString(
-                favorite ? R.string.saved : R.string.cd_saved_toggle));
-
+        bindFavorite(holder, kos);
         bindMatchTag(holder, kos, context);
 
-        holder.itemView.setOnClickListener(v -> listener.onKosClick(kos));
+        holder.itemView.setOnClickListener(v -> listener.onKosClick(kos, holder.imgKos));
         holder.btnFavorite.setOnClickListener(v -> listener.onFavoriteClick(kos));
+    }
+
+    private void bindFavorite(KosViewHolder holder, Kos kos) {
+        boolean favorite = favoriteIds.contains(kos.getId());
+        holder.btnFavorite.setImageResource(favorite ? R.drawable.ic_heart_filled : R.drawable.ic_nav_saved);
+        holder.btnFavorite.setContentDescription(holder.itemView.getContext().getString(
+                favorite ? R.string.saved : R.string.cd_saved_toggle));
     }
 
     private void bindMatchTag(KosViewHolder holder, Kos kos, Context context) {

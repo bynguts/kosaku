@@ -248,10 +248,9 @@ public class MainActivity extends AppCompatActivity implements KosAdapter.OnKosA
     }
 
     @Override
-    public void onKosClick(Kos kos) {
-        Intent intent = new Intent(this, DetailKosActivity.class);
-        intent.putExtra(DetailKosActivity.EXTRA_KOS_ID, kos.getId());
-        startActivity(intent);
+    public void onKosClick(Kos kos, View photo) {
+        // Explicit Intent with the kos id; the tapped photo flies into the detail screen
+        DetailKosActivity.open(this, kos.getId(), photo);
     }
 
     @Override

@@ -28,6 +28,7 @@ import com.example.kosku.util.BottomNav;
 import com.example.kosku.util.FormatUtils;
 import com.example.kosku.util.KosImageHelper;
 import com.example.kosku.util.KosMatcher;
+import com.example.kosku.util.Motion;
 import com.example.kosku.util.SignInPrompt;
 import com.example.kosku.util.SystemBars;
 import com.google.android.material.chip.Chip;
@@ -92,7 +93,7 @@ public class SearchActivity extends AppCompatActivity implements KosAdapter.OnKo
             return insets;
         });
 
-        RecyclerView recyclerKos = findViewById(R.id.recyclerKos);
+        recyclerKos = findViewById(R.id.recyclerKos);
         BottomNav.setup(this, BottomNav.SEARCH, recyclerKos);
 
         db = DatabaseHelper.getInstance(this);
@@ -214,6 +215,10 @@ public class SearchActivity extends AppCompatActivity implements KosAdapter.OnKo
         menu.show();
     }
 
+    private RecyclerView recyclerKos;
+    /** Ids of the results on screen, to animate only when the list really changed. */
+    private List<Long> shownIds;
+
     private void applyFilter() {
         String type = null;
         int checkedId = chipGroupFilter.getCheckedChipId();
@@ -247,6 +252,15 @@ public class SearchActivity extends AppCompatActivity implements KosAdapter.OnKo
         }
         updateAreaTiles();
 
+        List<Long> ids = new ArrayList<>();
+        for (Kos kos : result) {
+            ids.add(kos.getId());
+        }
+        if (shownIds != null && !shownIds.equals(ids)) {
+            Motion.refresh(recyclerKos);
+        }
+        shownIds = ids;
+
         adapter.setData(result, favoriteIds, user);
         tvResultCount.setText(selectedArea != null
                 ? getString(R.string.search_summary_area, result.size(), selectedArea)
@@ -272,10 +286,9 @@ public class SearchActivity extends AppCompatActivity implements KosAdapter.OnKo
     }
 
     @Override
-    public void onKosClick(Kos kos) {
-        Intent intent = new Intent(this, DetailKosActivity.class);
-        intent.putExtra(DetailKosActivity.EXTRA_KOS_ID, kos.getId());
-        startActivity(intent);
+    public void onKosClick(Kos kos, View photo) {
+        // Explicit Intent with the kos id; the tapped photo flies into the detail screen
+        DetailKosActivity.open(this, kos.getId(), photo);
     }
 
     @Override
