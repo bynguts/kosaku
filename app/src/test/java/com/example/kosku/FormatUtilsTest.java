@@ -39,4 +39,12 @@ public class FormatUtilsTest {
         assertTrue(Facilities.split("").isEmpty());
         assertEquals("", Facilities.join(Collections.emptyList()));
     }
+
+    @Test
+    public void shortRupiahForBadges() {
+        assertEquals("Rp200k", FormatUtils.rupiahShort(200_000));
+        assertEquals("Rp1.5M", FormatUtils.rupiahShort(1_500_000));
+        assertEquals("Rp5M", FormatUtils.rupiahShort(5_000_000));
+        assertEquals("Rp500", FormatUtils.rupiahShort(500));
+    }
 }

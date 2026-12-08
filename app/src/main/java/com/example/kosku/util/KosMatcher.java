@@ -6,11 +6,10 @@ import com.example.kosku.model.User;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * Recommendation logic: matches each kos against the user's preferences
- * (campus area, kos type, budget, and facilities).
+ * (city, kos type, budget, and facilities).
  */
 public final class KosMatcher {
 
@@ -25,9 +24,9 @@ public final class KosMatcher {
         return kos.getPrice() <= user.getMaxBudget();
     }
 
-    /** A kos is recommended when the area, type, and budget all match. */
+    /** A kos is recommended when the city, type, and budget all match. */
     public static boolean isRecommended(Kos kos, User user) {
-        return kos.getArea().equals(user.getArea())
+        return kos.getCity().equals(user.getCity())
                 && isTypeCompatible(kos.getType(), user.getKosType())
                 && isWithinBudget(kos, user);
     }
@@ -63,25 +62,6 @@ public final class KosMatcher {
             }
             return Long.compare(a.getPrice(), b.getPrice());
         });
-        return result;
-    }
-
-    /** Filters by keyword (name/address/area) and type. A null type means all types. */
-    public static List<Kos> filter(List<Kos> source, String query, String type) {
-        String q = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
-        List<Kos> result = new ArrayList<>();
-        for (Kos kos : source) {
-            if (type != null && !kos.getType().equals(type)) {
-                continue;
-            }
-            if (!q.isEmpty()
-                    && !kos.getName().toLowerCase(Locale.ROOT).contains(q)
-                    && !kos.getAddress().toLowerCase(Locale.ROOT).contains(q)
-                    && !kos.getArea().toLowerCase(Locale.ROOT).contains(q)) {
-                continue;
-            }
-            result.add(kos);
-        }
         return result;
     }
 }

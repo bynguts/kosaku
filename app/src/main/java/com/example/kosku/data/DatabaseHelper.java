@@ -7,10 +7,16 @@ import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
 import com.example.kosku.model.Booking;
+import com.example.kosku.model.ChatMessage;
+import com.example.kosku.model.Conversation;
 import com.example.kosku.model.Facilities;
 import com.example.kosku.model.Kos;
+import com.example.kosku.model.NearbyPlace;
 import com.example.kosku.model.Review;
+import com.example.kosku.model.ReviewSummary;
+import com.example.kosku.model.Survey;
 import com.example.kosku.model.User;
+import com.example.kosku.util.OwnerBot;
 import com.example.kosku.util.PasswordUtils;
 
 import java.text.SimpleDateFormat;
@@ -22,13 +28,17 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * KosKu SQLite database with 4 tables:
- * users, kos, favorites, bookings.
+ * Kosaku SQLite database with 8 tables:
+ * users, kos, places, favorites, bookings, surveys, messages, reviews.
  */
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "KosKu.db";
-    private static final int DATABASE_VERSION = 2; // 2: reviews table
+    // 2: reviews table. 3: kos in more cities, places, surveys, chat, booking steps, review aspects.
+    private static final int DATABASE_VERSION = 3;
+
+    /** How long the (simulated) owner takes to answer a rental request or a visit. */
+    public static final int OWNER_REPLY_SECONDS = 15;
 
     // ---------- users table ----------
     public static final String TABLE_USERS = "users";
@@ -37,7 +47,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String USER_EMAIL = "email";
     public static final String USER_PHONE = "phone";
     public static final String USER_PASSWORD = "password_hash";
-    public static final String USER_AREA = "area";
+    public static final String USER_CITY = "city";
     public static final String USER_KOS_TYPE = "kos_type";
     public static final String USER_FACILITIES = "facilities";
     public static final String USER_MAX_BUDGET = "max_budget";
@@ -47,19 +57,39 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String KOS_ID = "id";
     public static final String KOS_NAME = "name";
     public static final String KOS_AREA = "area";
+    public static final String KOS_CITY = "city";
     public static final String KOS_ADDRESS = "address";
     public static final String KOS_TYPE = "type";
     public static final String KOS_PRICE = "price";
+    public static final String KOS_WEEKLY_PRICE = "weekly_price";
     public static final String KOS_FACILITIES = "facilities";
-    public static final String KOS_DISTANCE = "distance_m";
+    public static final String KOS_ROOM_FACILITIES = "room_facilities";
+    public static final String KOS_SHARED_FACILITIES = "shared_facilities";
+    public static final String KOS_PARKING = "parking";
+    public static final String KOS_RULES = "rules";
+    public static final String KOS_ROOM_SIZE = "room_size";
+    public static final String KOS_ELECTRICITY = "electricity_included";
+    public static final String KOS_DEPOSIT = "deposit";
+    public static final String KOS_PROMO = "promo_discount";
+    public static final String KOS_VERIFIED = "verified";
     public static final String KOS_DESCRIPTION = "description";
     public static final String KOS_OWNER_NAME = "owner_name";
     public static final String KOS_OWNER_PHONE = "owner_phone";
+    public static final String KOS_OWNER_SINCE = "owner_since";
+    public static final String KOS_RENTALS_DONE = "rentals_done";
     public static final String KOS_LAT = "latitude";
     public static final String KOS_LNG = "longitude";
     public static final String KOS_RATING = "rating";
     public static final String KOS_ROOMS = "rooms_available";
     public static final String KOS_COLOR = "color_index";
+
+    // ---------- places table (landmarks near a kos) ----------
+    public static final String TABLE_PLACES = "places";
+    public static final String PLACE_ID = "id";
+    public static final String PLACE_KOS_ID = "kos_id";
+    public static final String PLACE_NAME = "name";
+    public static final String PLACE_CATEGORY = "category";
+    public static final String PLACE_DISTANCE = "distance_m";
 
     // ---------- favorites table ----------
     public static final String TABLE_FAVORITES = "favorites";
@@ -76,15 +106,45 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String BOOK_PAYMENT = "payment_method";
     public static final String BOOK_NOTE = "note";
     public static final String BOOK_TOTAL = "total_price";
+    public static final String BOOK_DEPOSIT = "deposit";
     public static final String BOOK_STATUS = "status";
     public static final String BOOK_CREATED_AT = "created_at";
+    public static final String BOOK_APPROVED_AT = "approved_at";
+    public static final String BOOK_PAID_AT = "paid_at";
+    public static final String BOOK_MOVED_IN_AT = "moved_in_at";
+
+    // ---------- surveys table (visits before renting) ----------
+    public static final String TABLE_SURVEYS = "surveys";
+    public static final String SURVEY_ID = "id";
+    public static final String SURVEY_USER_ID = "user_id";
+    public static final String SURVEY_KOS_ID = "kos_id";
+    public static final String SURVEY_DATE = "survey_date";
+    public static final String SURVEY_TIME = "survey_time";
+    public static final String SURVEY_NOTE = "note";
+    public static final String SURVEY_STATUS = "status";
+    public static final String SURVEY_CREATED_AT = "created_at";
+
+    // ---------- messages table (chat with the owner) ----------
+    public static final String TABLE_MESSAGES = "messages";
+    public static final String MSG_ID = "id";
+    public static final String MSG_USER_ID = "user_id";
+    public static final String MSG_KOS_ID = "kos_id";
+    public static final String MSG_SENDER = "sender";
+    public static final String MSG_BODY = "body";
+    public static final String MSG_SENT_AT = "sent_at";
+    public static final String MSG_READ = "is_read";
 
     // ---------- reviews table ----------
     public static final String TABLE_REVIEWS = "reviews";
     public static final String REVIEW_ID = "id";
     public static final String REVIEW_KOS_ID = "kos_id";
+    public static final String REVIEW_USER_ID = "user_id";
     public static final String REVIEW_AUTHOR = "author";
     public static final String REVIEW_RATING = "rating";
+    public static final String REVIEW_CLEANLINESS = "cleanliness";
+    public static final String REVIEW_SAFETY = "safety";
+    public static final String REVIEW_COMFORT = "comfort";
+    public static final String REVIEW_VALUE = "value_for_money";
     public static final String REVIEW_COMMENT = "comment";
     public static final String REVIEW_DATE = "review_date";
 
@@ -116,7 +176,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + USER_EMAIL + " TEXT NOT NULL UNIQUE, "
                 + USER_PHONE + " TEXT NOT NULL, "
                 + USER_PASSWORD + " TEXT NOT NULL, "
-                + USER_AREA + " TEXT NOT NULL, "
+                + USER_CITY + " TEXT NOT NULL, "
                 + USER_KOS_TYPE + " TEXT NOT NULL, "
                 + USER_FACILITIES + " TEXT, "
                 + USER_MAX_BUDGET + " INTEGER NOT NULL)");
@@ -125,19 +185,39 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + KOS_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + KOS_NAME + " TEXT NOT NULL, "
                 + KOS_AREA + " TEXT NOT NULL, "
+                + KOS_CITY + " TEXT NOT NULL, "
                 + KOS_ADDRESS + " TEXT NOT NULL, "
                 + KOS_TYPE + " TEXT NOT NULL, "
                 + KOS_PRICE + " INTEGER NOT NULL, "
+                + KOS_WEEKLY_PRICE + " INTEGER NOT NULL DEFAULT 0, "
                 + KOS_FACILITIES + " TEXT, "
-                + KOS_DISTANCE + " INTEGER, "
+                + KOS_ROOM_FACILITIES + " TEXT, "
+                + KOS_SHARED_FACILITIES + " TEXT, "
+                + KOS_PARKING + " TEXT, "
+                + KOS_RULES + " TEXT, "
+                + KOS_ROOM_SIZE + " TEXT, "
+                + KOS_ELECTRICITY + " INTEGER NOT NULL DEFAULT 0, "
+                + KOS_DEPOSIT + " INTEGER NOT NULL DEFAULT 0, "
+                + KOS_PROMO + " INTEGER NOT NULL DEFAULT 0, "
+                + KOS_VERIFIED + " INTEGER NOT NULL DEFAULT 0, "
                 + KOS_DESCRIPTION + " TEXT, "
                 + KOS_OWNER_NAME + " TEXT, "
                 + KOS_OWNER_PHONE + " TEXT, "
+                + KOS_OWNER_SINCE + " INTEGER, "
+                + KOS_RENTALS_DONE + " INTEGER NOT NULL DEFAULT 0, "
                 + KOS_LAT + " REAL, "
                 + KOS_LNG + " REAL, "
                 + KOS_RATING + " REAL, "
                 + KOS_ROOMS + " INTEGER NOT NULL DEFAULT 0, "
                 + KOS_COLOR + " INTEGER NOT NULL DEFAULT 0)");
+
+        db.execSQL("CREATE TABLE " + TABLE_PLACES + " ("
+                + PLACE_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + PLACE_KOS_ID + " INTEGER NOT NULL, "
+                + PLACE_NAME + " TEXT NOT NULL, "
+                + PLACE_CATEGORY + " TEXT NOT NULL, "
+                + PLACE_DISTANCE + " INTEGER NOT NULL, "
+                + "FOREIGN KEY (" + PLACE_KOS_ID + ") REFERENCES " + TABLE_KOS + "(" + KOS_ID + ") ON DELETE CASCADE)");
 
         db.execSQL("CREATE TABLE " + TABLE_FAVORITES + " ("
                 + FAV_USER_ID + " INTEGER NOT NULL, "
@@ -155,30 +235,67 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + BOOK_PAYMENT + " TEXT NOT NULL, "
                 + BOOK_NOTE + " TEXT, "
                 + BOOK_TOTAL + " INTEGER NOT NULL, "
+                + BOOK_DEPOSIT + " INTEGER NOT NULL DEFAULT 0, "
                 + BOOK_STATUS + " TEXT NOT NULL, "
                 + BOOK_CREATED_AT + " TEXT NOT NULL, "
+                + BOOK_APPROVED_AT + " TEXT, "
+                + BOOK_PAID_AT + " TEXT, "
+                + BOOK_MOVED_IN_AT + " TEXT, "
                 + "FOREIGN KEY (" + BOOK_USER_ID + ") REFERENCES " + TABLE_USERS + "(" + USER_ID + ") ON DELETE CASCADE, "
                 + "FOREIGN KEY (" + BOOK_KOS_ID + ") REFERENCES " + TABLE_KOS + "(" + KOS_ID + ") ON DELETE CASCADE)");
+
+        db.execSQL("CREATE TABLE " + TABLE_SURVEYS + " ("
+                + SURVEY_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + SURVEY_USER_ID + " INTEGER NOT NULL, "
+                + SURVEY_KOS_ID + " INTEGER NOT NULL, "
+                + SURVEY_DATE + " TEXT NOT NULL, "
+                + SURVEY_TIME + " TEXT NOT NULL, "
+                + SURVEY_NOTE + " TEXT, "
+                + SURVEY_STATUS + " TEXT NOT NULL, "
+                + SURVEY_CREATED_AT + " TEXT NOT NULL, "
+                + "FOREIGN KEY (" + SURVEY_USER_ID + ") REFERENCES " + TABLE_USERS + "(" + USER_ID + ") ON DELETE CASCADE, "
+                + "FOREIGN KEY (" + SURVEY_KOS_ID + ") REFERENCES " + TABLE_KOS + "(" + KOS_ID + ") ON DELETE CASCADE)");
+
+        db.execSQL("CREATE TABLE " + TABLE_MESSAGES + " ("
+                + MSG_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + MSG_USER_ID + " INTEGER NOT NULL, "
+                + MSG_KOS_ID + " INTEGER NOT NULL, "
+                + MSG_SENDER + " TEXT NOT NULL, "
+                + MSG_BODY + " TEXT NOT NULL, "
+                + MSG_SENT_AT + " TEXT NOT NULL, "
+                + MSG_READ + " INTEGER NOT NULL DEFAULT 0, "
+                + "FOREIGN KEY (" + MSG_USER_ID + ") REFERENCES " + TABLE_USERS + "(" + USER_ID + ") ON DELETE CASCADE, "
+                + "FOREIGN KEY (" + MSG_KOS_ID + ") REFERENCES " + TABLE_KOS + "(" + KOS_ID + ") ON DELETE CASCADE)");
 
         db.execSQL("CREATE TABLE " + TABLE_REVIEWS + " ("
                 + REVIEW_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + REVIEW_KOS_ID + " INTEGER NOT NULL, "
+                + REVIEW_USER_ID + " INTEGER, "
                 + REVIEW_AUTHOR + " TEXT NOT NULL, "
                 + REVIEW_RATING + " INTEGER NOT NULL, "
+                + REVIEW_CLEANLINESS + " INTEGER NOT NULL, "
+                + REVIEW_SAFETY + " INTEGER NOT NULL, "
+                + REVIEW_COMFORT + " INTEGER NOT NULL, "
+                + REVIEW_VALUE + " INTEGER NOT NULL, "
                 + REVIEW_COMMENT + " TEXT NOT NULL, "
                 + REVIEW_DATE + " TEXT NOT NULL, "
                 + "FOREIGN KEY (" + REVIEW_KOS_ID + ") REFERENCES " + TABLE_KOS + "(" + KOS_ID + ") ON DELETE CASCADE)");
 
-        // Insert sample kos and review data when the database is first created.
+        // Sample data, inserted once when the database is first created
         KosSeeder.seed(db);
-        ReviewSeeder.seed(db, KosSeeder.COUNT);
+        PlaceSeeder.seed(db);
+        ReviewSeeder.seed(db);
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        // Sample app: the old tables are dropped and recreated with fresh sample data
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_REVIEWS);
+        db.execSQL("DROP TABLE IF EXISTS " + TABLE_MESSAGES);
+        db.execSQL("DROP TABLE IF EXISTS " + TABLE_SURVEYS);
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_BOOKINGS);
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_FAVORITES);
+        db.execSQL("DROP TABLE IF EXISTS " + TABLE_PLACES);
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_KOS);
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_USERS);
         onCreate(db);
@@ -237,7 +354,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         ContentValues values = new ContentValues();
         values.put(USER_NAME, user.getName());
         values.put(USER_PHONE, user.getPhone());
-        values.put(USER_AREA, user.getArea());
+        values.put(USER_CITY, user.getCity());
         values.put(USER_KOS_TYPE, user.getKosType());
         values.put(USER_FACILITIES, Facilities.join(user.getFacilities()));
         values.put(USER_MAX_BUDGET, user.getMaxBudget());
@@ -250,7 +367,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 c.getString(c.getColumnIndexOrThrow(USER_NAME)),
                 c.getString(c.getColumnIndexOrThrow(USER_EMAIL)),
                 c.getString(c.getColumnIndexOrThrow(USER_PHONE)),
-                c.getString(c.getColumnIndexOrThrow(USER_AREA)),
+                c.getString(c.getColumnIndexOrThrow(USER_CITY)),
                 c.getString(c.getColumnIndexOrThrow(USER_KOS_TYPE)),
                 Facilities.split(c.getString(c.getColumnIndexOrThrow(USER_FACILITIES))),
                 c.getLong(c.getColumnIndexOrThrow(USER_MAX_BUDGET)));
@@ -264,44 +381,101 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     //  KOS
     // =====================================================================
 
+    /**
+     * Every kos with its review count, its closest landmark and the names of all landmarks
+     * (used by search), best rated first.
+     */
+    private static final String KOS_SELECT = "SELECT k.*, "
+            + "(SELECT COUNT(*) FROM " + TABLE_REVIEWS + " r WHERE r." + REVIEW_KOS_ID + " = k." + KOS_ID + ") AS review_count, "
+            + "(SELECT p." + PLACE_NAME + " FROM " + TABLE_PLACES + " p WHERE p." + PLACE_KOS_ID + " = k." + KOS_ID
+            + " ORDER BY p." + PLACE_DISTANCE + " LIMIT 1) AS nearest_place, "
+            + "(SELECT MIN(p." + PLACE_DISTANCE + ") FROM " + TABLE_PLACES + " p WHERE p." + PLACE_KOS_ID + " = k." + KOS_ID
+            + ") AS nearest_distance, "
+            + "(SELECT GROUP_CONCAT(p." + PLACE_NAME + ", '|') FROM " + TABLE_PLACES + " p WHERE p." + PLACE_KOS_ID
+            + " = k." + KOS_ID + ") AS place_names "
+            + "FROM " + TABLE_KOS + " k";
+
     public List<Kos> getAllKos() {
-        List<Kos> list = new ArrayList<>();
-        SQLiteDatabase db = getReadableDatabase();
-        try (Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_KOS
-                + " ORDER BY " + KOS_RATING + " DESC", null)) {
-            while (cursor.moveToNext()) {
-                list.add(cursorToKos(cursor));
+        return queryKos(KOS_SELECT + " ORDER BY k." + KOS_RATING + " DESC, k." + KOS_ID, null);
+    }
+
+    public Kos getKosById(long kosId) {
+        List<Kos> list = queryKos(KOS_SELECT + " WHERE k." + KOS_ID + " = ?", new String[]{String.valueOf(kosId)});
+        return list.isEmpty() ? null : list.get(0);
+    }
+
+    /** The cities that have at least one kos, with how many kos each has. */
+    public List<String[]> getCityCounts() {
+        List<String[]> list = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT " + KOS_CITY + ", COUNT(*), MIN(" + KOS_ID + ")"
+                + " FROM " + TABLE_KOS + " GROUP BY " + KOS_CITY + " ORDER BY COUNT(*) DESC, " + KOS_CITY, null)) {
+            while (c.moveToNext()) {
+                list.add(new String[]{c.getString(0), String.valueOf(c.getInt(1)), String.valueOf(c.getLong(2))});
             }
         }
         return list;
     }
 
-    public Kos getKosById(long kosId) {
-        SQLiteDatabase db = getReadableDatabase();
-        try (Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_KOS
-                + " WHERE " + KOS_ID + " = ?", new String[]{String.valueOf(kosId)})) {
-            return cursor.moveToFirst() ? cursorToKos(cursor) : null;
+    private List<Kos> queryKos(String sql, String[] args) {
+        List<Kos> list = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().rawQuery(sql, args)) {
+            while (c.moveToNext()) {
+                list.add(cursorToKos(c));
+            }
         }
+        return list;
     }
 
     private Kos cursorToKos(Cursor c) {
-        return new Kos(
-                c.getLong(c.getColumnIndexOrThrow(KOS_ID)),
-                c.getString(c.getColumnIndexOrThrow(KOS_NAME)),
-                c.getString(c.getColumnIndexOrThrow(KOS_AREA)),
-                c.getString(c.getColumnIndexOrThrow(KOS_ADDRESS)),
-                c.getString(c.getColumnIndexOrThrow(KOS_TYPE)),
-                c.getLong(c.getColumnIndexOrThrow(KOS_PRICE)),
-                Facilities.split(c.getString(c.getColumnIndexOrThrow(KOS_FACILITIES))),
-                c.getInt(c.getColumnIndexOrThrow(KOS_DISTANCE)),
-                c.getString(c.getColumnIndexOrThrow(KOS_DESCRIPTION)),
-                c.getString(c.getColumnIndexOrThrow(KOS_OWNER_NAME)),
-                c.getString(c.getColumnIndexOrThrow(KOS_OWNER_PHONE)),
-                c.getDouble(c.getColumnIndexOrThrow(KOS_LAT)),
-                c.getDouble(c.getColumnIndexOrThrow(KOS_LNG)),
-                c.getDouble(c.getColumnIndexOrThrow(KOS_RATING)),
-                c.getInt(c.getColumnIndexOrThrow(KOS_ROOMS)),
-                c.getInt(c.getColumnIndexOrThrow(KOS_COLOR)));
+        Kos kos = new Kos();
+        kos.setId(c.getLong(c.getColumnIndexOrThrow(KOS_ID)));
+        kos.setName(c.getString(c.getColumnIndexOrThrow(KOS_NAME)));
+        kos.setArea(c.getString(c.getColumnIndexOrThrow(KOS_AREA)));
+        kos.setCity(c.getString(c.getColumnIndexOrThrow(KOS_CITY)));
+        kos.setAddress(c.getString(c.getColumnIndexOrThrow(KOS_ADDRESS)));
+        kos.setType(c.getString(c.getColumnIndexOrThrow(KOS_TYPE)));
+        kos.setPrice(c.getLong(c.getColumnIndexOrThrow(KOS_PRICE)));
+        kos.setWeeklyPrice(c.getLong(c.getColumnIndexOrThrow(KOS_WEEKLY_PRICE)));
+        kos.setFacilities(Facilities.split(c.getString(c.getColumnIndexOrThrow(KOS_FACILITIES))));
+        kos.setRoomFacilities(Facilities.split(c.getString(c.getColumnIndexOrThrow(KOS_ROOM_FACILITIES))));
+        kos.setSharedFacilities(Facilities.split(c.getString(c.getColumnIndexOrThrow(KOS_SHARED_FACILITIES))));
+        kos.setParking(Facilities.split(c.getString(c.getColumnIndexOrThrow(KOS_PARKING))));
+        kos.setRules(Facilities.split(c.getString(c.getColumnIndexOrThrow(KOS_RULES))));
+        kos.setRoomSize(c.getString(c.getColumnIndexOrThrow(KOS_ROOM_SIZE)));
+        kos.setElectricityIncluded(c.getInt(c.getColumnIndexOrThrow(KOS_ELECTRICITY)) == 1);
+        kos.setDeposit(c.getLong(c.getColumnIndexOrThrow(KOS_DEPOSIT)));
+        kos.setPromoDiscount(c.getLong(c.getColumnIndexOrThrow(KOS_PROMO)));
+        kos.setVerified(c.getInt(c.getColumnIndexOrThrow(KOS_VERIFIED)) == 1);
+        kos.setDescription(c.getString(c.getColumnIndexOrThrow(KOS_DESCRIPTION)));
+        kos.setOwnerName(c.getString(c.getColumnIndexOrThrow(KOS_OWNER_NAME)));
+        kos.setOwnerPhone(c.getString(c.getColumnIndexOrThrow(KOS_OWNER_PHONE)));
+        kos.setOwnerSince(c.getInt(c.getColumnIndexOrThrow(KOS_OWNER_SINCE)));
+        kos.setRentalsDone(c.getInt(c.getColumnIndexOrThrow(KOS_RENTALS_DONE)));
+        kos.setLatitude(c.getDouble(c.getColumnIndexOrThrow(KOS_LAT)));
+        kos.setLongitude(c.getDouble(c.getColumnIndexOrThrow(KOS_LNG)));
+        kos.setRating(c.getDouble(c.getColumnIndexOrThrow(KOS_RATING)));
+        kos.setRoomsAvailable(c.getInt(c.getColumnIndexOrThrow(KOS_ROOMS)));
+        kos.setColorIndex(c.getInt(c.getColumnIndexOrThrow(KOS_COLOR)));
+        kos.setReviewCount(c.getInt(c.getColumnIndexOrThrow("review_count")));
+        kos.setNearestPlace(c.getString(c.getColumnIndexOrThrow("nearest_place")));
+        kos.setNearestDistance(c.getInt(c.getColumnIndexOrThrow("nearest_distance")));
+        kos.setPlaceNames(c.getString(c.getColumnIndexOrThrow("place_names")));
+        return kos;
+    }
+
+    /** Landmarks around one kos, closest first. */
+    public List<NearbyPlace> getNearbyPlaces(long kosId) {
+        List<NearbyPlace> list = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().query(TABLE_PLACES, null, PLACE_KOS_ID + " = ?",
+                new String[]{String.valueOf(kosId)}, null, null, PLACE_DISTANCE)) {
+            while (c.moveToNext()) {
+                list.add(new NearbyPlace(
+                        c.getString(c.getColumnIndexOrThrow(PLACE_NAME)),
+                        c.getString(c.getColumnIndexOrThrow(PLACE_CATEGORY)),
+                        c.getInt(c.getColumnIndexOrThrow(PLACE_DISTANCE))));
+            }
+        }
+        return list;
     }
 
     // =====================================================================
@@ -344,17 +518,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     public List<Kos> getFavoriteKos(long userId) {
-        List<Kos> list = new ArrayList<>();
-        SQLiteDatabase db = getReadableDatabase();
-        try (Cursor cursor = db.rawQuery("SELECT k.* FROM " + TABLE_KOS + " k"
+        return queryKos(KOS_SELECT
                 + " JOIN " + TABLE_FAVORITES + " f ON f." + FAV_KOS_ID + " = k." + KOS_ID
                 + " WHERE f." + FAV_USER_ID + " = ?"
-                + " ORDER BY k." + KOS_NAME, new String[]{String.valueOf(userId)})) {
-            while (cursor.moveToNext()) {
-                list.add(cursorToKos(cursor));
-            }
-        }
-        return list;
+                + " ORDER BY k." + KOS_NAME, new String[]{String.valueOf(userId)});
     }
 
     public int countFavorites(long userId) {
@@ -362,15 +529,17 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     // =====================================================================
-    //  BOOKING
+    //  BOOKING (rental requests)
     // =====================================================================
 
-    public boolean hasPendingBooking(long userId, long kosId) {
+    /** True while the user has a request for this kos that is not cancelled or finished. */
+    public boolean hasOpenBooking(long userId, long kosId) {
         SQLiteDatabase db = getReadableDatabase();
         try (Cursor cursor = db.rawQuery("SELECT 1 FROM " + TABLE_BOOKINGS
                         + " WHERE " + BOOK_USER_ID + " = ? AND " + BOOK_KOS_ID + " = ? AND "
-                        + BOOK_STATUS + " = ?",
-                new String[]{String.valueOf(userId), String.valueOf(kosId), Booking.STATUS_PENDING})) {
+                        + BOOK_STATUS + " IN (?, ?, ?)",
+                new String[]{String.valueOf(userId), String.valueOf(kosId),
+                        Booking.STATUS_PENDING, Booking.STATUS_APPROVED, Booking.STATUS_PAID})) {
             return cursor.moveToFirst();
         }
     }
@@ -396,6 +565,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             values.put(BOOK_PAYMENT, booking.getPaymentMethod());
             values.put(BOOK_NOTE, booking.getNote());
             values.put(BOOK_TOTAL, booking.getTotalPrice());
+            values.put(BOOK_DEPOSIT, booking.getDeposit());
             values.put(BOOK_STATUS, Booking.STATUS_PENDING);
             values.put(BOOK_CREATED_AT, now());
             long id = db.insert(TABLE_BOOKINGS, null, values);
@@ -411,38 +581,52 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
+    private static final String BOOKING_SELECT = "SELECT b.*, k." + KOS_NAME + " AS kos_name, k." + KOS_AREA
+            + " AS kos_area, k." + KOS_COLOR + " AS kos_color"
+            + " FROM " + TABLE_BOOKINGS + " b"
+            + " JOIN " + TABLE_KOS + " k ON k." + KOS_ID + " = b." + BOOK_KOS_ID;
+
     public List<Booking> getBookings(long userId) {
         List<Booking> list = new ArrayList<>();
-        SQLiteDatabase db = getReadableDatabase();
-        String sql = "SELECT b.*, k." + KOS_NAME + " AS kos_name, k." + KOS_AREA + " AS kos_area, "
-                + "k." + KOS_COLOR + " AS kos_color"
-                + " FROM " + TABLE_BOOKINGS + " b"
-                + " JOIN " + TABLE_KOS + " k ON k." + KOS_ID + " = b." + BOOK_KOS_ID
-                + " WHERE b." + BOOK_USER_ID + " = ?"
-                + " ORDER BY b." + BOOK_ID + " DESC";
-        try (Cursor c = db.rawQuery(sql, new String[]{String.valueOf(userId)})) {
+        try (Cursor c = getReadableDatabase().rawQuery(BOOKING_SELECT + " WHERE b." + BOOK_USER_ID + " = ?"
+                + " ORDER BY b." + BOOK_ID + " DESC", new String[]{String.valueOf(userId)})) {
             while (c.moveToNext()) {
-                Booking b = new Booking();
-                b.setId(c.getLong(c.getColumnIndexOrThrow(BOOK_ID)));
-                b.setUserId(c.getLong(c.getColumnIndexOrThrow(BOOK_USER_ID)));
-                b.setKosId(c.getLong(c.getColumnIndexOrThrow(BOOK_KOS_ID)));
-                b.setKosName(c.getString(c.getColumnIndexOrThrow("kos_name")));
-                b.setKosArea(c.getString(c.getColumnIndexOrThrow("kos_area")));
-                b.setKosColorIndex(c.getInt(c.getColumnIndexOrThrow("kos_color")));
-                b.setStartDate(c.getString(c.getColumnIndexOrThrow(BOOK_START_DATE)));
-                b.setDurationMonths(c.getInt(c.getColumnIndexOrThrow(BOOK_DURATION)));
-                b.setPaymentMethod(c.getString(c.getColumnIndexOrThrow(BOOK_PAYMENT)));
-                b.setNote(c.getString(c.getColumnIndexOrThrow(BOOK_NOTE)));
-                b.setTotalPrice(c.getLong(c.getColumnIndexOrThrow(BOOK_TOTAL)));
-                b.setStatus(c.getString(c.getColumnIndexOrThrow(BOOK_STATUS)));
-                b.setCreatedAt(c.getString(c.getColumnIndexOrThrow(BOOK_CREATED_AT)));
-                list.add(b);
+                list.add(cursorToBooking(c));
             }
         }
         return list;
     }
 
-    /** Cancel a request and give the room back to the kos. */
+    public Booking getBooking(long bookingId) {
+        try (Cursor c = getReadableDatabase().rawQuery(BOOKING_SELECT + " WHERE b." + BOOK_ID + " = ?",
+                new String[]{String.valueOf(bookingId)})) {
+            return c.moveToFirst() ? cursorToBooking(c) : null;
+        }
+    }
+
+    private Booking cursorToBooking(Cursor c) {
+        Booking b = new Booking();
+        b.setId(c.getLong(c.getColumnIndexOrThrow(BOOK_ID)));
+        b.setUserId(c.getLong(c.getColumnIndexOrThrow(BOOK_USER_ID)));
+        b.setKosId(c.getLong(c.getColumnIndexOrThrow(BOOK_KOS_ID)));
+        b.setKosName(c.getString(c.getColumnIndexOrThrow("kos_name")));
+        b.setKosArea(c.getString(c.getColumnIndexOrThrow("kos_area")));
+        b.setKosColorIndex(c.getInt(c.getColumnIndexOrThrow("kos_color")));
+        b.setStartDate(c.getString(c.getColumnIndexOrThrow(BOOK_START_DATE)));
+        b.setDurationMonths(c.getInt(c.getColumnIndexOrThrow(BOOK_DURATION)));
+        b.setPaymentMethod(c.getString(c.getColumnIndexOrThrow(BOOK_PAYMENT)));
+        b.setNote(c.getString(c.getColumnIndexOrThrow(BOOK_NOTE)));
+        b.setTotalPrice(c.getLong(c.getColumnIndexOrThrow(BOOK_TOTAL)));
+        b.setDeposit(c.getLong(c.getColumnIndexOrThrow(BOOK_DEPOSIT)));
+        b.setStatus(c.getString(c.getColumnIndexOrThrow(BOOK_STATUS)));
+        b.setCreatedAt(c.getString(c.getColumnIndexOrThrow(BOOK_CREATED_AT)));
+        b.setApprovedAt(c.getString(c.getColumnIndexOrThrow(BOOK_APPROVED_AT)));
+        b.setPaidAt(c.getString(c.getColumnIndexOrThrow(BOOK_PAID_AT)));
+        b.setMovedInAt(c.getString(c.getColumnIndexOrThrow(BOOK_MOVED_IN_AT)));
+        return b;
+    }
+
+    /** Cancel a request that is waiting for the owner or for payment, and give the room back. */
     public boolean cancelBooking(long bookingId, long kosId) {
         SQLiteDatabase db = getWritableDatabase();
         db.beginTransaction();
@@ -450,8 +634,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             ContentValues values = new ContentValues();
             values.put(BOOK_STATUS, Booking.STATUS_CANCELLED);
             int rows = db.update(TABLE_BOOKINGS, values,
-                    BOOK_ID + " = ? AND " + BOOK_STATUS + " = ?",
-                    new String[]{String.valueOf(bookingId), Booking.STATUS_PENDING});
+                    BOOK_ID + " = ? AND " + BOOK_STATUS + " IN (?, ?)",
+                    new String[]{String.valueOf(bookingId), Booking.STATUS_PENDING, Booking.STATUS_APPROVED});
             if (rows == 0) {
                 return false;
             }
@@ -464,12 +648,225 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
+    /** APPROVED → PAID (the payment itself is simulated). */
+    public boolean payBooking(long bookingId) {
+        return moveBooking(bookingId, Booking.STATUS_APPROVED, Booking.STATUS_PAID, BOOK_PAID_AT);
+    }
+
+    /** PAID → ACTIVE: the tenant has moved in. */
+    public boolean checkInBooking(long bookingId) {
+        return moveBooking(bookingId, Booking.STATUS_PAID, Booking.STATUS_ACTIVE, BOOK_MOVED_IN_AT);
+    }
+
+    private boolean moveBooking(long bookingId, String from, String to, String timeColumn) {
+        ContentValues values = new ContentValues();
+        values.put(BOOK_STATUS, to);
+        values.put(timeColumn, now());
+        return getWritableDatabase().update(TABLE_BOOKINGS, values,
+                BOOK_ID + " = ? AND " + BOOK_STATUS + " = ?",
+                new String[]{String.valueOf(bookingId), from}) > 0;
+    }
+
     /** Delete a booking from history (only cancelled ones). */
     public boolean deleteBooking(long bookingId) {
         int rows = getWritableDatabase().delete(TABLE_BOOKINGS,
                 BOOK_ID + " = ? AND " + BOOK_STATUS + " = ?",
                 new String[]{String.valueOf(bookingId), Booking.STATUS_CANCELLED});
         return rows > 0;
+    }
+
+    public int countBookings(long userId) {
+        return countRows(TABLE_BOOKINGS, BOOK_USER_ID, userId);
+    }
+
+    // =====================================================================
+    //  SURVEYS (visits before renting)
+    // =====================================================================
+
+    /** True while the user has a visit to this kos that is not cancelled. */
+    public boolean hasOpenSurvey(long userId, long kosId) {
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT 1 FROM " + TABLE_SURVEYS
+                        + " WHERE " + SURVEY_USER_ID + " = ? AND " + SURVEY_KOS_ID + " = ? AND " + SURVEY_STATUS + " != ?",
+                new String[]{String.valueOf(userId), String.valueOf(kosId), Survey.STATUS_CANCELLED})) {
+            return c.moveToFirst();
+        }
+    }
+
+    public long createSurvey(Survey survey) {
+        ContentValues v = new ContentValues();
+        v.put(SURVEY_USER_ID, survey.getUserId());
+        v.put(SURVEY_KOS_ID, survey.getKosId());
+        v.put(SURVEY_DATE, survey.getDate());
+        v.put(SURVEY_TIME, survey.getTime());
+        v.put(SURVEY_NOTE, survey.getNote());
+        v.put(SURVEY_STATUS, Survey.STATUS_REQUESTED);
+        v.put(SURVEY_CREATED_AT, now());
+        return getWritableDatabase().insert(TABLE_SURVEYS, null, v);
+    }
+
+    public List<Survey> getSurveys(long userId) {
+        List<Survey> list = new ArrayList<>();
+        String sql = "SELECT s.*, k." + KOS_NAME + " AS kos_name, k." + KOS_AREA + " AS kos_area, k."
+                + KOS_COLOR + " AS kos_color FROM " + TABLE_SURVEYS + " s"
+                + " JOIN " + TABLE_KOS + " k ON k." + KOS_ID + " = s." + SURVEY_KOS_ID
+                + " WHERE s." + SURVEY_USER_ID + " = ?"
+                + " ORDER BY s." + SURVEY_DATE + " DESC, s." + SURVEY_TIME + " DESC";
+        try (Cursor c = getReadableDatabase().rawQuery(sql, new String[]{String.valueOf(userId)})) {
+            while (c.moveToNext()) {
+                Survey s = new Survey();
+                s.setId(c.getLong(c.getColumnIndexOrThrow(SURVEY_ID)));
+                s.setUserId(c.getLong(c.getColumnIndexOrThrow(SURVEY_USER_ID)));
+                s.setKosId(c.getLong(c.getColumnIndexOrThrow(SURVEY_KOS_ID)));
+                s.setKosName(c.getString(c.getColumnIndexOrThrow("kos_name")));
+                s.setKosArea(c.getString(c.getColumnIndexOrThrow("kos_area")));
+                s.setKosColorIndex(c.getInt(c.getColumnIndexOrThrow("kos_color")));
+                s.setDate(c.getString(c.getColumnIndexOrThrow(SURVEY_DATE)));
+                s.setTime(c.getString(c.getColumnIndexOrThrow(SURVEY_TIME)));
+                s.setNote(c.getString(c.getColumnIndexOrThrow(SURVEY_NOTE)));
+                s.setStatus(c.getString(c.getColumnIndexOrThrow(SURVEY_STATUS)));
+                list.add(s);
+            }
+        }
+        return list;
+    }
+
+    public boolean cancelSurvey(long surveyId) {
+        ContentValues v = new ContentValues();
+        v.put(SURVEY_STATUS, Survey.STATUS_CANCELLED);
+        return getWritableDatabase().update(TABLE_SURVEYS, v, SURVEY_ID + " = ? AND " + SURVEY_STATUS + " != ?",
+                new String[]{String.valueOf(surveyId), Survey.STATUS_CANCELLED}) > 0;
+    }
+
+    // =====================================================================
+    //  OWNER REPLIES (simulated)
+    // =====================================================================
+
+    /**
+     * There is no real owner in this sample app, so the owner "answers" here:
+     * rental requests and visits older than OWNER_REPLY_SECONDS are approved,
+     * and the owner sends a chat message about it.
+     * @return how many requests or visits were answered.
+     */
+    public int processOwnerReplies(long userId) {
+        SQLiteDatabase db = getWritableDatabase();
+        String due = "datetime('now', 'localtime', '-" + OWNER_REPLY_SECONDS + " seconds')";
+        int answered = 0;
+        db.beginTransaction();
+        try {
+            String bookingSql = BOOKING_SELECT + " WHERE b." + BOOK_USER_ID + " = ? AND b." + BOOK_STATUS + " = ?"
+                    + " AND datetime(b." + BOOK_CREATED_AT + ") <= " + due;
+            try (Cursor c = db.rawQuery(bookingSql, new String[]{String.valueOf(userId), Booking.STATUS_PENDING})) {
+                while (c.moveToNext()) {
+                    Booking b = cursorToBooking(c);
+                    ContentValues v = new ContentValues();
+                    v.put(BOOK_STATUS, Booking.STATUS_APPROVED);
+                    v.put(BOOK_APPROVED_AT, now());
+                    db.update(TABLE_BOOKINGS, v, BOOK_ID + " = ?", new String[]{String.valueOf(b.getId())});
+                    insertMessage(db, new ChatMessage(userId, b.getKosId(), ChatMessage.FROM_OWNER,
+                            OwnerBot.bookingApproved(b)));
+                    answered++;
+                }
+            }
+            String surveySql = "SELECT " + SURVEY_ID + ", " + SURVEY_KOS_ID + ", " + SURVEY_DATE + ", " + SURVEY_TIME
+                    + " FROM " + TABLE_SURVEYS + " WHERE " + SURVEY_USER_ID + " = ? AND " + SURVEY_STATUS + " = ?"
+                    + " AND datetime(" + SURVEY_CREATED_AT + ") <= " + due;
+            try (Cursor c = db.rawQuery(surveySql, new String[]{String.valueOf(userId), Survey.STATUS_REQUESTED})) {
+                while (c.moveToNext()) {
+                    ContentValues v = new ContentValues();
+                    v.put(SURVEY_STATUS, Survey.STATUS_CONFIRMED);
+                    db.update(TABLE_SURVEYS, v, SURVEY_ID + " = ?", new String[]{String.valueOf(c.getLong(0))});
+                    insertMessage(db, new ChatMessage(userId, c.getLong(1), ChatMessage.FROM_OWNER,
+                            OwnerBot.surveyConfirmed(c.getString(2), c.getString(3))));
+                    answered++;
+                }
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+        return answered;
+    }
+
+    // =====================================================================
+    //  CHAT
+    // =====================================================================
+
+    public long sendMessage(ChatMessage message) {
+        return insertMessage(getWritableDatabase(), message);
+    }
+
+    private long insertMessage(SQLiteDatabase db, ChatMessage message) {
+        ContentValues v = new ContentValues();
+        v.put(MSG_USER_ID, message.getUserId());
+        v.put(MSG_KOS_ID, message.getKosId());
+        v.put(MSG_SENDER, message.getSender());
+        v.put(MSG_BODY, message.getBody());
+        v.put(MSG_SENT_AT, now());
+        // The tenant has obviously read their own messages
+        v.put(MSG_READ, message.isFromUser() ? 1 : 0);
+        return db.insert(TABLE_MESSAGES, null, v);
+    }
+
+    /** The chat with the owner of one kos, oldest first. */
+    public List<ChatMessage> getMessages(long userId, long kosId) {
+        List<ChatMessage> list = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().query(TABLE_MESSAGES, null,
+                MSG_USER_ID + " = ? AND " + MSG_KOS_ID + " = ?",
+                new String[]{String.valueOf(userId), String.valueOf(kosId)}, null, null, MSG_ID)) {
+            while (c.moveToNext()) {
+                ChatMessage m = new ChatMessage();
+                m.setId(c.getLong(c.getColumnIndexOrThrow(MSG_ID)));
+                m.setUserId(c.getLong(c.getColumnIndexOrThrow(MSG_USER_ID)));
+                m.setKosId(c.getLong(c.getColumnIndexOrThrow(MSG_KOS_ID)));
+                m.setSender(c.getString(c.getColumnIndexOrThrow(MSG_SENDER)));
+                m.setBody(c.getString(c.getColumnIndexOrThrow(MSG_BODY)));
+                m.setSentAt(c.getString(c.getColumnIndexOrThrow(MSG_SENT_AT)));
+                list.add(m);
+            }
+        }
+        return list;
+    }
+
+    public void markChatRead(long userId, long kosId) {
+        ContentValues v = new ContentValues();
+        v.put(MSG_READ, 1);
+        getWritableDatabase().update(TABLE_MESSAGES, v, MSG_USER_ID + " = ? AND " + MSG_KOS_ID + " = ? AND "
+                + MSG_READ + " = 0", new String[]{String.valueOf(userId), String.valueOf(kosId)});
+    }
+
+    public int countUnreadMessages(long userId) {
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT COUNT(*) FROM " + TABLE_MESSAGES
+                + " WHERE " + MSG_USER_ID + " = ? AND " + MSG_READ + " = 0", new String[]{String.valueOf(userId)})) {
+            return c.moveToFirst() ? c.getInt(0) : 0;
+        }
+    }
+
+    /** One row per kos the user has chatted with, latest conversation first. */
+    public List<Conversation> getConversations(long userId) {
+        List<Conversation> list = new ArrayList<>();
+        String sql = "SELECT m." + MSG_KOS_ID + ", k." + KOS_NAME + ", k." + KOS_OWNER_NAME + ", k." + KOS_COLOR
+                + ", m." + MSG_BODY + ", m." + MSG_SENDER + ", m." + MSG_SENT_AT
+                + ", (SELECT COUNT(*) FROM " + TABLE_MESSAGES + " u WHERE u." + MSG_USER_ID + " = m." + MSG_USER_ID
+                + " AND u." + MSG_KOS_ID + " = m." + MSG_KOS_ID + " AND u." + MSG_READ + " = 0)"
+                + " FROM " + TABLE_MESSAGES + " m JOIN " + TABLE_KOS + " k ON k." + KOS_ID + " = m." + MSG_KOS_ID
+                + " WHERE m." + MSG_ID + " IN (SELECT MAX(" + MSG_ID + ") FROM " + TABLE_MESSAGES
+                + " WHERE " + MSG_USER_ID + " = ? GROUP BY " + MSG_KOS_ID + ")"
+                + " ORDER BY m." + MSG_ID + " DESC";
+        try (Cursor c = getReadableDatabase().rawQuery(sql, new String[]{String.valueOf(userId)})) {
+            while (c.moveToNext()) {
+                Conversation conv = new Conversation();
+                conv.kosId = c.getLong(0);
+                conv.kosName = c.getString(1);
+                conv.ownerName = c.getString(2);
+                conv.kosColorIndex = c.getInt(3);
+                conv.lastMessage = c.getString(4);
+                conv.lastFromUser = ChatMessage.FROM_USER.equals(c.getString(5));
+                conv.lastSentAt = c.getString(6);
+                conv.unread = c.getInt(7);
+                list.add(conv);
+            }
+        }
+        return list;
     }
 
     // =====================================================================
@@ -479,24 +876,87 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     /** Reviews of one kos, newest first. */
     public List<Review> getReviews(long kosId) {
         List<Review> list = new ArrayList<>();
-        SQLiteDatabase db = getReadableDatabase();
-        try (Cursor c = db.query(TABLE_REVIEWS, null, REVIEW_KOS_ID + " = ?",
-                new String[]{String.valueOf(kosId)}, null, null, REVIEW_DATE + " DESC")) {
+        try (Cursor c = getReadableDatabase().query(TABLE_REVIEWS, null, REVIEW_KOS_ID + " = ?",
+                new String[]{String.valueOf(kosId)}, null, null, REVIEW_DATE + " DESC, " + REVIEW_ID + " DESC")) {
             while (c.moveToNext()) {
-                list.add(new Review(
-                        c.getLong(c.getColumnIndexOrThrow(REVIEW_ID)),
-                        c.getLong(c.getColumnIndexOrThrow(REVIEW_KOS_ID)),
-                        c.getString(c.getColumnIndexOrThrow(REVIEW_AUTHOR)),
-                        c.getInt(c.getColumnIndexOrThrow(REVIEW_RATING)),
-                        c.getString(c.getColumnIndexOrThrow(REVIEW_COMMENT)),
-                        c.getString(c.getColumnIndexOrThrow(REVIEW_DATE))));
+                Review r = new Review();
+                r.setId(c.getLong(c.getColumnIndexOrThrow(REVIEW_ID)));
+                r.setKosId(c.getLong(c.getColumnIndexOrThrow(REVIEW_KOS_ID)));
+                r.setUserId(c.getLong(c.getColumnIndexOrThrow(REVIEW_USER_ID)));
+                r.setAuthor(c.getString(c.getColumnIndexOrThrow(REVIEW_AUTHOR)));
+                r.setRating(c.getInt(c.getColumnIndexOrThrow(REVIEW_RATING)));
+                r.setCleanliness(c.getInt(c.getColumnIndexOrThrow(REVIEW_CLEANLINESS)));
+                r.setSafety(c.getInt(c.getColumnIndexOrThrow(REVIEW_SAFETY)));
+                r.setComfort(c.getInt(c.getColumnIndexOrThrow(REVIEW_COMFORT)));
+                r.setValue(c.getInt(c.getColumnIndexOrThrow(REVIEW_VALUE)));
+                r.setComment(c.getString(c.getColumnIndexOrThrow(REVIEW_COMMENT)));
+                r.setDate(c.getString(c.getColumnIndexOrThrow(REVIEW_DATE)));
+                list.add(r);
             }
         }
         return list;
     }
 
-    public int countBookings(long userId) {
-        return countRows(TABLE_BOOKINGS, BOOK_USER_ID, userId);
+    /** Averages of every review of one kos (overall and the four aspects). */
+    public ReviewSummary getReviewSummary(long kosId) {
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT COUNT(*), AVG(" + REVIEW_RATING + "), AVG("
+                + REVIEW_CLEANLINESS + "), AVG(" + REVIEW_SAFETY + "), AVG(" + REVIEW_COMFORT + "), AVG("
+                + REVIEW_VALUE + ") FROM " + TABLE_REVIEWS + " WHERE " + REVIEW_KOS_ID + " = ?",
+                new String[]{String.valueOf(kosId)})) {
+            c.moveToFirst();
+            return new ReviewSummary(c.getInt(0), c.getDouble(1), c.getDouble(2), c.getDouble(3),
+                    c.getDouble(4), c.getDouble(5));
+        }
+    }
+
+    /** A tenant may review a kos once, after moving in. */
+    public boolean canReview(long userId, long kosId) {
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT 1 FROM " + TABLE_BOOKINGS
+                        + " WHERE " + BOOK_USER_ID + " = ? AND " + BOOK_KOS_ID + " = ? AND " + BOOK_STATUS + " = ?"
+                        + " AND NOT EXISTS (SELECT 1 FROM " + TABLE_REVIEWS + " WHERE " + REVIEW_USER_ID + " = ? AND "
+                        + REVIEW_KOS_ID + " = ?)",
+                new String[]{String.valueOf(userId), String.valueOf(kosId), Booking.STATUS_ACTIVE,
+                        String.valueOf(userId), String.valueOf(kosId)})) {
+            return c.moveToFirst();
+        }
+    }
+
+    public boolean hasReviewed(long userId, long kosId) {
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT 1 FROM " + TABLE_REVIEWS + " WHERE "
+                + REVIEW_USER_ID + " = ? AND " + REVIEW_KOS_ID + " = ?",
+                new String[]{String.valueOf(userId), String.valueOf(kosId)})) {
+            return c.moveToFirst();
+        }
+    }
+
+    /** Saves the review and updates the kos rating to the new average, in one transaction. */
+    public long addReview(Review review) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            ContentValues v = new ContentValues();
+            v.put(REVIEW_KOS_ID, review.getKosId());
+            v.put(REVIEW_USER_ID, review.getUserId());
+            v.put(REVIEW_AUTHOR, review.getAuthor());
+            v.put(REVIEW_RATING, review.getRating());
+            v.put(REVIEW_CLEANLINESS, review.getCleanliness());
+            v.put(REVIEW_SAFETY, review.getSafety());
+            v.put(REVIEW_COMFORT, review.getComfort());
+            v.put(REVIEW_VALUE, review.getValue());
+            v.put(REVIEW_COMMENT, review.getComment());
+            v.put(REVIEW_DATE, new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date()));
+            long id = db.insert(TABLE_REVIEWS, null, v);
+            if (id == -1) {
+                return -1;
+            }
+            db.execSQL("UPDATE " + TABLE_KOS + " SET " + KOS_RATING + " = (SELECT ROUND(AVG(" + REVIEW_RATING
+                    + "), 1) FROM " + TABLE_REVIEWS + " WHERE " + REVIEW_KOS_ID + " = ?) WHERE " + KOS_ID + " = ?",
+                    new Object[]{review.getKosId(), review.getKosId()});
+            db.setTransactionSuccessful();
+            return id;
+        } finally {
+            db.endTransaction();
+        }
     }
 
     // =====================================================================

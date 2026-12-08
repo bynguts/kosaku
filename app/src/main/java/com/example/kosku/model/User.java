@@ -10,20 +10,20 @@ public class User {
     private String name;
     private String email;
     private String phone;
-    private String area;
+    private String city;            // preferred city, e.g. "Jakarta Barat"
     private String kosType;
     private List<String> facilities = new ArrayList<>();
     private long maxBudget;
 
     public User() { }
 
-    public User(long id, String name, String email, String phone, String area,
+    public User(long id, String name, String email, String phone, String city,
                 String kosType, List<String> facilities, long maxBudget) {
         this.id = id;
         this.name = name;
         this.email = email;
         this.phone = phone;
-        this.area = area;
+        this.city = city;
         this.kosType = kosType;
         this.facilities = facilities != null ? facilities : new ArrayList<>();
         this.maxBudget = maxBudget;
@@ -58,8 +58,8 @@ public class User {
     public void setEmail(String email) { this.email = email; }
     public String getPhone() { return phone; }
     public void setPhone(String phone) { this.phone = phone; }
-    public String getArea() { return area; }
-    public void setArea(String area) { this.area = area; }
+    public String getCity() { return city; }
+    public void setCity(String city) { this.city = city; }
     public String getKosType() { return kosType; }
     public void setKosType(String kosType) { this.kosType = kosType; }
     public List<String> getFacilities() { return facilities; }

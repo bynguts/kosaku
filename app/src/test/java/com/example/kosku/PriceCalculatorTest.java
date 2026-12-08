@@ -30,4 +30,15 @@ public class PriceCalculatorTest {
         // 2,000,000 x 12 = 24,000,000, 10% discount = 2,400,000
         assertEquals(21_600_000, PriceCalculator.total(2_000_000, 12));
     }
+
+    @Test
+    public void firstMonthDealComesOffTheTotal() {
+        // 1,500,000 x 6 = 9,000,000, 5% = 450,000, deal 200,000
+        assertEquals(200_000, PriceCalculator.promo(1_500_000, 200_000));
+        assertEquals(8_350_000, PriceCalculator.total(1_500_000, 6, 200_000));
+        // No deal: same as the plain total
+        assertEquals(PriceCalculator.total(1_500_000, 3), PriceCalculator.total(1_500_000, 3, 0));
+        // A deal is never more than one month of rent
+        assertEquals(900_000, PriceCalculator.promo(900_000, 1_000_000));
+    }
 }

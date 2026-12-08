@@ -8,7 +8,8 @@ import com.example.kosku.R;
 
 /**
  * Shows the kos image.
- * If res/drawable has a photo named "kos_<id>" (e.g. kos_1.jpg), that photo is used.
+ * If res/drawable has a photo named "kos_<id>" (e.g. kos_1.jpg), that photo is used
+ * ("shared_<n>" for the shared-space photos in the gallery).
  * Otherwise a building illustration on a colored gradient is shown.
  */
 public final class KosImageHelper {
@@ -22,27 +23,33 @@ public final class KosImageHelper {
             {0xFF2F9AA8, 0xFF1D6E7A}, // teal
     };
 
-    /** Number of kos photos shipped in res/drawable-nodpi (kos_1 .. kos_18). */
-    private static final int PHOTO_COUNT = 18;
+    /** Photos of shared spaces (kitchen, lounge...) in res/drawable-nodpi: shared_1 .. shared_6. */
+    private static final int SHARED_PHOTO_COUNT = 6;
+
+    /** A negative id in galleryPhotos() means a shared-space photo instead of a room photo. */
+    public static boolean isSharedPhoto(long photoId) {
+        return photoId < 0;
+    }
 
     private KosImageHelper() { }
 
     /**
-     * Photos for the detail gallery: the kos's own photo first, then two more room photos.
-     * The sample data has one photo per kos, so the extra ones are borrowed from the set.
+     * Photos for the detail gallery: the kos's own room photo, then two photos of shared
+     * spaces (kitchen, lounge). The sample data has one room photo per kos, so the shared
+     * spaces come from a small common set. Shared photos are returned as negative numbers.
      */
     public static long[] galleryPhotos(long kosId) {
         return new long[]{
                 kosId,
-                (kosId + 5) % PHOTO_COUNT + 1,
-                (kosId + 11) % PHOTO_COUNT + 1
+                -((kosId % SHARED_PHOTO_COUNT) + 1),
+                -(((kosId + 3) % SHARED_PHOTO_COUNT) + 1)
         };
     }
 
     public static void bind(ImageView view, long kosId, int colorIndex, int illustrationPaddingDp) {
         Context context = view.getContext();
-        int photoRes = context.getResources().getIdentifier(
-                "kos_" + kosId, "drawable", context.getPackageName());
+        String name = isSharedPhoto(kosId) ? "shared_" + (-kosId) : "kos_" + kosId;
+        int photoRes = context.getResources().getIdentifier(name, "drawable", context.getPackageName());
 
         if (photoRes != 0) {
             view.setBackground(null);
