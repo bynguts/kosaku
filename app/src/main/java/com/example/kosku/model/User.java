@@ -1,0 +1,71 @@
+package com.example.kosku.model;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Data akun pencari kos beserta preferensinya (diisi di form Register). */
+public class User {
+
+    private long id;
+    private String name;
+    private String email;
+    private String phone;
+    private String area;
+    private String kosType;
+    private List<String> facilities = new ArrayList<>();
+    private long maxBudget;
+
+    public User() { }
+
+    public User(long id, String name, String email, String phone, String area,
+                String kosType, List<String> facilities, long maxBudget) {
+        this.id = id;
+        this.name = name;
+        this.email = email;
+        this.phone = phone;
+        this.area = area;
+        this.kosType = kosType;
+        this.facilities = facilities != null ? facilities : new ArrayList<>();
+        this.maxBudget = maxBudget;
+    }
+
+    /** Nama depan, untuk sapaan "Halo, Budi". */
+    public String getFirstName() {
+        if (name == null || name.trim().isEmpty()) {
+            return "";
+        }
+        return name.trim().split("\\s+")[0];
+    }
+
+    /** Inisial untuk avatar, contoh "Budi Santoso" -> "BS". */
+    public String getInitials() {
+        if (name == null || name.trim().isEmpty()) {
+            return "?";
+        }
+        String[] parts = name.trim().split("\\s+");
+        String initials = parts[0].substring(0, 1);
+        if (parts.length > 1) {
+            initials += parts[parts.length - 1].substring(0, 1);
+        }
+        return initials.toUpperCase(java.util.Locale.ROOT);
+    }
+
+    public long getId() { return id; }
+    public void setId(long id) { this.id = id; }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+    public String getPhone() { return phone; }
+    public void setPhone(String phone) { this.phone = phone; }
+    public String getArea() { return area; }
+    public void setArea(String area) { this.area = area; }
+    public String getKosType() { return kosType; }
+    public void setKosType(String kosType) { this.kosType = kosType; }
+    public List<String> getFacilities() { return facilities; }
+    public void setFacilities(List<String> facilities) {
+        this.facilities = facilities != null ? facilities : new ArrayList<>();
+    }
+    public long getMaxBudget() { return maxBudget; }
+    public void setMaxBudget(long maxBudget) { this.maxBudget = maxBudget; }
+}
