@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Warna utama KosKu: hijau pinus + aksen kuning hangat -->
+    <color name="primary">#1E5B4F</color>
+    <color name="primary_dark">#143F37</color>
+    <color name="primary_light">#2F7D66</color>
+    <color name="primary_container">#DCEBE4</color>
+    <color name="accent">#E8A33D</color>
+    <color name="accent_container">#FCEFD9</color>
+    <color name="on_accent_container">#6B4A12</color>
+
+    <color name="bg">#F6F4EF</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_muted">#EFECE5</color>
+    <color name="text_primary">#1B1D1C</color>
+    <color name="text_secondary">#5E6662</color>
+    <color name="text_hint">#8E9591</color>
+    <color name="outline">#E3E0D8</color>
+    <color name="outline_strong">#C9C5BB</color>
+
+    <!-- Warna status -->
+    <color name="success">#2E7D5B</color>
+    <color name="success_container">#DDF0E6</color>
+    <color name="warning">#9A6412</color>
+    <color name="warning_container">#FCEFD9</color>
+    <color name="danger">#B3412E</color>
+    <color name="danger_container">#F9E1DC</color>
+
+    <color name="scrim_dark">#66000000</color>
+</resources>
