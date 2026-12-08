@@ -1,0 +1,103 @@
+package com.example.kosku.adapter;
+
+import android.content.Context;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.kosku.R;
+import com.example.kosku.model.Booking;
+import com.example.kosku.util.FormatUtils;
+import com.example.kosku.util.KosImageHelper;
+import com.google.android.material.button.MaterialButton;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Adapter RecyclerView untuk daftar "Booking saya". */
+public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingViewHolder> {
+
+    public interface OnBookingActionListener {
+        void onBookingClick(Booking booking);
+        void onCancel(Booking booking);
+        void onDelete(Booking booking);
+    }
+
+    private final List<Booking> items = new ArrayList<>();
+    private final OnBookingActionListener listener;
+
+    public BookingAdapter(OnBookingActionListener listener) {
+        this.listener = listener;
+    }
+
+    public void setData(List<Booking> bookings) {
+        items.clear();
+        items.addAll(bookings);
+        notifyDataSetChanged();
+    }
+
+    @NonNull
+    @Override
+    public BookingViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_booking, parent, false);
+        return new BookingViewHolder(view);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull BookingViewHolder holder, int position) {
+        Booking booking = items.get(position);
+        Context context = holder.itemView.getContext();
+
+        KosImageHelper.bind(holder.imgKos, booking.getKosId(), booking.getKosColorIndex(), 6);
+        holder.tvKosName.setText(booking.getKosName());
+        holder.tvKosArea.setText(booking.getKosArea());
+        holder.tvSchedule.setText(context.getString(R.string.booking_start,
+                FormatUtils.displayDate(booking.getStartDate()), booking.getDurationMonths()));
+        holder.tvPayment.setText(booking.getPaymentMethod());
+        holder.tvTotal.setText(FormatUtils.rupiah(booking.getTotalPrice()));
+
+        if (booking.isPending()) {
+            holder.tvStatus.setText(R.string.status_pending);
+            holder.tvStatus.setTextColor(ContextCompat.getColor(context, R.color.warning));
+            holder.tvStatus.setBackgroundTintList(ContextCompat.getColorStateList(context, R.color.warning_container));
+            holder.btnAction.setText(R.string.cancel_booking);
+            holder.btnAction.setOnClickListener(v -> listener.onCancel(booking));
+        } else {
+            holder.tvStatus.setText(R.string.status_cancelled);
+            holder.tvStatus.setTextColor(ContextCompat.getColor(context, R.color.danger));
+            holder.tvStatus.setBackgroundTintList(ContextCompat.getColorStateList(context, R.color.danger_container));
+            holder.btnAction.setText(R.string.delete_booking);
+            holder.btnAction.setOnClickListener(v -> listener.onDelete(booking));
+        }
+        holder.itemView.setOnClickListener(v -> listener.onBookingClick(booking));
+    }
+
+    @Override
+    public int getItemCount() {
+        return items.size();
+    }
+
+    static class BookingViewHolder extends RecyclerView.ViewHolder {
+        final ImageView imgKos;
+        final TextView tvKosName, tvKosArea, tvStatus, tvSchedule, tvPayment, tvTotal;
+        final MaterialButton btnAction;
+
+        BookingViewHolder(@NonNull View itemView) {
+            super(itemView);
+            imgKos = itemView.findViewById(R.id.imgKos);
+            tvKosName = itemView.findViewById(R.id.tvKosName);
+            tvKosArea = itemView.findViewById(R.id.tvKosArea);
+            tvStatus = itemView.findViewById(R.id.tvStatus);
+            tvSchedule = itemView.findViewById(R.id.tvSchedule);
+            tvPayment = itemView.findViewById(R.id.tvPayment);
+            tvTotal = itemView.findViewById(R.id.tvTotal);
+            btnAction = itemView.findViewById(R.id.btnAction);
+        }
+    }
+}
