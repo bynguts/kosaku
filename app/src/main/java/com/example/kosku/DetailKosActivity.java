@@ -6,7 +6,6 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -20,10 +19,14 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.kosku.data.DatabaseHelper;
 import com.example.kosku.data.SessionManager;
 import com.example.kosku.model.Kos;
+import com.example.kosku.model.User;
 import com.example.kosku.util.FormatUtils;
 import com.example.kosku.util.KosImageHelper;
+import com.example.kosku.util.KosMatcher;
+import com.example.kosku.util.SignInPrompt;
 import com.example.kosku.util.SystemBars;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 
@@ -35,14 +38,17 @@ public class DetailKosActivity extends AppCompatActivity {
     public static final String EXTRA_KOS_ID = "extra_kos_id";
 
     private ImageView imgKos;
-    private ImageButton btnFavorite;
+    private MaterialButton btnFavorite;
     private TextView tvType, tvRooms, tvRating, tvName, tvAddress, tvDistance, tvDescription;
     private TextView tvOwnerInitial, tvOwnerName, tvOwnerPhone, tvPrice;
     private ChipGroup chipGroupFacilities;
     private MaterialButton btnApply;
+    private View matchStrip;
+    private TextView tvMatchSummary;
 
     private DatabaseHelper db;
-    private long userId;
+    private SessionManager session;
+    private SignInPrompt signInPrompt;
     private long kosId;
     private Kos kos;
 
@@ -55,8 +61,10 @@ public class DetailKosActivity extends AppCompatActivity {
 
         View topOverlay = findViewById(R.id.topOverlay);
         View bottomBar = findViewById(R.id.bottomBar);
+        View scrollContent = findViewById(R.id.scrollContent);
         int overlayTop = topOverlay.getPaddingTop();
         int bottomBarBottom = bottomBar.getPaddingBottom();
+        int scrollBottom = scrollContent.getPaddingBottom();
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(bars.left, 0, bars.right, 0);
@@ -64,11 +72,13 @@ public class DetailKosActivity extends AppCompatActivity {
                     topOverlay.getPaddingRight(), topOverlay.getPaddingBottom());
             bottomBar.setPadding(bottomBar.getPaddingLeft(), bottomBar.getPaddingTop(),
                     bottomBar.getPaddingRight(), bottomBarBottom + bars.bottom);
+            scrollContent.setPadding(0, 0, 0, scrollBottom + bars.bottom);
             return insets;
         });
 
         db = DatabaseHelper.getInstance(this);
-        userId = new SessionManager(this).getUserId();
+        session = new SessionManager(this);
+        signInPrompt = new SignInPrompt(this);
         kosId = getIntent().getLongExtra(EXTRA_KOS_ID, -1);
 
         imgKos = findViewById(R.id.imgKos);
@@ -86,12 +96,25 @@ public class DetailKosActivity extends AppCompatActivity {
         tvPrice = findViewById(R.id.tvPrice);
         chipGroupFacilities = findViewById(R.id.chipGroupFacilities);
         btnApply = findViewById(R.id.btnApply);
+        matchStrip = findViewById(R.id.matchStrip);
+        tvMatchSummary = findViewById(R.id.tvMatchSummary);
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
-        btnFavorite.setOnClickListener(v -> toggleFavorite());
+        // Saving and renting need an account: guests sign in first, then the action continues
+        btnFavorite.setOnClickListener(v -> {
+            if (signInPrompt.isSignedIn()) {
+                toggleFavorite();
+            } else {
+                signInPrompt.run(() -> {
+                    if (!db.isFavorite(session.getUserId(), kos.getId())) {
+                        toggleFavorite();
+                    }
+                });
+            }
+        });
         findViewById(R.id.btnMaps).setOnClickListener(v -> openMaps());
         findViewById(R.id.btnCall).setOnClickListener(v -> callOwner());
-        btnApply.setOnClickListener(v -> openBookingForm());
+        btnApply.setOnClickListener(v -> signInPrompt.run(this::openBookingForm));
     }
 
     @Override
@@ -108,7 +131,7 @@ public class DetailKosActivity extends AppCompatActivity {
 
     private void bindKos() {
         KosImageHelper.bind(imgKos, kos.getId(), kos.getColorIndex(), 48);
-        tvType.setText(kos.getType());
+        tvType.setText(getString(R.string.dot_prefix, getString(R.string.kos_type_only, kos.getType())));
         tvRating.setText(FormatUtils.rating(kos.getRating()));
         tvName.setText(kos.getName());
         tvAddress.setText(kos.getAddress());
@@ -128,8 +151,8 @@ public class DetailKosActivity extends AppCompatActivity {
         } else {
             tvRooms.setText(getResources().getQuantityString(
                     R.plurals.rooms_left, kos.getRoomsAvailable(), kos.getRoomsAvailable()));
-            tvRooms.setTextColor(ContextCompat.getColor(this, R.color.on_accent_container));
-            tvRooms.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.accent_container));
+            tvRooms.setTextColor(ContextCompat.getColor(this, R.color.warning));
+            tvRooms.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.warning_container));
             btnApply.setEnabled(true);
         }
 
@@ -141,20 +164,39 @@ public class DetailKosActivity extends AppCompatActivity {
             chipGroupFacilities.addView(chip);
         }
 
-        updateFavoriteIcon(db.isFavorite(userId, kos.getId()));
+        updateFavoriteIcon(db.isFavorite(session.getUserId(), kos.getId()));
+        bindMatch();
+    }
+
+    /** Light-blue strip that explains why this kos fits the student's preferences. */
+    private void bindMatch() {
+        User user = db.getUserById(session.getUserId());
+        if (user == null || !KosMatcher.isRecommended(kos, user)) {
+            matchStrip.setVisibility(View.GONE);
+            return;
+        }
+        matchStrip.setVisibility(View.VISIBLE);
+        String summary = getString(R.string.match_budget);
+        int wanted = user.getFacilities().size();
+        if (wanted > 0) {
+            int matched = KosMatcher.countMatchedFacilities(kos, user.getFacilities());
+            summary = getString(R.string.kos_type_area, summary,
+                    getResources().getQuantityString(R.plurals.match_facilities, wanted, matched, wanted));
+        }
+        tvMatchSummary.setText(summary);
     }
 
     private void toggleFavorite() {
-        boolean favorite = db.toggleFavorite(userId, kos.getId());
+        boolean favorite = db.toggleFavorite(session.getUserId(), kos.getId());
         updateFavoriteIcon(favorite);
-        Toast.makeText(this, favorite ? R.string.favorite_added : R.string.favorite_removed,
-                Toast.LENGTH_SHORT).show();
+        Snackbar.make(findViewById(R.id.main), favorite ? R.string.favorite_added : R.string.favorite_removed,
+                Snackbar.LENGTH_SHORT).setAnchorView(R.id.bottomBar).show();
     }
 
     private void updateFavoriteIcon(boolean favorite) {
-        btnFavorite.setImageResource(favorite ? R.drawable.ic_favorite : R.drawable.ic_favorite_border);
-        btnFavorite.setImageTintList(ContextCompat.getColorStateList(this,
-                favorite ? R.color.danger : R.color.text_primary));
+        btnFavorite.setIconResource(favorite ? R.drawable.ic_heart_filled : R.drawable.ic_nav_saved);
+        btnFavorite.setIconTint(ContextCompat.getColorStateList(this, favorite ? R.color.danger : R.color.ink));
+        btnFavorite.setText(favorite ? R.string.saved : R.string.save);
     }
 
     /** Implicit Intent: open the kos location in a maps app. */
@@ -189,7 +231,7 @@ public class DetailKosActivity extends AppCompatActivity {
             Toast.makeText(this, R.string.kos_full_message, Toast.LENGTH_SHORT).show();
             return;
         }
-        if (db.hasPendingBooking(userId, kos.getId())) {
+        if (db.hasPendingBooking(session.getUserId(), kos.getId())) {
             Toast.makeText(this, R.string.error_active_booking, Toast.LENGTH_SHORT).show();
             return;
         }

@@ -54,27 +54,30 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
         Booking booking = items.get(position);
         Context context = holder.itemView.getContext();
 
-        KosImageHelper.bind(holder.imgKos, booking.getKosId(), booking.getKosColorIndex(), 6);
+        KosImageHelper.bind(holder.imgKos, booking.getKosId(), booking.getKosColorIndex(), 8);
+        holder.tvDateDay.setText(FormatUtils.dayMonth(booking.getStartDate()));
+        holder.tvDateYear.setText(FormatUtils.year(booking.getStartDate()));
         holder.tvKosName.setText(booking.getKosName());
         holder.tvKosArea.setText(booking.getKosArea());
-        holder.tvSchedule.setText(context.getString(R.string.booking_start,
-                FormatUtils.displayDate(booking.getStartDate()),
+        holder.tvSchedule.setText(context.getString(R.string.kos_type_area,
                 context.getResources().getQuantityString(R.plurals.months,
-                        booking.getDurationMonths(), booking.getDurationMonths())));
-        holder.tvPayment.setText(booking.getPaymentMethod());
-        holder.tvTotal.setText(FormatUtils.rupiah(booking.getTotalPrice()));
+                        booking.getDurationMonths(), booking.getDurationMonths()),
+                booking.getPaymentMethod()));
+        holder.tvTotal.setText(context.getString(R.string.price_total, FormatUtils.rupiah(booking.getTotalPrice())));
 
         if (booking.isPending()) {
             holder.tvStatus.setText(R.string.status_pending);
             holder.tvStatus.setTextColor(ContextCompat.getColor(context, R.color.warning));
             holder.tvStatus.setBackgroundTintList(ContextCompat.getColorStateList(context, R.color.warning_container));
             holder.btnAction.setText(R.string.cancel_booking);
+            holder.btnAction.setTextColor(ContextCompat.getColor(context, R.color.danger));
             holder.btnAction.setOnClickListener(v -> listener.onCancel(booking));
         } else {
             holder.tvStatus.setText(R.string.status_cancelled);
-            holder.tvStatus.setTextColor(ContextCompat.getColor(context, R.color.danger));
-            holder.tvStatus.setBackgroundTintList(ContextCompat.getColorStateList(context, R.color.danger_container));
+            holder.tvStatus.setTextColor(ContextCompat.getColor(context, R.color.text_secondary));
+            holder.tvStatus.setBackgroundTintList(ContextCompat.getColorStateList(context, R.color.surface_muted));
             holder.btnAction.setText(R.string.delete_booking);
+            holder.btnAction.setTextColor(ContextCompat.getColor(context, R.color.text_secondary));
             holder.btnAction.setOnClickListener(v -> listener.onDelete(booking));
         }
         holder.itemView.setOnClickListener(v -> listener.onBookingClick(booking));
@@ -87,17 +90,18 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
 
     static class BookingViewHolder extends RecyclerView.ViewHolder {
         final ImageView imgKos;
-        final TextView tvKosName, tvKosArea, tvStatus, tvSchedule, tvPayment, tvTotal;
+        final TextView tvDateDay, tvDateYear, tvKosName, tvKosArea, tvStatus, tvSchedule, tvTotal;
         final MaterialButton btnAction;
 
         BookingViewHolder(@NonNull View itemView) {
             super(itemView);
             imgKos = itemView.findViewById(R.id.imgKos);
+            tvDateDay = itemView.findViewById(R.id.tvDateDay);
+            tvDateYear = itemView.findViewById(R.id.tvDateYear);
             tvKosName = itemView.findViewById(R.id.tvKosName);
             tvKosArea = itemView.findViewById(R.id.tvKosArea);
             tvStatus = itemView.findViewById(R.id.tvStatus);
             tvSchedule = itemView.findViewById(R.id.tvSchedule);
-            tvPayment = itemView.findViewById(R.id.tvPayment);
             tvTotal = itemView.findViewById(R.id.tvTotal);
             btnAction = itemView.findViewById(R.id.btnAction);
         }

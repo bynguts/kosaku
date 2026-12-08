@@ -14,12 +14,12 @@ import com.example.kosku.R;
 public final class KosImageHelper {
 
     private static final int[][] PALETTE = {
-            {0xFF2F7D66, 0xFF1E5B4F}, // green
-            {0xFFF0B45A, 0xFFD9822B}, // amber
-            {0xFF4A7FB5, 0xFF2C5A8A}, // blue
-            {0xFFD9785C, 0xFFB5523A}, // terracotta
-            {0xFF8C6BB1, 0xFF634A8A}, // purple
-            {0xFF3AA6A0, 0xFF23787A}, // teal
+            {0xFF3D63FF, 0xFF1F4BFF}, // blue
+            {0xFF2A2C33, 0xFF0E0F12}, // ink
+            {0xFF5B7CFA, 0xFF3047C9}, // indigo
+            {0xFF3E8E63, 0xFF17703A}, // green
+            {0xFF6B7280, 0xFF3F4451}, // slate
+            {0xFF2F9AA8, 0xFF1D6E7A}, // teal
     };
 
     private KosImageHelper() { }

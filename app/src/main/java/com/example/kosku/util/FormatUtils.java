@@ -48,4 +48,26 @@ public final class FormatUtils {
             return dbDate;
         }
     }
+
+    /** "2027-01-15" -> "15 Jan" */
+    public static String dayMonth(String dbDate) {
+        return reformat(dbDate, "d MMM");
+    }
+
+    /** "2027-01-15" -> "2027" */
+    public static String year(String dbDate) {
+        return reformat(dbDate, "yyyy");
+    }
+
+    private static String reformat(String dbDate, String pattern) {
+        if (dbDate == null) {
+            return "";
+        }
+        try {
+            Date date = new SimpleDateFormat(DB_DATE_PATTERN, Locale.US).parse(dbDate);
+            return new SimpleDateFormat(pattern, Locale.US).format(date);
+        } catch (ParseException e) {
+            return dbDate;
+        }
+    }
 }

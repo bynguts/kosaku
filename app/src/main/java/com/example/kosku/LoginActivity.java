@@ -6,6 +6,8 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -19,6 +21,10 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
+/**
+ * Sign in. Opened (for a result) when a guest does something that needs an account.
+ * On success it returns RESULT_OK so the screen that opened it can finish the action.
+ */
 public class LoginActivity extends AppCompatActivity {
 
     private TextInputLayout layoutEmail, layoutPassword;
@@ -27,10 +33,18 @@ public class LoginActivity extends AppCompatActivity {
     private DatabaseHelper db;
     private SessionManager session;
 
+    // Sign up opened from here: when it succeeds the user is signed in, so Login is done too
+    private final ActivityResultLauncher<Intent> registerLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK) {
+                    finishSignedIn();
+                }
+            });
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        SystemBars.enableDarkTop(this);
+        SystemBars.enableLight(this);
         setContentView(R.layout.activity_login);
 
         View header = findViewById(R.id.header);
@@ -38,7 +52,7 @@ public class LoginActivity extends AppCompatActivity {
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
             v.setPadding(bars.left, 0, bars.right, bars.bottom);
-            // Extend the green header behind the status bar
+            // Keep the brand row below the status bar
             header.setPadding(header.getPaddingLeft(), headerTop + bars.top,
                     header.getPaddingRight(), header.getPaddingBottom());
             return insets;
@@ -59,7 +73,8 @@ public class LoginActivity extends AppCompatActivity {
 
         btnLogin.setOnClickListener(v -> login());
         btnToRegister.setOnClickListener(v ->
-                startActivity(new Intent(this, RegisterActivity.class)));
+                registerLauncher.launch(new Intent(this, RegisterActivity.class)));
+        findViewById(R.id.btnClose).setOnClickListener(v -> finish());
     }
 
     private void login() {
@@ -86,9 +101,11 @@ public class LoginActivity extends AppCompatActivity {
         }
 
         session.login(user.getId());
-        Intent intent = new Intent(this, MainActivity.class);
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        startActivity(intent);
+        finishSignedIn();
+    }
+
+    private void finishSignedIn() {
+        setResult(RESULT_OK);
         finish();
     }
 

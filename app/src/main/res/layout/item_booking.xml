@@ -1,137 +1,118 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- One rental request, set like a schedule row: move-in date on the left. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/cardBooking"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginStart="20dp"
-    android:layout_marginEnd="20dp"
-    android:layout_marginBottom="14dp"
-    android:clickable="true"
-    android:focusable="true">
+    android:background="@drawable/bg_row"
+    android:orientation="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingTop="18dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="8dp">
+
+        <!-- Date column -->
+        <LinearLayout
+            android:layout_width="64dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvDateDay"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.KosKu.Label"
+                tools:text="15 Aug" />
+
+            <TextView
+                android:id="@+id/tvDateYear"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textAppearance="@style/TextAppearance.KosKu.Meta"
+                tools:text="2027" />
+        </LinearLayout>
 
         <LinearLayout
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:layout_marginEnd="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="52dp"
-                android:layout_height="52dp"
-                app:cardCornerRadius="12dp"
-                app:strokeWidth="0dp">
-
-                <ImageView
-                    android:id="@+id/imgKos"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:importantForAccessibility="no" />
-            </com.google.android.material.card.MaterialCardView>
-
-            <LinearLayout
-                android:layout_width="0dp"
+            <TextView
+                android:id="@+id/tvKosName"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textAppearance="@style/TextAppearance.KosKu.ItemTitle"
+                tools:text="Griya Asri Kemanggisan" />
 
-                <TextView
-                    android:id="@+id/tvKosName"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textAppearance="@style/TextAppearance.KosKu.Section"
-                    tools:text="Griya Asri" />
+            <TextView
+                android:id="@+id/tvKosArea"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textAppearance="@style/TextAppearance.KosKu.Meta"
+                tools:text="Kemanggisan" />
 
-                <TextView
-                    android:id="@+id/tvKosArea"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="@style/TextAppearance.KosKu.Body"
-                    tools:text="Kemanggisan" />
-            </LinearLayout>
+            <TextView
+                android:id="@+id/tvSchedule"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:textAppearance="@style/TextAppearance.KosKu.Meta"
+                tools:text="3 months · Bank transfer" />
 
             <TextView
                 android:id="@+id/tvStatus"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_round_8"
-                android:backgroundTint="@color/warning_container"
-                android:paddingStart="8dp"
-                android:paddingTop="4dp"
-                android:paddingEnd="8dp"
-                android:paddingBottom="4dp"
-                android:textColor="@color/warning"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                tools:text="Awaiting confirmation" />
-        </LinearLayout>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="14dp"
-            android:layout_marginBottom="12dp"
-            android:background="@color/outline" />
-
-        <TextView
-            android:id="@+id/tvSchedule"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:drawablePadding="8dp"
-            android:gravity="center_vertical"
-            android:textColor="@color/text_primary"
-            android:textSize="14sp"
-            app:drawableStartCompat="@drawable/ic_event"
-            app:drawableTint="@color/text_hint"
-            tools:text="Starts 15 Jan 2027 · 6 months" />
-
-        <TextView
-            android:id="@+id/tvPayment"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:drawablePadding="8dp"
-            android:gravity="center_vertical"
-            android:textColor="@color/text_primary"
-            android:textSize="14sp"
-            app:drawableStartCompat="@drawable/ic_wallet"
-            app:drawableTint="@color/text_hint"
-            tools:text="Bank transfer" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+                style="@style/Widget.KosKu.Tag"
+                android:layout_marginTop="8dp"
+                tools:backgroundTint="@color/warning_container"
+                tools:text="Waiting for owner"
+                tools:textColor="@color/warning" />
 
             <TextView
                 android:id="@+id/tvTotal"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:textAppearance="@style/TextAppearance.KosKu.Price"
-                tools:text="Rp8,265,000" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnAction"
-                style="@style/Widget.KosKu.Button.Danger"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:minHeight="40dp"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                tools:text="Cancel" />
+                android:layout_marginTop="10dp"
+                android:textAppearance="@style/TextAppearance.KosKu.Price"
+                tools:text="Total Rp4,500,000" />
         </LinearLayout>
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/imgKos"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.KosKu.PhotoSmall"
+            tools:src="@drawable/kos_1" />
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnAction"
+        style="@style/Widget.KosKu.Button.Text"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:layout_marginStart="72dp"
+        android:layout_marginBottom="6dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        tools:text="Cancel request" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
+        android:background="@color/outline" />
+</LinearLayout>

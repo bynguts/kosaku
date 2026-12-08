@@ -2,10 +2,7 @@ package com.example.kosku;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.View;
-import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -21,36 +18,35 @@ import com.example.kosku.data.DatabaseHelper;
 import com.example.kosku.data.SessionManager;
 import com.example.kosku.model.Kos;
 import com.example.kosku.model.User;
+import com.example.kosku.util.BottomNav;
 import com.example.kosku.util.FormatUtils;
 import com.example.kosku.util.KosMatcher;
+import com.example.kosku.util.SignInPrompt;
 import com.example.kosku.util.SystemBars;
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Home: kos recommendations, search, and kos type filter. */
+/**
+ * Home. Signed in: "For you", the kos that match the preferences from the sign-up form.
+ * Guest: every kos, best rated first, with a prompt to sign up for personal matches.
+ */
 public class MainActivity extends AppCompatActivity implements KosAdapter.OnKosActionListener {
 
-    private TextView tvGreeting, tvAvatar, tvHeroTitle, tvHeroSubtitle, tvResultCount;
-    private EditText inputSearch;
-    private View btnClearSearch;
-    private ChipGroup chipGroupFilter;
+    private TextView tvHomeTitle, tvListTitle, tvGreeting, tvPrefSummary, tvResultCount;
     private View emptyView;
-    private ImageView ivEmptyIcon;
-    private TextView tvEmptyTitle, tvEmptyMessage;
-    private MaterialButton btnEmptyAction;
 
     private DatabaseHelper db;
     private SessionManager session;
     private KosAdapter adapter;
+    private SignInPrompt signInPrompt;
 
     private User user;
-    private List<Kos> allKos = new ArrayList<>();
     private Set<Long> favoriteIds = new HashSet<>();
 
     @Override
@@ -59,129 +55,94 @@ public class MainActivity extends AppCompatActivity implements KosAdapter.OnKosA
         SystemBars.enableLight(this);
         setContentView(R.layout.activity_main);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(bars.left, bars.top, bars.right, 0);
             return insets;
         });
+        BottomNav.setup(this, BottomNav.HOME, findViewById(R.id.scrollContent));
 
         db = DatabaseHelper.getInstance(this);
         session = new SessionManager(this);
+        signInPrompt = new SignInPrompt(this);
 
+        tvHomeTitle = findViewById(R.id.tvHomeTitle);
+        tvListTitle = findViewById(R.id.tvListTitle);
         tvGreeting = findViewById(R.id.tvGreeting);
-        tvAvatar = findViewById(R.id.tvAvatar);
-        tvHeroTitle = findViewById(R.id.tvHeroTitle);
-        tvHeroSubtitle = findViewById(R.id.tvHeroSubtitle);
+        tvPrefSummary = findViewById(R.id.tvPrefSummary);
         tvResultCount = findViewById(R.id.tvResultCount);
-        inputSearch = findViewById(R.id.inputSearch);
-        btnClearSearch = findViewById(R.id.btnClearSearch);
-        chipGroupFilter = findViewById(R.id.chipGroupFilter);
         emptyView = findViewById(R.id.emptyView);
-        ivEmptyIcon = findViewById(R.id.ivEmptyIcon);
-        tvEmptyTitle = findViewById(R.id.tvEmptyTitle);
-        tvEmptyMessage = findViewById(R.id.tvEmptyMessage);
-        btnEmptyAction = findViewById(R.id.btnEmptyAction);
 
         RecyclerView recyclerKos = findViewById(R.id.recyclerKos);
         recyclerKos.setLayoutManager(new LinearLayoutManager(this));
         adapter = new KosAdapter(this);
         recyclerKos.setAdapter(adapter);
 
-        // Navigate to other Activities with Intents
-        findViewById(R.id.btnFavorites).setOnClickListener(v ->
-                startActivity(new Intent(this, FavoriteActivity.class)));
-        findViewById(R.id.btnBookings).setOnClickListener(v ->
-                startActivity(new Intent(this, BookingListActivity.class)));
-        tvAvatar.setOnClickListener(v ->
-                startActivity(new Intent(this, ProfileActivity.class)));
-        findViewById(R.id.heroCard).setOnClickListener(v -> chipGroupFilter.check(R.id.chipRecommended));
-
-        inputSearch.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
-            @Override public void afterTextChanged(Editable s) {
-                btnClearSearch.setVisibility(s.length() > 0 ? View.VISIBLE : View.GONE);
-                applyFilter();
+        // Explicit Intents to the other screens
+        findViewById(R.id.btnSearch).setOnClickListener(v -> openSearch());
+        findViewById(R.id.btnBrowseAll).setOnClickListener(v -> openSearch());
+        findViewById(R.id.prefStrip).setOnClickListener(v -> {
+            if (user == null) {
+                signInPrompt.signIn();
+            } else {
+                openEditPreferences();
             }
         });
-        btnClearSearch.setOnClickListener(v -> inputSearch.setText(""));
-        chipGroupFilter.setOnCheckedStateChangeListener((group, checkedIds) -> applyFilter());
+
+        ((ImageView) findViewById(R.id.ivEmptyIcon)).setImageResource(R.drawable.ic_nav_home);
+        ((TextView) findViewById(R.id.tvEmptyTitle)).setText(R.string.empty_recommend_title);
+        ((TextView) findViewById(R.id.tvEmptyMessage)).setText(R.string.empty_recommend_message);
+        MaterialButton btnEmptyAction = findViewById(R.id.btnEmptyAction);
+        btnEmptyAction.setVisibility(View.VISIBLE);
+        btnEmptyAction.setText(R.string.edit_preference);
+        btnEmptyAction.setOnClickListener(v -> openEditPreferences());
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        // Reload every time Home is shown again (profile / favorites / rooms may have changed)
+        // Reload every time Home is shown again (profile, favorites or rooms may have changed)
         user = db.getUserById(session.getUserId());
         if (user == null) {
-            session.logout();
-            Intent intent = new Intent(this, LoginActivity.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(intent);
-            finish();
+            showGuestHome();
             return;
         }
-        allKos = db.getAllKos();
+        tvHomeTitle.setText(R.string.home_title);
+        tvListTitle.setText(R.string.home_matches);
         favoriteIds = db.getFavoriteIds(user.getId());
-        bindHeader();
-        applyFilter();
-    }
+        List<Kos> matches = KosMatcher.recommend(db.getAllKos(), user);
 
-    private void bindHeader() {
-        tvGreeting.setText(getString(R.string.greeting, user.getFirstName()));
-        tvAvatar.setText(user.getInitials());
-        int recommendedCount = KosMatcher.recommend(allKos, user).size();
-        tvHeroTitle.setText(getString(R.string.hero_title, recommendedCount));
-        tvHeroSubtitle.setText(getString(R.string.hero_subtitle,
+        tvGreeting.setText(getString(R.string.greeting_home, user.getFirstName()));
+        tvPrefSummary.setText(getString(R.string.hero_subtitle,
                 user.getArea(), user.getKosType(), FormatUtils.rupiah(user.getMaxBudget())));
+        tvResultCount.setText(getString(R.string.result_count, matches.size()));
+        adapter.setData(matches, favoriteIds, user);
+        emptyView.setVisibility(matches.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
-    private void applyFilter() {
-        if (user == null) {
-            return;
-        }
-        int checkedId = chipGroupFilter.getCheckedChipId();
-        String query = inputSearch.getText().toString();
+    /** Guests see every kos, best rated first; there are no preferences to match yet. */
+    private void showGuestHome() {
+        List<Kos> all = new ArrayList<>(db.getAllKos());
+        Collections.sort(all, (a, b) -> Double.compare(b.getRating(), a.getRating()));
+        favoriteIds = new HashSet<>();
 
-        List<Kos> source = allKos;
-        String type = null;
-        if (checkedId == R.id.chipRecommended) {
-            source = KosMatcher.recommend(allKos, user);
-        } else if (checkedId == R.id.chipMale) {
-            type = Kos.TYPE_MALE;
-        } else if (checkedId == R.id.chipFemale) {
-            type = Kos.TYPE_FEMALE;
-        } else if (checkedId == R.id.chipMixed) {
-            type = Kos.TYPE_MIXED;
-        }
-
-        List<Kos> result = KosMatcher.filter(source, query, type);
-        adapter.setData(result, favoriteIds, user);
-        tvResultCount.setText(getString(R.string.result_count, result.size()));
-        updateEmptyState(result.isEmpty(), checkedId == R.id.chipRecommended && query.trim().isEmpty());
+        tvHomeTitle.setText(R.string.home_title_guest);
+        tvGreeting.setText(R.string.greeting_guest);
+        tvPrefSummary.setText(R.string.guest_pref_strip);
+        tvListTitle.setText(R.string.home_popular);
+        tvResultCount.setText(getString(R.string.result_count, all.size()));
+        adapter.setData(all, favoriteIds, null);
+        emptyView.setVisibility(View.GONE);
     }
 
-    private void updateEmptyState(boolean isEmpty, boolean recommendationMode) {
-        emptyView.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
-        if (!isEmpty) {
-            return;
-        }
-        if (recommendationMode) {
-            ivEmptyIcon.setImageResource(R.drawable.ic_home);
-            tvEmptyTitle.setText(R.string.empty_recommend_title);
-            tvEmptyMessage.setText(R.string.empty_recommend_message);
-            btnEmptyAction.setVisibility(View.VISIBLE);
-            btnEmptyAction.setText(R.string.edit_preference);
-            btnEmptyAction.setOnClickListener(v -> {
-                Intent intent = new Intent(this, RegisterActivity.class);
-                intent.putExtra(RegisterActivity.EXTRA_EDIT_MODE, true);
-                startActivity(intent);
-            });
-        } else {
-            ivEmptyIcon.setImageResource(R.drawable.ic_search);
-            tvEmptyTitle.setText(R.string.empty_search_title);
-            tvEmptyMessage.setText(R.string.empty_search_message);
-            btnEmptyAction.setVisibility(View.GONE);
-        }
+    private void openSearch() {
+        startActivity(new Intent(this, SearchActivity.class));
+        overridePendingTransition(R.anim.nav_fade_in, R.anim.nav_hold);
+    }
+
+    private void openEditPreferences() {
+        Intent intent = new Intent(this, RegisterActivity.class);
+        intent.putExtra(RegisterActivity.EXTRA_EDIT_MODE, true);
+        startActivity(intent);
     }
 
     @Override
@@ -193,7 +154,20 @@ public class MainActivity extends AppCompatActivity implements KosAdapter.OnKosA
 
     @Override
     public void onFavoriteClick(Kos kos) {
-        boolean favorite = db.toggleFavorite(user.getId(), kos.getId());
+        if (signInPrompt.isSignedIn()) {
+            toggleFavorite(kos);
+        } else {
+            // A guest signs in first; the kos is then saved (unless that account already saved it)
+            signInPrompt.run(() -> {
+                if (!db.isFavorite(session.getUserId(), kos.getId())) {
+                    toggleFavorite(kos);
+                }
+            });
+        }
+    }
+
+    private void toggleFavorite(Kos kos) {
+        boolean favorite = db.toggleFavorite(session.getUserId(), kos.getId());
         if (favorite) {
             favoriteIds.add(kos.getId());
         } else {
@@ -202,6 +176,6 @@ public class MainActivity extends AppCompatActivity implements KosAdapter.OnKosA
         adapter.setFavorite(kos.getId(), favorite);
         Snackbar.make(findViewById(R.id.main),
                 favorite ? R.string.favorite_added : R.string.favorite_removed,
-                Snackbar.LENGTH_SHORT).show();
+                Snackbar.LENGTH_SHORT).setAnchorView(R.id.bottomNav).show();
     }
 }

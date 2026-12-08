@@ -2,8 +2,9 @@ package com.example.kosku;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.LayoutInflater;
+import android.text.TextUtils;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -14,40 +15,50 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.kosku.data.DatabaseHelper;
 import com.example.kosku.data.SessionManager;
 import com.example.kosku.model.User;
+import com.example.kosku.util.BottomNav;
 import com.example.kosku.util.FormatUtils;
+import com.example.kosku.util.SignInPrompt;
 import com.example.kosku.util.SystemBars;
-import com.google.android.material.chip.Chip;
-import com.google.android.material.chip.ChipGroup;
+
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 /** User profile: personal details, kos preferences, favorite and booking counts, edit, and sign out. */
 public class ProfileActivity extends AppCompatActivity {
 
     private TextView tvAvatar, tvName, tvEmail, tvPhone, tvFavoriteCount, tvBookingCount;
-    private TextView tvPrefArea, tvPrefType, tvPrefBudget;
-    private ChipGroup chipGroupFacilities;
+    private TextView tvPrefArea, tvPrefType, tvPrefBudget, tvPrefFacilities;
 
     private DatabaseHelper db;
     private SessionManager session;
+    private SignInPrompt signInPrompt;
+    private View profileContent, emptyView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        SystemBars.enableDarkTop(this);
+        SystemBars.enableLight(this);
         setContentView(R.layout.activity_profile);
-
-        View header = findViewById(R.id.header);
-        int headerTop = header.getPaddingTop();
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(bars.left, 0, bars.right, bars.bottom);
-            header.setPadding(header.getPaddingLeft(), headerTop + bars.top,
-                    header.getPaddingRight(), header.getPaddingBottom());
+            v.setPadding(bars.left, bars.top, bars.right, 0);
             return insets;
         });
+        BottomNav.setup(this, BottomNav.PROFILE, findViewById(R.id.scrollContent));
 
         db = DatabaseHelper.getInstance(this);
         session = new SessionManager(this);
+        signInPrompt = new SignInPrompt(this);
+
+        profileContent = findViewById(R.id.profileContent);
+        emptyView = findViewById(R.id.emptyView);
+        ((ImageView) findViewById(R.id.ivEmptyIcon)).setImageResource(R.drawable.ic_nav_profile);
+        ((TextView) findViewById(R.id.tvEmptyTitle)).setText(R.string.guest_profile_title);
+        ((TextView) findViewById(R.id.tvEmptyMessage)).setText(R.string.guest_profile_message);
+        MaterialButton btnSignIn = findViewById(R.id.btnEmptyAction);
+        btnSignIn.setVisibility(View.VISIBLE);
+        btnSignIn.setText(R.string.sign_in);
+        btnSignIn.setOnClickListener(v -> signInPrompt.signIn());
 
         tvAvatar = findViewById(R.id.tvAvatar);
         tvName = findViewById(R.id.tvName);
@@ -58,13 +69,11 @@ public class ProfileActivity extends AppCompatActivity {
         tvPrefArea = findViewById(R.id.tvPrefArea);
         tvPrefType = findViewById(R.id.tvPrefType);
         tvPrefBudget = findViewById(R.id.tvPrefBudget);
-        chipGroupFacilities = findViewById(R.id.chipGroupFacilities);
+        tvPrefFacilities = findViewById(R.id.tvPrefFacilities);
 
-        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
-        findViewById(R.id.statFavorite).setOnClickListener(v ->
-                startActivity(new Intent(this, FavoriteActivity.class)));
-        findViewById(R.id.statBooking).setOnClickListener(v ->
-                startActivity(new Intent(this, BookingListActivity.class)));
+        // Same as tapping the Saved / Bookings tabs
+        findViewById(R.id.statFavorite).setOnClickListener(v -> findViewById(R.id.navSaved).performClick());
+        findViewById(R.id.statBooking).setOnClickListener(v -> findViewById(R.id.navBookings).performClick());
         findViewById(R.id.btnEditProfile).setOnClickListener(v -> {
             // Open the Register form in edit mode (data passed through an Intent extra)
             Intent intent = new Intent(this, RegisterActivity.class);
@@ -78,8 +87,10 @@ public class ProfileActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         User user = db.getUserById(session.getUserId());
+        // Guest: show the sign-in invitation instead of the profile
+        profileContent.setVisibility(user == null ? View.GONE : View.VISIBLE);
+        emptyView.setVisibility(user == null ? View.VISIBLE : View.GONE);
         if (user == null) {
-            logout();
             return;
         }
         tvAvatar.setText(user.getInitials());
@@ -92,19 +103,9 @@ public class ProfileActivity extends AppCompatActivity {
         tvPrefType.setText(user.getKosType());
         tvPrefBudget.setText(FormatUtils.rupiah(user.getMaxBudget()));
 
-        chipGroupFacilities.removeAllViews();
-        LayoutInflater inflater = LayoutInflater.from(this);
-        if (user.getFacilities().isEmpty()) {
-            Chip chip = (Chip) inflater.inflate(R.layout.item_chip_facility, chipGroupFacilities, false);
-            chip.setText(R.string.pref_no_facilities);
-            chip.setChipIconVisible(false);
-            chipGroupFacilities.addView(chip);
-        }
-        for (String facility : user.getFacilities()) {
-            Chip chip = (Chip) inflater.inflate(R.layout.item_chip_facility, chipGroupFacilities, false);
-            chip.setText(facility);
-            chipGroupFacilities.addView(chip);
-        }
+        tvPrefFacilities.setText(user.getFacilities().isEmpty()
+                ? getString(R.string.pref_no_facilities)
+                : TextUtils.join(", ", user.getFacilities()));
     }
 
     private void confirmLogout() {
@@ -116,9 +117,10 @@ public class ProfileActivity extends AppCompatActivity {
                 .show();
     }
 
+    /** Signing out returns to Home as a guest; the user can keep browsing. */
     private void logout() {
         session.logout();
-        Intent intent = new Intent(this, LoginActivity.class);
+        Intent intent = new Intent(this, MainActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
         finish();

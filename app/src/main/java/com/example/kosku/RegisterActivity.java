@@ -1,6 +1,5 @@
 package com.example.kosku;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -342,9 +341,8 @@ public class RegisterActivity extends AppCompatActivity {
 
         session.login(userId);
         Toast.makeText(this, R.string.register_success, Toast.LENGTH_SHORT).show();
-        Intent intent = new Intent(this, MainActivity.class);
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        startActivity(intent);
+        // Back to Login with RESULT_OK; Login passes it on to the screen that asked for an account
+        setResult(RESULT_OK);
         finish();
     }
 

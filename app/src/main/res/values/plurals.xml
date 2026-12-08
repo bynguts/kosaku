@@ -8,4 +8,8 @@
         <item quantity="one">%d room left</item>
         <item quantity="other">%d rooms left</item>
     </plurals>
+    <plurals name="match_facilities">
+        <item quantity="one">Has %1$d of %2$d facility you want</item>
+        <item quantity="other">Has %1$d of %2$d facilities you want</item>
+    </plurals>
 </resources>

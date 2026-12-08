@@ -1,14 +1,14 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+    <!-- Base application theme: white ground, ink text, one action blue, Figtree type. -->
     <style name="Base.Theme.KosKu" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/primary</item>
         <item name="colorOnPrimary">@color/white</item>
         <item name="colorPrimaryContainer">@color/primary_container</item>
-        <item name="colorOnPrimaryContainer">@color/primary_dark</item>
-        <item name="colorSecondary">@color/accent</item>
-        <item name="colorOnSecondary">@color/text_primary</item>
-        <item name="colorSecondaryContainer">@color/accent_container</item>
-        <item name="colorOnSecondaryContainer">@color/on_accent_container</item>
+        <item name="colorOnPrimaryContainer">@color/on_primary_container</item>
+        <item name="colorSecondary">@color/ink</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSecondaryContainer">@color/surface_muted</item>
+        <item name="colorOnSecondaryContainer">@color/ink</item>
         <item name="colorError">@color/danger</item>
         <item name="android:colorBackground">@color/bg</item>
         <item name="android:windowBackground">@color/bg</item>
@@ -18,10 +18,27 @@
         <item name="colorSurfaceContainer">@color/surface</item>
         <item name="colorSurfaceContainerHigh">@color/surface</item>
         <item name="colorSurfaceContainerHighest">@color/surface_muted</item>
-        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorOnSurface">@color/ink</item>
         <item name="colorOnSurfaceVariant">@color/text_secondary</item>
         <item name="colorOutline">@color/outline_strong</item>
         <item name="colorOutlineVariant">@color/outline</item>
+        <item name="colorControlActivated">@color/ink</item>
+        <item name="android:textColorHighlight">#331F4BFF</item>
+        <item name="android:textCursorDrawable">@null</item>
+
+        <item name="android:textViewStyle">@style/Widget.KosKu.TextView</item>
+        <item name="editTextStyle">@style/Widget.KosKu.EditText</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.KosKu.Display</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.KosKu.Headline</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.KosKu.Title</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.KosKu.Section</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.KosKu.Label</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.KosKu.BodyInk</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.KosKu.Body</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.KosKu.Meta</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.KosKu.Label</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.KosKu.Caption</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.KosKu.Caption</item>
 
         <item name="materialButtonStyle">@style/Widget.KosKu.Button</item>
         <item name="materialButtonOutlinedStyle">@style/Widget.KosKu.Button.Outlined</item>
@@ -30,77 +47,150 @@
         <item name="checkboxStyle">@style/Widget.KosKu.CheckBox</item>
         <item name="radioButtonStyle">@style/Widget.KosKu.RadioButton</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.KosKu.Dialog</item>
+        <item name="snackbarStyle">@style/Widget.KosKu.Snackbar</item>
+        <item name="snackbarTextViewStyle">@style/Widget.KosKu.Snackbar.Text</item>
     </style>
 
     <style name="Theme.KosKu" parent="Base.Theme.KosKu" />
 
-    <!-- Splash: full green background -->
+    <!-- Splash: plain white, like the rest of the app -->
     <style name="Theme.KosKu.Splash" parent="Theme.KosKu">
-        <item name="android:windowBackground">@color/primary</item>
+        <item name="android:windowBackground">@color/white</item>
     </style>
 
-    <!-- ====== Components ====== -->
+    <!-- ====== Buttons: fully rounded pills ====== -->
     <style name="Widget.KosKu.Button" parent="Widget.Material3.Button">
-        <item name="android:minHeight">56dp</item>
-        <item name="cornerRadius">16dp</item>
-        <item name="android:textSize">15sp</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:letterSpacing">0</item>
-        <item name="android:textAllCaps">false</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">26dp</item>
+        <item name="backgroundTint">@color/button_filled_bg</item>
+        <item name="android:textColor">@color/button_filled_text</item>
+        <item name="android:textAppearance">@style/TextAppearance.KosKu.Button</item>
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:paddingEnd">24dp</item>
+    </style>
+
+    <!-- Black pill for strong secondary actions -->
+    <style name="Widget.KosKu.Button.Ink" parent="Widget.KosKu.Button">
+        <item name="backgroundTint">@color/ink</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="iconTint">@color/white</item>
+    </style>
+
+    <!-- White pill used on top of the blue promo panel -->
+    <style name="Widget.KosKu.Button.OnBlue" parent="Widget.KosKu.Button">
+        <item name="android:minHeight">40dp</item>
+        <item name="cornerRadius">20dp</item>
+        <item name="backgroundTint">@color/white</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">18dp</item>
     </style>
 
     <style name="Widget.KosKu.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
         <item name="android:minHeight">52dp</item>
-        <item name="cornerRadius">16dp</item>
-        <item name="android:textSize">14sp</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:letterSpacing">0</item>
-        <item name="android:textAllCaps">false</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">26dp</item>
         <item name="strokeColor">@color/outline_strong</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="iconTint">@color/ink</item>
+        <item name="android:textAppearance">@style/TextAppearance.KosKu.Button</item>
+    </style>
+
+    <!-- Small outlined pill (Save / Directions / Call) -->
+    <style name="Widget.KosKu.Button.Pill" parent="Widget.KosKu.Button.Outlined">
+        <item name="android:minHeight">40dp</item>
+        <item name="cornerRadius">20dp</item>
+        <item name="iconSize">18dp</item>
+        <item name="iconPadding">6dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.KosKu.Label</item>
     </style>
 
     <style name="Widget.KosKu.Button.Text" parent="Widget.Material3.Button.TextButton">
-        <item name="android:textStyle">bold</item>
-        <item name="android:letterSpacing">0</item>
-        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textAppearance">@style/TextAppearance.KosKu.Label</item>
     </style>
 
-    <style name="Widget.KosKu.Button.Danger" parent="Widget.KosKu.Button.Outlined">
+    <style name="Widget.KosKu.Button.Danger" parent="Widget.KosKu.Button.Text">
         <item name="android:textColor">@color/danger</item>
         <item name="iconTint">@color/danger</item>
-        <item name="strokeColor">@color/danger_container</item>
     </style>
 
+    <!-- ====== Inputs ====== -->
     <style name="Widget.KosKu.TextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
-        <item name="boxCornerRadiusTopStart">14dp</item>
-        <item name="boxCornerRadiusTopEnd">14dp</item>
-        <item name="boxCornerRadiusBottomStart">14dp</item>
-        <item name="boxCornerRadiusBottomEnd">14dp</item>
+        <item name="boxCornerRadiusTopStart">10dp</item>
+        <item name="boxCornerRadiusTopEnd">10dp</item>
+        <item name="boxCornerRadiusBottomStart">10dp</item>
+        <item name="boxCornerRadiusBottomEnd">10dp</item>
         <item name="boxBackgroundColor">@color/surface</item>
-        <item name="boxStrokeColor">@color/primary</item>
+        <item name="boxStrokeColor">@color/input_stroke</item>
         <item name="boxStrokeWidth">1dp</item>
-        <item name="boxStrokeWidthFocused">2dp</item>
+        <item name="boxStrokeWidthFocused">1.5dp</item>
+        <item name="hintTextColor">@color/ink</item>
+        <item name="android:textColorHint">@color/text_hint</item>
+        <item name="endIconTint">@color/text_secondary</item>
         <item name="android:layout_marginBottom">12dp</item>
     </style>
 
     <style name="Widget.KosKu.Card" parent="Widget.Material3.CardView.Outlined">
         <item name="cardBackgroundColor">@color/surface</item>
-        <item name="cardCornerRadius">20dp</item>
+        <item name="cardCornerRadius">16dp</item>
         <item name="strokeColor">@color/outline</item>
         <item name="strokeWidth">1dp</item>
         <item name="cardElevation">0dp</item>
     </style>
 
+    <!-- Default text: Figtree comes from the text appearance, so a view-level
+         textAppearance (bold headings, semibold labels) is never overridden. -->
+    <style name="Widget.KosKu.TextView" parent="android:Widget.TextView">
+        <item name="android:textAppearance">@style/TextAppearance.KosKu.Body</item>
+    </style>
+
+    <style name="Widget.KosKu.EditText" parent="Widget.AppCompat.EditText">
+        <item name="android:textAppearance">@style/TextAppearance.KosKu.BodyInk</item>
+    </style>
+
+    <!-- ====== Selection controls: list rows with the indicator at the end ====== -->
     <style name="Widget.KosKu.CheckBox" parent="Widget.Material3.CompoundButton.CheckBox">
-        <item name="buttonTint">@color/primary</item>
-        <item name="android:textColor">@color/text_primary</item>
-        <item name="android:textSize">14sp</item>
+        <item name="buttonTint">@color/ink</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">15sp</item>
     </style>
 
     <style name="Widget.KosKu.RadioButton" parent="Widget.Material3.CompoundButton.RadioButton">
-        <item name="buttonTint">@color/primary</item>
-        <item name="android:textColor">@color/text_primary</item>
-        <item name="android:textSize">14sp</item>
+        <item name="buttonTint">@color/ink</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="Widget.KosKu.CheckRow" parent="Widget.AppCompat.CompoundButton.CheckBox">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:button">@null</item>
+        <item name="buttonCompat">@null</item>
+        <item name="android:drawableEnd">@drawable/checkbox_indicator</item>
+        <item name="android:background">@drawable/bg_row</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">0dp</item>
+        <item name="android:paddingEnd">0dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.KosKu.BodyInk</item>
+    </style>
+
+    <style name="Widget.KosKu.RadioRow" parent="Widget.AppCompat.CompoundButton.RadioButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:button">@null</item>
+        <item name="buttonCompat">@null</item>
+        <item name="android:drawableEnd">@drawable/radio_indicator</item>
+        <item name="android:background">@drawable/bg_row</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">0dp</item>
+        <item name="android:paddingEnd">0dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.KosKu.BodyInk</item>
     </style>
 
     <style name="Widget.KosKu.Chip.Filter" parent="Widget.Material3.Chip.Filter">
@@ -109,65 +199,175 @@
         <item name="chipStrokeColor">@color/chip_filter_stroke</item>
         <item name="chipStrokeWidth">1dp</item>
         <item name="checkedIconVisible">false</item>
-        <item name="chipCornerRadius">12dp</item>
-        <item name="chipMinHeight">40dp</item>
-        <item name="android:textSize">13sp</item>
-        <item name="android:textStyle">bold</item>
+        <item name="chipCornerRadius">18dp</item>
+        <item name="chipMinHeight">36dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.KosKu.Label</item>
+        <item name="chipStartPadding">6dp</item>
+        <item name="chipEndPadding">6dp</item>
     </style>
 
     <style name="Widget.KosKu.Chip.Info" parent="Widget.Material3.Chip.Assist">
         <item name="chipBackgroundColor">@color/surface_muted</item>
-        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColor">@color/ink</item>
         <item name="chipStrokeWidth">0dp</item>
-        <item name="chipCornerRadius">10dp</item>
-        <item name="chipMinHeight">34dp</item>
-        <item name="android:textSize">13sp</item>
+        <item name="chipCornerRadius">18dp</item>
+        <item name="chipMinHeight">36dp</item>
+        <item name="chipIconSize">16dp</item>
+        <item name="chipIconTint">@color/ink</item>
+        <item name="android:textAppearance">@style/TextAppearance.KosKu.Label</item>
         <item name="android:clickable">false</item>
         <item name="android:focusable">false</item>
     </style>
 
     <style name="Widget.KosKu.SeekBar" parent="Widget.AppCompat.SeekBar">
-        <item name="android:progressTint">@color/primary</item>
-        <item name="android:progressBackgroundTint">@color/outline_strong</item>
-        <item name="android:thumbTint">@color/primary</item>
-        <item name="android:paddingStart">0dp</item>
-        <item name="android:paddingEnd">0dp</item>
+        <item name="android:progressDrawable">@drawable/seek_track</item>
+        <item name="android:thumb">@drawable/seek_thumb</item>
+        <item name="android:splitTrack">false</item>
+        <item name="android:minHeight">32dp</item>
+        <item name="android:maxHeight">32dp</item>
+        <item name="android:paddingStart">13dp</item>
+        <item name="android:paddingEnd">13dp</item>
+    </style>
+
+    <style name="Widget.KosKu.Snackbar" parent="Widget.Material3.Snackbar">
+        <item name="backgroundTint">@color/ink</item>
+    </style>
+
+    <style name="Widget.KosKu.Snackbar.Text" parent="Widget.Material3.Snackbar.TextView">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:fontFamily">@font/figtree_medium</item>
     </style>
 
     <style name="ThemeOverlay.KosKu.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="colorPrimary">@color/primary</item>
         <item name="colorSurface">@color/surface</item>
         <item name="colorSurfaceContainerHigh">@color/surface</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="android:textViewStyle">@style/Widget.KosKu.TextView</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.KosKu.Headline</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.KosKu.Body</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.KosKu.Label</item>
     </style>
 
-    <!-- ====== Text ====== -->
-    <style name="TextAppearance.KosKu.Display" parent="TextAppearance.Material3.HeadlineMedium">
-        <item name="android:textStyle">bold</item>
-        <item name="android:textColor">@color/text_primary</item>
-        <item name="android:letterSpacing">-0.01</item>
+    <!-- ====== Type scale (Figtree) ====== -->
+    <style name="TextAppearance.KosKu.Display" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="android:fontFamily">@font/figtree_bold</item>
+        <item name="fontFamily">@font/figtree_bold</item>
+        <item name="android:textSize">30sp</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textColor">@color/ink</item>
+    </style>
+
+    <style name="TextAppearance.KosKu.Headline" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:fontFamily">@font/figtree_bold</item>
+        <item name="fontFamily">@font/figtree_bold</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:letterSpacing">-0.015</item>
+        <item name="android:textColor">@color/ink</item>
     </style>
 
     <style name="TextAppearance.KosKu.Title" parent="TextAppearance.Material3.TitleLarge">
-        <item name="android:textStyle">bold</item>
-        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:fontFamily">@font/figtree_bold</item>
+        <item name="fontFamily">@font/figtree_bold</item>
+        <item name="android:textSize">19sp</item>
+        <item name="android:textColor">@color/ink</item>
     </style>
 
     <style name="TextAppearance.KosKu.Section" parent="TextAppearance.Material3.TitleMedium">
-        <item name="android:textStyle">bold</item>
-        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:fontFamily">@font/figtree_bold</item>
+        <item name="fontFamily">@font/figtree_bold</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:letterSpacing">-0.005</item>
+        <item name="android:textColor">@color/ink</item>
     </style>
 
-    <style name="TextAppearance.KosKu.Label" parent="TextAppearance.Material3.LabelLarge">
-        <item name="android:textColor">@color/text_secondary</item>
+    <style name="TextAppearance.KosKu.ItemTitle" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">@font/figtree_bold</item>
+        <item name="fontFamily">@font/figtree_bold</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textColor">@color/ink</item>
+    </style>
+
+    <style name="TextAppearance.KosKu.BodyInk" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:fontFamily">@font/figtree_regular</item>
+        <item name="fontFamily">@font/figtree_regular</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textColor">@color/ink</item>
     </style>
 
     <style name="TextAppearance.KosKu.Body" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">@font/figtree_regular</item>
+        <item name="fontFamily">@font/figtree_regular</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:lineSpacingExtra">3sp</item>
         <item name="android:textColor">@color/text_secondary</item>
-        <item name="android:lineSpacingMultiplier">1.2</item>
+    </style>
+
+    <style name="TextAppearance.KosKu.Meta" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">@font/figtree_regular</item>
+        <item name="fontFamily">@font/figtree_regular</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+
+    <style name="TextAppearance.KosKu.Label" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">@font/figtree_semibold</item>
+        <item name="fontFamily">@font/figtree_semibold</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textColor">@color/ink</item>
+    </style>
+
+    <style name="TextAppearance.KosKu.Button" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">@font/figtree_semibold</item>
+        <item name="fontFamily">@font/figtree_semibold</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+
+    <style name="TextAppearance.KosKu.Caption" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:fontFamily">@font/figtree_medium</item>
+        <item name="fontFamily">@font/figtree_medium</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+
+    <style name="TextAppearance.KosKu.Tag" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:fontFamily">@font/figtree_semibold</item>
+        <item name="fontFamily">@font/figtree_semibold</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0</item>
     </style>
 
     <style name="TextAppearance.KosKu.Price" parent="TextAppearance.Material3.TitleMedium">
-        <item name="android:textStyle">bold</item>
-        <item name="android:textColor">@color/primary</item>
+        <item name="android:fontFamily">@font/figtree_bold</item>
+        <item name="fontFamily">@font/figtree_bold</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/ink</item>
+    </style>
+
+    <style name="TextAppearance.KosKu.NavLabel" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">@font/figtree_medium</item>
+        <item name="fontFamily">@font/figtree_medium</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <!-- Small tag (green "match", amber "rooms left"...) -->
+    <style name="Widget.KosKu.Tag" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_tag</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingBottom">4dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.KosKu.Tag</item>
     </style>
 </resources>

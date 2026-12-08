@@ -25,7 +25,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** RecyclerView adapter for the kos list (used on Home and Favorites). */
+/** RecyclerView adapter for the kos list (Home, Search and Saved). */
 public class KosAdapter extends RecyclerView.Adapter<KosAdapter.KosViewHolder> {
 
     public interface OnKosActionListener {
@@ -42,7 +42,7 @@ public class KosAdapter extends RecyclerView.Adapter<KosAdapter.KosViewHolder> {
         this.listener = listener;
     }
 
-    /** user is used to show the "x/y facilities match" badge. */
+    /** user is used for the green "why it matches" tag. */
     public void setData(List<Kos> kosList, Set<Long> favorites, User user) {
         items.clear();
         items.addAll(kosList);
@@ -78,36 +78,38 @@ public class KosAdapter extends RecyclerView.Adapter<KosAdapter.KosViewHolder> {
         Kos kos = items.get(position);
         Context context = holder.itemView.getContext();
 
-        KosImageHelper.bind(holder.imgKos, kos.getId(), kos.getColorIndex(), 20);
-        holder.tvType.setText(kos.getType());
+        KosImageHelper.bind(holder.imgKos, kos.getId(), kos.getColorIndex(), 14);
         holder.tvName.setText(kos.getName());
+        holder.tvLocation.setText(context.getString(R.string.kos_meta,
+                kos.getArea(), FormatUtils.distance(kos.getDistanceMeters())));
+        holder.tvFacilities.setText(kos.getFacilities().isEmpty()
+                ? context.getString(R.string.kos_type_only, kos.getType())
+                : context.getString(R.string.kos_type_facilities, kos.getType(),
+                        TextUtils.join(", ", kos.getFacilities())));
         holder.tvRating.setText(FormatUtils.rating(kos.getRating()));
-        holder.tvLocation.setText(context.getString(R.string.location_line, kos.getArea(),
-                context.getString(R.string.distance_from, FormatUtils.distance(kos.getDistanceMeters()))));
-        holder.tvFacilities.setText(TextUtils.join("  ·  ", kos.getFacilities()));
-        holder.tvPrice.setText(FormatUtils.rupiah(kos.getPrice()));
+        holder.tvPrice.setText(context.getString(R.string.price_per_month, FormatUtils.rupiah(kos.getPrice())));
 
         if (kos.isFull()) {
-            holder.tvRooms.setText(R.string.rooms_full);
-            holder.tvRooms.setBackgroundTintList(ContextCompat.getColorStateList(context, R.color.danger));
+            holder.tvRooms.setText(context.getString(R.string.dot_prefix, context.getString(R.string.rooms_full)));
+            holder.tvRooms.setTextColor(ContextCompat.getColor(context, R.color.danger));
         } else {
-            holder.tvRooms.setText(context.getResources().getQuantityString(
-                    R.plurals.rooms_left, kos.getRoomsAvailable(), kos.getRoomsAvailable()));
-            holder.tvRooms.setBackgroundTintList(ContextCompat.getColorStateList(context, R.color.scrim_dark));
+            holder.tvRooms.setText(context.getString(R.string.dot_prefix, context.getResources().getQuantityString(
+                    R.plurals.rooms_left, kos.getRoomsAvailable(), kos.getRoomsAvailable())));
+            holder.tvRooms.setTextColor(ContextCompat.getColor(context, R.color.text_secondary));
         }
 
         boolean favorite = favoriteIds.contains(kos.getId());
-        holder.btnFavorite.setImageResource(favorite ? R.drawable.ic_favorite : R.drawable.ic_favorite_border);
-        holder.btnFavorite.setImageTintList(ContextCompat.getColorStateList(context,
-                favorite ? R.color.danger : R.color.text_primary));
+        holder.btnFavorite.setImageResource(favorite ? R.drawable.ic_heart_filled : R.drawable.ic_nav_saved);
+        holder.btnFavorite.setContentDescription(context.getString(
+                favorite ? R.string.saved : R.string.cd_saved_toggle));
 
-        bindMatchBadge(holder, kos, context);
+        bindMatchTag(holder, kos, context);
 
         holder.itemView.setOnClickListener(v -> listener.onKosClick(kos));
         holder.btnFavorite.setOnClickListener(v -> listener.onFavoriteClick(kos));
     }
 
-    private void bindMatchBadge(KosViewHolder holder, Kos kos, Context context) {
+    private void bindMatchTag(KosViewHolder holder, Kos kos, Context context) {
         if (user == null || !KosMatcher.isRecommended(kos, user)) {
             holder.tvMatch.setVisibility(View.GONE);
             return;
@@ -116,7 +118,7 @@ public class KosAdapter extends RecyclerView.Adapter<KosAdapter.KosViewHolder> {
         int wanted = user.getFacilities().size();
         if (wanted > 0) {
             int matched = KosMatcher.countMatchedFacilities(kos, user.getFacilities());
-            holder.tvMatch.setText(context.getString(R.string.match_facilities, matched, wanted));
+            holder.tvMatch.setText(context.getResources().getQuantityString(R.plurals.match_facilities, wanted, matched, wanted));
         } else {
             holder.tvMatch.setText(R.string.match_budget);
         }
@@ -130,13 +132,12 @@ public class KosAdapter extends RecyclerView.Adapter<KosAdapter.KosViewHolder> {
     static class KosViewHolder extends RecyclerView.ViewHolder {
         final ImageView imgKos;
         final ImageButton btnFavorite;
-        final TextView tvType, tvRooms, tvName, tvRating, tvLocation, tvFacilities, tvPrice, tvMatch;
+        final TextView tvRooms, tvName, tvRating, tvLocation, tvFacilities, tvPrice, tvMatch;
 
         KosViewHolder(@NonNull View itemView) {
             super(itemView);
             imgKos = itemView.findViewById(R.id.imgKos);
             btnFavorite = itemView.findViewById(R.id.btnFavorite);
-            tvType = itemView.findViewById(R.id.tvType);
             tvRooms = itemView.findViewById(R.id.tvRooms);
             tvName = itemView.findViewById(R.id.tvName);
             tvRating = itemView.findViewById(R.id.tvRating);

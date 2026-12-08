@@ -67,7 +67,8 @@ public class BookingFormActivity extends AppCompatActivity {
         db = DatabaseHelper.getInstance(this);
         userId = new SessionManager(this).getUserId();
         kos = db.getKosById(getIntent().getLongExtra(EXTRA_KOS_ID, -1));
-        if (kos == null) {
+        // Only reachable after signing in (Detail asks guests to sign in first)
+        if (kos == null || userId == -1) {
             finish();
             return;
         }
