@@ -1,4 +1,4 @@
-# KosKu — Find a Kos Near Campus
+# Kosaku — Find a Kos Near Campus
 
 An Android app that helps students find a **kos** (an Indonesian boarding house, usually a furnished room rented monthly) near their campus that matches their **campus area, kos type, budget, and preferred facilities**. Anyone can browse kos as a guest; after signing up, users get personal recommendations, save favorites, and send rental requests directly from the app.
 
@@ -13,7 +13,7 @@ Final Project, Mobile Application Development, Semester 2026-1.
 
 ## Problem
 
-New students usually look for a kos by asking friends or walking around the neighborhood. Prices, facilities, and room availability are scattered and hard to compare. KosKu collects kos data per campus area and **filters the kos that match** the preferences entered at sign up.
+New students usually look for a kos by asking friends or walking around the neighborhood. Prices, facilities, and room availability are scattered and hard to compare. Kosaku collects kos data per campus area and **filters the kos that match** the preferences entered at sign up.
 
 ## Features
 
@@ -125,7 +125,7 @@ Run the unit tests (recommendation logic, pricing, and formatting) with:
 
 ## Design
 
-The logo is a house whose door is a keyhole: a home you rent. It is drawn as a vector (`ic_logo.xml`, `ic_launcher_foreground.xml`) and paired with the lowercase "kosku" wordmark in Figtree ExtraBold.
+The logo is an arched door with a lowercase "k" cut into it: the door to your own room. It was designed in pen.dev and is drawn as vectors (`ic_logo_mark.xml`, `ic_logo.xml`, `ic_launcher_foreground.xml`), paired with the lowercase "kosaku" wordmark in Plus Jakarta Sans Bold (SIL Open Font License, `res/font/`).
 
 The interface uses Material Components 3 with a custom theme: the Figtree typeface (SIL Open Font License, `res/font/`), a white background with one blue action color, pill-shaped buttons, and a floating bottom navigation bar with a frosted-glass effect: `widget/GlassBarLayout` draws the screen behind the bar into a small bitmap, blurs it, and paints it under a translucent white tint, so it works on every Android version.
 

@@ -1,22 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- KosKu logo: a house whose door is a keyhole (a home you rent), on the brand blue -->
+<!-- Kosaku app icon: the white door-k mark on the brand blue tile -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="48dp"
     android:height="48dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
+    android:viewportWidth="180"
+    android:viewportHeight="180">
     <path
-        android:fillColor="#1F4BFF"
-        android:pathData="M6,0h12a6,6 0,0 1,6 6v12a6,6 0,0 1,-6 6h-12a6,6 0,0 1,-6 -6v-12a6,6 0,0 1,6 -6z" />
+        android:fillColor="@color/primary"
+        android:pathData="M44,0h92a44,44 0,0 1,44,44v92a44,44 0,0 1,-44,44h-92a44,44 0,0 1,-44,-44v-92a44,44 0,0 1,44,-44z" />
     <group
-        android:pivotX="12"
-        android:pivotY="12"
-        android:scaleX="0.68"
-        android:scaleY="0.68"
-        android:translateY="0.1">
-        <path
-            android:fillColor="#FFFFFF"
-            android:fillType="evenOdd"
-            android:pathData="M10.9,4.45Q12,3.55 13.1,4.45L19.55,9.75Q20.2,10.3 20.2,11.15L20.2,18.2Q20.2,20 18.4,20L5.6,20Q3.8,20 3.8,18.2L3.8,11.15Q3.8,10.3 4.45,9.75ZM11.25,14.57A2.2,2.2 0,1 1,12.75 14.57L13.2,17.3Q13.28,17.9 12.7,17.9L11.3,17.9Q10.72,17.9 10.8,17.3Z" />
+        android:scaleX="0.96429"
+        android:scaleY="0.96429"
+        android:translateX="36"
+        android:translateY="36">
+        <group android:translateX="21" android:translateY="10.5">
+            <path
+                android:fillColor="#FFFFFF"
+                android:pathData="M0,91v-56c0,-19.33 15.67,-35 35,-35c19.33,0 35,15.67 35,35v56h-10.5l-23.625,-32.812 23.625,-24.063h-14.875l-17.5,18.375v-31.5h-11.375v70z" />
+        </group>
+        <group android:translateX="48.125" android:translateY="77">
+            <path
+                android:fillColor="#FFFFFF"
+                android:pathData="M0,1.75l1.75,-1.75 17.5,24.5h-19.25z" />
+        </group>
     </group>
 </vector>

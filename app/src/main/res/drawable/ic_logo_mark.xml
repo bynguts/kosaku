@@ -1,12 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- KosKu mark on its own (house with a keyhole door); tint it to any color -->
+<!-- Kosaku mark: an arched door with a "k" cut into it, the door to your own room. Tint it to any color. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path
-        android:fillColor="#FFFFFF"
-        android:fillType="evenOdd"
-        android:pathData="M10.9,4.45Q12,3.55 13.1,4.45L19.55,9.75Q20.2,10.3 20.2,11.15L20.2,18.2Q20.2,20 18.4,20L5.6,20Q3.8,20 3.8,18.2L3.8,11.15Q3.8,10.3 4.45,9.75ZM11.25,14.57A2.2,2.2 0,1 1,12.75 14.57L13.2,17.3Q13.28,17.9 12.7,17.9L11.3,17.9Q10.72,17.9 10.8,17.3Z" />
+    android:viewportWidth="112"
+    android:viewportHeight="112">
+    <group android:translateX="21" android:translateY="10.5">
+        <path
+            android:fillColor="@color/primary"
+            android:pathData="M0,91v-56c0,-19.33 15.67,-35 35,-35c19.33,0 35,15.67 35,35v56h-10.5l-23.625,-32.812 23.625,-24.063h-14.875l-17.5,18.375v-31.5h-11.375v70z" />
+    </group>
+    <group android:translateX="48.125" android:translateY="77">
+        <path
+            android:fillColor="@color/primary"
+            android:pathData="M0,1.75l1.75,-1.75 17.5,24.5h-19.25z" />
+    </group>
 </vector>

@@ -280,8 +280,8 @@
 
     <!-- ====== Type scale (Figtree) ====== -->
     <style name="TextAppearance.KosKu.Wordmark" parent="TextAppearance.Material3.HeadlineSmall">
-        <item name="android:fontFamily">@font/figtree_extrabold</item>
-        <item name="fontFamily">@font/figtree_extrabold</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans_bold</item>
+        <item name="fontFamily">@font/plus_jakarta_sans_bold</item>
         <item name="android:textSize">24sp</item>
         <item name="android:letterSpacing">-0.03</item>
         <item name="android:textColor">@color/ink</item>

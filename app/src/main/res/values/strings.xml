@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">KosKu</string>
+    <string name="app_name">Kosaku</string>
     <string name="back">Back</string>
 
     <!-- Login -->
@@ -175,10 +175,10 @@
     <string name="profile_saved_label">Saved kos</string>
     <string name="profile_requests_label">Rental requests</string>
     <string name="section_more">More</string>
-    <string name="help_title">How KosKu works</string>
+    <string name="help_title">How Kosaku works</string>
     <string name="help_message">1. Browse kos near your campus, no account needed.\n\n2. Save the ones you like and compare them later under Saved.\n\n3. Send a rental request with your move-in date and rental period. Stays of 6 months or more get a discount.\n\n4. The owner contacts you by phone to arrange payment and a visit. Track every request under Bookings.</string>
-    <string name="about_title">About KosKu</string>
-    <string name="about_message">KosKu %1$s\n\nFind a kos near campus that fits your budget and the facilities you need.\n\nMade by Muhammad Muqorrobin Al Anshori and Tyo Naufal Asyarif for the Mobile Application Development final project, 2026.</string>
+    <string name="about_title">About Kosaku</string>
+    <string name="about_message">Kosaku %1$s\n\nFind a kos near campus that fits your budget and the facilities you need.\n\nMade by Muhammad Muqorrobin Al Anshori and Tyo Naufal Asyarif for the Mobile Application Development final project, 2026.</string>
     <string name="ok">OK</string>
     <string name="price_total">Total %1$s</string>
     <string name="or">or</string>
@@ -186,8 +186,8 @@
     <string name="cd_saved_toggle">Save this kos</string>
     <string name="splash_tagline">Kos near campus, matched to you</string>
     <string name="dot_prefix">· %1$s</string>
-    <!-- Lowercase wordmark next to the logo (the app name stays "KosKu") -->
-    <string name="wordmark" translatable="false">kosku</string>
+    <!-- Lowercase wordmark next to the logo (the app name is "Kosaku") -->
+    <string name="wordmark" translatable="false">kosaku</string>
     <string name="close">Close</string>
     <string name="home_title_guest">Find a kos</string>
     <string name="greeting_guest">Browse kos near five campuses. Sign up and we\'ll pick the ones that fit you.</string>
@@ -232,7 +232,7 @@
     <string name="sort_distance">Closest to campus</string>
     <string name="chip_max_price">Under %1$s</string>
     <string name="share">Share</string>
-    <string name="share_text">%1$s, a %2$s kos in %3$s for %4$s per month. Found on KosKu.</string>
+    <string name="share_text">%1$s, a %2$s kos in %3$s for %4$s per month. Found on Kosaku.</string>
     <string name="share_title">Share this kos</string>
     <string name="photo_counter">%1$d/%2$d</string>
     <string name="detail_reviews">Reviews</string>
