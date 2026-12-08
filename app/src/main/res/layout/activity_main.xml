@@ -86,10 +86,8 @@
 
                 <TextView
                     android:id="@+id/tvResultCount"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="@style/TextAppearance.KosKu.Meta"
-                    tools:text="5 kos" />
+                    style="@style/Widget.KosKu.SeeAll"
+                    tools:text="See all" />
             </LinearLayout>
 
             <androidx.recyclerview.widget.RecyclerView
@@ -102,13 +100,311 @@
 
             <include layout="@layout/view_empty" />
 
+            <!-- Plum promo card with a photo, like a featured offer -->
+            <LinearLayout
+                android:id="@+id/promoLong"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="20dp"
+                android:layout_marginTop="28dp"
+                android:layout_marginEnd="20dp"
+                android:background="@drawable/bg_promo"
+                android:backgroundTint="@color/promo_plum"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/promo_long_title"
+                        android:textAppearance="@style/TextAppearance.KosKu.Section"
+                        android:textColor="@color/white" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/promo_long_message"
+                        android:textAppearance="@style/TextAppearance.KosKu.Body"
+                        android:textColor="@color/promo_plum_text"
+                        android:textSize="14sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnPromoLong"
+                        style="@style/Widget.KosKu.Button.OnBlue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:text="@string/promo_long_button" />
+                </LinearLayout>
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:layout_width="112dp"
+                    android:layout_height="match_parent"
+                    android:importantForAccessibility="no"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/kos_14"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.KosKu.PromoEnd" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="20dp"
+                android:paddingTop="32dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="10dp">
+
+                <TextView
+                    android:id="@+id/tvNearTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/home_near_title"
+                    android:textAppearance="@style/TextAppearance.KosKu.Section" />
+
+                <TextView
+                    android:id="@+id/btnNearAll"
+                    style="@style/Widget.KosKu.SeeAll"
+                    android:text="@string/see_all" />
+            </LinearLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recyclerNear"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipToPadding="false"
+                android:nestedScrollingEnabled="false"
+                android:orientation="horizontal"
+                android:paddingStart="20dp"
+                android:paddingEnd="8dp"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                tools:itemCount="2"
+                tools:listitem="@layout/item_kos_card" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="20dp"
+                android:paddingTop="32dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="10dp">
+
+                <TextView
+                    android:id="@+id/tvBudgetTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/home_budget_title"
+                    android:textAppearance="@style/TextAppearance.KosKu.Section" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp">
+
+                <LinearLayout
+                    android:id="@+id/tileBudget1"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="10dp"
+                    android:layout_weight="1"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="76dp"
+                        android:background="@drawable/bg_tile"
+                        android:backgroundTint="@color/tile_mint"
+                        android:gravity="center"
+                        android:text="@string/budget_tile_1"
+                        android:textAppearance="@style/TextAppearance.KosKu.Tile"
+                        android:textColor="@color/tile_mint_text" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/budget_tile_caption_1"
+                        android:textAppearance="@style/TextAppearance.KosKu.Label" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/tileBudget2"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="10dp"
+                    android:layout_weight="1"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="76dp"
+                        android:background="@drawable/bg_tile"
+                        android:backgroundTint="@color/tile_green"
+                        android:gravity="center"
+                        android:text="@string/budget_tile_2"
+                        android:textAppearance="@style/TextAppearance.KosKu.Tile"
+                        android:textColor="@color/white" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/budget_tile_caption_2"
+                        android:textAppearance="@style/TextAppearance.KosKu.Label" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/tileBudget3"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="0dp"
+                    android:layout_weight="1"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="76dp"
+                        android:background="@drawable/bg_tile"
+                        android:backgroundTint="@color/tile_forest"
+                        android:gravity="center"
+                        android:text="@string/budget_tile_3"
+                        android:textAppearance="@style/TextAppearance.KosKu.Tile"
+                        android:textColor="@color/white" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/budget_tile_caption_3"
+                        android:textAppearance="@style/TextAppearance.KosKu.Label" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="20dp"
+                android:paddingTop="32dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="10dp">
+
+                <TextView
+                    android:id="@+id/tvTopRatedTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/home_top_rated"
+                    android:textAppearance="@style/TextAppearance.KosKu.Section" />
+
+                <TextView
+                    android:id="@+id/btnTopRatedAll"
+                    style="@style/Widget.KosKu.SeeAll"
+                    android:text="@string/see_all" />
+            </LinearLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recyclerTopRated"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipToPadding="false"
+                android:nestedScrollingEnabled="false"
+                android:orientation="horizontal"
+                android:paddingStart="20dp"
+                android:paddingEnd="8dp"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                tools:itemCount="2"
+                tools:listitem="@layout/item_kos_card" />
+
+            <!-- Light-blue helper card: sign up (guest) or open Saved (signed in) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="20dp"
+                android:layout_marginTop="32dp"
+                android:layout_marginEnd="20dp"
+                android:background="@drawable/bg_promo"
+                android:backgroundTint="@color/primary_container"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="18dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvHelperTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.KosKu.ItemTitle"
+                        tools:text="Compare before you decide" />
+
+                    <TextView
+                        android:id="@+id/tvHelperMessage"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textAppearance="@style/TextAppearance.KosKu.Body"
+                        android:textSize="14sp"
+                        tools:text="Save a few kos you like, then check them side by side in Saved." />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnHelper"
+                        style="@style/Widget.KosKu.Button.Ink"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:layout_marginTop="14dp"
+                        android:minHeight="40dp"
+                        android:paddingStart="18dp"
+                        android:paddingEnd="18dp"
+                        tools:text="Open Saved" />
+                </LinearLayout>
+
+                <FrameLayout
+                    android:layout_width="76dp"
+                    android:layout_height="76dp"
+                    android:layout_marginStart="12dp"
+                    android:background="@drawable/bg_tile"
+                    android:backgroundTint="@color/primary">
+
+                    <ImageView
+                        android:id="@+id/ivHelperIcon"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_heart_filled"
+                        app:tint="@color/white" />
+                </FrameLayout>
+            </LinearLayout>
+
             <!-- Blue panel: jump to the full list -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="20dp"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="16dp"
                 android:layout_marginEnd="20dp"
+                android:layout_marginBottom="8dp"
                 android:background="@drawable/bg_promo"
                 android:orientation="horizontal"
                 android:padding="20dp">

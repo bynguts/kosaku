@@ -6,7 +6,6 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -15,21 +14,31 @@ import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.viewpager2.widget.ViewPager2;
 
+import com.example.kosku.adapter.GalleryAdapter;
+import com.example.kosku.adapter.KosCardAdapter;
+import com.example.kosku.adapter.ReviewAdapter;
 import com.example.kosku.data.DatabaseHelper;
 import com.example.kosku.data.SessionManager;
 import com.example.kosku.model.Kos;
+import com.example.kosku.model.Review;
 import com.example.kosku.model.User;
 import com.example.kosku.util.FormatUtils;
 import com.example.kosku.util.KosImageHelper;
 import com.example.kosku.util.KosMatcher;
 import com.example.kosku.util.SignInPrompt;
 import com.example.kosku.util.SystemBars;
+
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.snackbar.Snackbar;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 
 /** Details of one kos. Receives the kos id through the Intent extra EXTRA_KOS_ID. */
@@ -37,7 +46,11 @@ public class DetailKosActivity extends AppCompatActivity {
 
     public static final String EXTRA_KOS_ID = "extra_kos_id";
 
-    private ImageView imgKos;
+    private ViewPager2 pagerPhotos;
+    private TextView tvPhotoCounter, tvReviewAverage, tvReviewCount;
+    private final GalleryAdapter galleryAdapter = new GalleryAdapter();
+    private final ReviewAdapter reviewAdapter = new ReviewAdapter();
+    private KosCardAdapter similarAdapter;
     private MaterialButton btnFavorite;
     private TextView tvType, tvRooms, tvRating, tvName, tvAddress, tvDistance, tvDescription;
     private TextView tvOwnerInitial, tvOwnerName, tvOwnerPhone, tvPrice;
@@ -81,7 +94,26 @@ public class DetailKosActivity extends AppCompatActivity {
         signInPrompt = new SignInPrompt(this);
         kosId = getIntent().getLongExtra(EXTRA_KOS_ID, -1);
 
-        imgKos = findViewById(R.id.imgKos);
+        pagerPhotos = findViewById(R.id.pagerPhotos);
+        pagerPhotos.setAdapter(galleryAdapter);
+        tvPhotoCounter = findViewById(R.id.tvPhotoCounter);
+        pagerPhotos.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
+            @Override
+            public void onPageSelected(int position) {
+                tvPhotoCounter.setText(getString(R.string.photo_counter,
+                        position + 1, galleryAdapter.getItemCount()));
+            }
+        });
+        tvReviewAverage = findViewById(R.id.tvReviewAverage);
+        tvReviewCount = findViewById(R.id.tvReviewCount);
+        ((RecyclerView) findViewById(R.id.recyclerReviews)).setAdapter(reviewAdapter);
+        similarAdapter = new KosCardAdapter(other -> {
+            // Explicit Intent to another kos detail
+            Intent intent = new Intent(this, DetailKosActivity.class);
+            intent.putExtra(EXTRA_KOS_ID, other.getId());
+            startActivity(intent);
+        });
+        ((RecyclerView) findViewById(R.id.recyclerSimilar)).setAdapter(similarAdapter);
         btnFavorite = findViewById(R.id.btnFavorite);
         tvType = findViewById(R.id.tvType);
         tvRooms = findViewById(R.id.tvRooms);
@@ -112,6 +144,7 @@ public class DetailKosActivity extends AppCompatActivity {
                 });
             }
         });
+        findViewById(R.id.btnShare).setOnClickListener(v -> shareKos());
         findViewById(R.id.btnMaps).setOnClickListener(v -> openMaps());
         findViewById(R.id.btnCall).setOnClickListener(v -> callOwner());
         btnApply.setOnClickListener(v -> signInPrompt.run(this::openBookingForm));
@@ -130,7 +163,10 @@ public class DetailKosActivity extends AppCompatActivity {
     }
 
     private void bindKos() {
-        KosImageHelper.bind(imgKos, kos.getId(), kos.getColorIndex(), 48);
+        if (galleryAdapter.getItemCount() == 0) {
+            galleryAdapter.setPhotos(KosImageHelper.galleryPhotos(kos.getId()), kos.getColorIndex());
+            tvPhotoCounter.setText(getString(R.string.photo_counter, 1, galleryAdapter.getItemCount()));
+        }
         tvType.setText(getString(R.string.dot_prefix, getString(R.string.kos_type_only, kos.getType())));
         tvRating.setText(FormatUtils.rating(kos.getRating()));
         tvName.setText(kos.getName());
@@ -166,6 +202,38 @@ public class DetailKosActivity extends AppCompatActivity {
 
         updateFavoriteIcon(db.isFavorite(session.getUserId(), kos.getId()));
         bindMatch();
+        bindReviews();
+        bindSimilar();
+    }
+
+    /** Overall rating, then the latest reviews from the reviews table. */
+    private void bindReviews() {
+        List<Review> reviews = db.getReviews(kos.getId());
+        reviewAdapter.setData(reviews);
+        tvReviewAverage.setText(FormatUtils.rating(kos.getRating()));
+        tvReviewCount.setText(getResources().getQuantityString(
+                R.plurals.review_count, reviews.size(), reviews.size()));
+    }
+
+    /** Other kos in the same campus area, closest first. */
+    private void bindSimilar() {
+        List<Kos> similar = new ArrayList<>();
+        for (Kos other : db.getAllKos()) {
+            if (other.getArea().equals(kos.getArea()) && other.getId() != kos.getId()) {
+                similar.add(other);
+            }
+        }
+        Collections.sort(similar, (a, b) -> Integer.compare(a.getDistanceMeters(), b.getDistanceMeters()));
+        similarAdapter.setData(similar);
+    }
+
+    /** Implicit Intent: share the kos as text to any app (WhatsApp, LINE, ...). */
+    private void shareKos() {
+        Intent send = new Intent(Intent.ACTION_SEND);
+        send.setType("text/plain");
+        send.putExtra(Intent.EXTRA_TEXT, getString(R.string.share_text, kos.getName(),
+                kos.getType().toLowerCase(Locale.ROOT), kos.getArea(), FormatUtils.rupiah(kos.getPrice())));
+        startActivity(Intent.createChooser(send, getString(R.string.share_title)));
     }
 
     /** Light-blue strip that explains why this kos fits the student's preferences. */

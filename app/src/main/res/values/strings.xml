@@ -159,7 +159,6 @@
     <string name="open_search">Search kos</string>
     <string name="search_title">Search</string>
     <string name="chip_budget">Within budget</string>
-    <string name="chip_my_area">My area</string>
     <string name="clear_search">Clear search</string>
     <string name="search_summary_all">%1$d kos in all areas</string>
     <string name="search_summary_area">%1$d kos in %2$s</string>
@@ -179,6 +178,8 @@
     <string name="cd_saved_toggle">Save this kos</string>
     <string name="splash_tagline">Kos near campus, matched to you</string>
     <string name="dot_prefix">· %1$s</string>
+    <!-- Lowercase wordmark next to the logo (the app name stays "KosKu") -->
+    <string name="wordmark" translatable="false">kosku</string>
     <string name="close">Close</string>
     <string name="home_title_guest">Find a kos</string>
     <string name="greeting_guest">Browse kos near five campuses. Sign up and we\'ll pick the ones that fit you.</string>
@@ -191,5 +192,44 @@
     <string name="guest_bookings_message">Sign in to send requests and follow their status.</string>
     <string name="guest_profile_title">You\'re browsing as a guest</string>
     <string name="guest_profile_message">Sign in to save kos, send rental requests, and get matches picked for you.</string>
+    <string name="see_all">See all</string>
+    <string name="home_near_title">Near your campus</string>
+    <string name="home_near_title_guest">Closest to campus</string>
+    <string name="home_top_rated">Top rated by students</string>
+    <string name="home_budget_picks">Budget-friendly picks</string>
+    <string name="home_budget_title">Browse by budget</string>
+    <string name="budget_tile_1">&lt;1M</string>
+    <string name="budget_tile_2">&lt;1.5M</string>
+    <string name="budget_tile_3">&lt;2M</string>
+    <string name="budget_tile_caption_1">Under Rp1M</string>
+    <string name="budget_tile_caption_2">Under Rp1.5M</string>
+    <string name="budget_tile_caption_3">Under Rp2M</string>
+    <string name="promo_long_title">Stay 12 months, save 10%</string>
+    <string name="promo_long_message">Long stays get a discount automatically when you send a request.</string>
+    <string name="promo_long_button">Find a kos</string>
+    <string name="promo_compare_title">Compare before you decide</string>
+    <string name="promo_compare_message">Save a few kos you like, then check them side by side in Saved.</string>
+    <string name="promo_compare_button">Open Saved</string>
+    <string name="promo_signup_title">Get matches picked for you</string>
+    <string name="promo_signup_message">Tell us your campus, budget, and must-haves. It takes a minute.</string>
+    <string name="promo_signup_button">Sign up</string>
+    <string name="card_rating_price">%1$s · %2$s</string>
+    <string name="card_meta">%1$s · %2$s</string>
+    <string name="badge_popular">Popular</string>
+    <string name="search_browse_campus">Browse by campus</string>
+    <string name="sort_label">Sort: %1$s</string>
+    <string name="sort_recommended">Recommended</string>
+    <string name="sort_price_low">Lowest price</string>
+    <string name="sort_rating">Highest rated</string>
+    <string name="sort_distance">Closest to campus</string>
+    <string name="chip_max_price">Under %1$s</string>
+    <string name="share">Share</string>
+    <string name="share_text">%1$s, a %2$s kos in %3$s for %4$s per month. Found on KosKu.</string>
+    <string name="share_title">Share this kos</string>
+    <string name="photo_counter">%1$d/%2$d</string>
+    <string name="detail_reviews">Reviews</string>
+    <string name="detail_similar">Similar kos nearby</string>
+    <string name="detail_promo">Stay 12 months and save 10% on rent</string>
+    <string name="cd_photo">Photo %1$d of %2$d</string>
     <string name="greeting_home">Hi %1$s, these kos fit what you told us.</string>
 </resources>

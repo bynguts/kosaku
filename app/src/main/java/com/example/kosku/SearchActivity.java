@@ -4,11 +4,15 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.LayoutInflater;
+import android.view.Menu;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.PopupMenu;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -21,26 +25,49 @@ import com.example.kosku.data.SessionManager;
 import com.example.kosku.model.Kos;
 import com.example.kosku.model.User;
 import com.example.kosku.util.BottomNav;
+import com.example.kosku.util.FormatUtils;
+import com.example.kosku.util.KosImageHelper;
 import com.example.kosku.util.KosMatcher;
 import com.example.kosku.util.SignInPrompt;
 import com.example.kosku.util.SystemBars;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.imageview.ShapeableImageView;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Search: every kos, with a keyword search, a kos type filter, and budget / area toggles. */
+/**
+ * Search: every kos, with a keyword search, campus area tiles, a kos type filter,
+ * sorting, and an optional price limit. Home opens it with filters as Intent extras.
+ */
 public class SearchActivity extends AppCompatActivity implements KosAdapter.OnKosActionListener {
+
+    /** Optional extras, sent by Home (budget tiles, "See all" links). */
+    public static final String EXTRA_AREA = "extra_area";
+    public static final String EXTRA_MAX_PRICE = "extra_max_price";
+    public static final String EXTRA_SORT = "extra_sort";
+
+    public static final int SORT_RECOMMENDED = 0;
+    public static final int SORT_PRICE = 1;
+    public static final int SORT_RATING = 2;
+    public static final int SORT_DISTANCE = 3;
+
+    private static final int[] SORT_LABELS = {
+            R.string.sort_recommended, R.string.sort_price_low, R.string.sort_rating, R.string.sort_distance
+    };
 
     private EditText inputSearch;
     private View btnClearSearch, emptyView;
     private ChipGroup chipGroupFilter;
-    private Chip chipBudget, chipMyArea;
+    private Chip chipBudget, chipSort, chipMaxPrice;
     private TextView tvResultCount;
+    private ViewGroup areaTiles;
 
     private DatabaseHelper db;
     private SessionManager session;
@@ -49,6 +76,10 @@ public class SearchActivity extends AppCompatActivity implements KosAdapter.OnKo
     private User user;
     private List<Kos> allKos = new ArrayList<>();
     private Set<Long> favoriteIds = new HashSet<>();
+
+    private String selectedArea;   // null = all areas
+    private long maxPrice;         // 0 = no limit
+    private int sort = SORT_RECOMMENDED;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -71,8 +102,10 @@ public class SearchActivity extends AppCompatActivity implements KosAdapter.OnKo
         btnClearSearch = findViewById(R.id.btnClearSearch);
         chipGroupFilter = findViewById(R.id.chipGroupFilter);
         chipBudget = findViewById(R.id.chipBudget);
-        chipMyArea = findViewById(R.id.chipMyArea);
+        chipSort = findViewById(R.id.chipSort);
+        chipMaxPrice = findViewById(R.id.chipMaxPrice);
         tvResultCount = findViewById(R.id.tvResultCount);
+        areaTiles = findViewById(R.id.areaTiles);
         emptyView = findViewById(R.id.emptyView);
         ((TextView) findViewById(R.id.tvEmptyTitle)).setText(R.string.empty_search_title);
         ((TextView) findViewById(R.id.tvEmptyMessage)).setText(R.string.empty_search_message);
@@ -80,6 +113,11 @@ public class SearchActivity extends AppCompatActivity implements KosAdapter.OnKo
         recyclerKos.setLayoutManager(new LinearLayoutManager(this));
         adapter = new KosAdapter(this);
         recyclerKos.setAdapter(adapter);
+
+        // Filters passed in by Home
+        selectedArea = getIntent().getStringExtra(EXTRA_AREA);
+        maxPrice = getIntent().getLongExtra(EXTRA_MAX_PRICE, 0);
+        sort = getIntent().getIntExtra(EXTRA_SORT, SORT_RECOMMENDED);
 
         inputSearch.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
@@ -92,7 +130,19 @@ public class SearchActivity extends AppCompatActivity implements KosAdapter.OnKo
         btnClearSearch.setOnClickListener(v -> inputSearch.setText(""));
         chipGroupFilter.setOnCheckedStateChangeListener((group, checkedIds) -> applyFilter());
         chipBudget.setOnCheckedChangeListener((button, checked) -> applyFilter());
-        chipMyArea.setOnCheckedChangeListener((button, checked) -> applyFilter());
+
+        chipSort.setOnClickListener(v -> showSortMenu());
+        chipSort.setOnCloseIconClickListener(v -> showSortMenu());
+        chipMaxPrice.setOnCloseIconClickListener(v -> {
+            maxPrice = 0;
+            applyFilter();
+        });
+        chipMaxPrice.setOnClickListener(v -> {
+            maxPrice = 0;
+            applyFilter();
+        });
+
+        buildAreaTiles();
     }
 
     @Override
@@ -102,15 +152,66 @@ public class SearchActivity extends AppCompatActivity implements KosAdapter.OnKo
         allKos = db.getAllKos();
         favoriteIds = user == null ? new HashSet<>() : db.getFavoriteIds(user.getId());
 
-        // "Within budget" and "My area" come from the user's preferences, so guests don't get them
+        // "Within budget" comes from the user's preferences, so guests don't get it
         int personal = user == null ? View.GONE : View.VISIBLE;
         findViewById(R.id.chipDivider).setVisibility(personal);
         findViewById(R.id.chipGroupPersonal).setVisibility(personal);
         if (user == null) {
             chipBudget.setChecked(false);
-            chipMyArea.setChecked(false);
         }
         applyFilter();
+    }
+
+    /** One photo tile per campus area (from the same list the sign-up Spinner uses). */
+    private void buildAreaTiles() {
+        List<String> areas = new ArrayList<>(Arrays.asList(getResources().getStringArray(R.array.area_options)));
+        areas.remove(0); // "Select campus area" placeholder
+        List<Kos> kosList = db.getAllKos();
+        LayoutInflater inflater = LayoutInflater.from(this);
+        for (String area : areas) {
+            View tile = inflater.inflate(R.layout.item_area_tile, areaTiles, false);
+            ((TextView) tile.findViewById(R.id.tvArea)).setText(area);
+            // Cover photo: the first kos in that area
+            for (Kos kos : kosList) {
+                if (kos.getArea().equals(area)) {
+                    KosImageHelper.bind(tile.findViewById(R.id.imgArea), kos.getId(), kos.getColorIndex(), 16);
+                    break;
+                }
+            }
+            tile.setTag(area);
+            tile.setContentDescription(area);
+            tile.setOnClickListener(v -> {
+                // Tap again to clear the area filter
+                selectedArea = area.equals(selectedArea) ? null : area;
+                applyFilter();
+            });
+            areaTiles.addView(tile);
+        }
+    }
+
+    private void updateAreaTiles() {
+        float strokePx = 2.5f * getResources().getDisplayMetrics().density;
+        for (int i = 0; i < areaTiles.getChildCount(); i++) {
+            View tile = areaTiles.getChildAt(i);
+            boolean selected = tile.getTag().equals(selectedArea);
+            ((ShapeableImageView) tile.findViewById(R.id.imgArea)).setStrokeWidth(selected ? strokePx : 0f);
+            tile.findViewById(R.id.ivCheck).setVisibility(selected ? View.VISIBLE : View.GONE);
+            tile.setSelected(selected);
+        }
+    }
+
+    /** PopupMenu with the four sort orders. */
+    private void showSortMenu() {
+        PopupMenu menu = new PopupMenu(this, chipSort);
+        for (int i = 0; i < SORT_LABELS.length; i++) {
+            menu.getMenu().add(Menu.NONE, i, i, SORT_LABELS[i]);
+        }
+        menu.setOnMenuItemClickListener(item -> {
+            sort = item.getItemId();
+            applyFilter();
+            return true;
+        });
+        menu.show();
     }
 
     private void applyFilter() {
@@ -126,20 +227,48 @@ public class SearchActivity extends AppCompatActivity implements KosAdapter.OnKo
 
         List<Kos> result = new ArrayList<>();
         for (Kos kos : KosMatcher.filter(allKos, inputSearch.getText().toString(), type)) {
-            if (chipBudget.isChecked() && !KosMatcher.isWithinBudget(kos, user)) {
+            if (user != null && chipBudget.isChecked() && !KosMatcher.isWithinBudget(kos, user)) {
                 continue;
             }
-            if (chipMyArea.isChecked() && !kos.getArea().equals(user.getArea())) {
+            if (selectedArea != null && !kos.getArea().equals(selectedArea)) {
+                continue;
+            }
+            if (maxPrice > 0 && kos.getPrice() > maxPrice) {
                 continue;
             }
             result.add(kos);
         }
+        sortResult(result);
+
+        chipSort.setText(SORT_LABELS[sort]);
+        chipMaxPrice.setVisibility(maxPrice > 0 ? View.VISIBLE : View.GONE);
+        if (maxPrice > 0) {
+            chipMaxPrice.setText(getString(R.string.chip_max_price, FormatUtils.rupiah(maxPrice)));
+        }
+        updateAreaTiles();
 
         adapter.setData(result, favoriteIds, user);
-        tvResultCount.setText(user != null && chipMyArea.isChecked()
-                ? getString(R.string.search_summary_area, result.size(), user.getArea())
+        tvResultCount.setText(selectedArea != null
+                ? getString(R.string.search_summary_area, result.size(), selectedArea)
                 : getString(R.string.search_summary_all, result.size()));
         emptyView.setVisibility(result.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    private void sortResult(List<Kos> result) {
+        switch (sort) {
+            case SORT_PRICE:
+                Collections.sort(result, (a, b) -> Long.compare(a.getPrice(), b.getPrice()));
+                break;
+            case SORT_RATING:
+                Collections.sort(result, (a, b) -> Double.compare(b.getRating(), a.getRating()));
+                break;
+            case SORT_DISTANCE:
+                Collections.sort(result, (a, b) -> Integer.compare(a.getDistanceMeters(), b.getDistanceMeters()));
+                break;
+            default:
+                // Recommended: kept in the database order (grouped by campus area)
+                break;
+        }
     }
 
     @Override

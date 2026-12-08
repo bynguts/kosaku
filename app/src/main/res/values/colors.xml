@@ -27,4 +27,13 @@
     <color name="danger_container">#FDE7E7</color>
 
     <color name="nav_pill">#ECEDF0</color>
+
+    <!-- Promo cards and budget tiles (Home) -->
+    <color name="promo_plum">#7B2D5B</color>
+    <color name="promo_plum_text">#F7E4EF</color>
+    <color name="tile_mint">#A9E2C3</color>
+    <color name="tile_mint_text">#0F3D26</color>
+    <color name="tile_green">#3C9D69</color>
+    <color name="tile_forest">#1E4A37</color>
+    <color name="photo_scrim">#99000000</color>
 </resources>

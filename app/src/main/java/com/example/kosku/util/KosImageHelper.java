@@ -22,7 +22,22 @@ public final class KosImageHelper {
             {0xFF2F9AA8, 0xFF1D6E7A}, // teal
     };
 
+    /** Number of kos photos shipped in res/drawable-nodpi (kos_1 .. kos_18). */
+    private static final int PHOTO_COUNT = 18;
+
     private KosImageHelper() { }
+
+    /**
+     * Photos for the detail gallery: the kos's own photo first, then two more room photos.
+     * The sample data has one photo per kos, so the extra ones are borrowed from the set.
+     */
+    public static long[] galleryPhotos(long kosId) {
+        return new long[]{
+                kosId,
+                (kosId + 5) % PHOTO_COUNT + 1,
+                (kosId + 11) % PHOTO_COUNT + 1
+        };
+    }
 
     public static void bind(ImageView view, long kosId, int colorIndex, int illustrationPaddingDp) {
         Context context = view.getContext();

@@ -9,6 +9,9 @@ import android.database.sqlite.SQLiteDatabase;
  */
 final class KosSeeder {
 
+    /** Number of sample kos inserted by seed(). */
+    static final int COUNT = 18;
+
     private KosSeeder() { }
 
     static void seed(SQLiteDatabase db) {

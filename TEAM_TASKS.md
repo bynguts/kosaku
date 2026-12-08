@@ -22,7 +22,8 @@ Two members, two parts. Every file has **one owner**, so the Pull Request can be
 - `util/PasswordUtils.java` (SHA-256 hash), `util/FormatUtils.java` (money and date formatting), `util/SystemBars.java` (status bar colors)
 - `util/SignInPrompt.java`: runs an account action now, or after the guest signs in
 - `util/BottomNav.java`: floating bottom navigation shared by the five main screens
-- `SearchActivity.java` + `activity_search.xml`: search and filters (added in the UI redesign)
+- `SearchActivity.java` + `activity_search.xml`: search, campus tiles, sorting, and filters (added in the UI redesign)
+- Redesign additions: `model/Review.java`, `data/ReviewSeeder.java` (reviews table), `adapter/KosCardAdapter.java` (carousels), `adapter/ReviewAdapter.java`, `adapter/GalleryAdapter.java` (ViewPager2 photos), the logo (`ic_logo.xml`, launcher icon)
 
 **Resources**
 - `AndroidManifest.xml`, all Gradle files

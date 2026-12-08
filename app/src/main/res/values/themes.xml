@@ -154,6 +154,20 @@
         <item name="android:textAppearance">@style/TextAppearance.KosKu.BodyInk</item>
     </style>
 
+    <!-- "See all" link at the end of a section header -->
+    <style name="Widget.KosKu.SeeAll" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:textAppearance">@style/TextAppearance.KosKu.Label</item>
+        <item name="android:textColor">@color/primary</item>
+    </style>
+
     <!-- ====== Selection controls: list rows with the indicator at the end ====== -->
     <style name="Widget.KosKu.CheckBox" parent="Widget.Material3.CompoundButton.CheckBox">
         <item name="buttonTint">@color/ink</item>
@@ -250,6 +264,21 @@
     </style>
 
     <!-- ====== Type scale (Figtree) ====== -->
+    <style name="TextAppearance.KosKu.Wordmark" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:fontFamily">@font/figtree_extrabold</item>
+        <item name="fontFamily">@font/figtree_extrabold</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:letterSpacing">-0.03</item>
+        <item name="android:textColor">@color/ink</item>
+    </style>
+
+    <style name="TextAppearance.KosKu.Tile" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:fontFamily">@font/figtree_extrabold</item>
+        <item name="fontFamily">@font/figtree_extrabold</item>
+        <item name="android:textSize">26sp</item>
+        <item name="android:letterSpacing">-0.02</item>
+    </style>
+
     <style name="TextAppearance.KosKu.Display" parent="TextAppearance.Material3.HeadlineLarge">
         <item name="android:fontFamily">@font/figtree_bold</item>
         <item name="fontFamily">@font/figtree_bold</item>

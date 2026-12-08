@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Photo-first kos card for the horizontal carousels on Home and Detail -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="236dp"
+    android:layout_height="wrap_content"
+    android:layout_marginEnd="12dp"
+    android:background="?attr/selectableItemBackground"
+    android:orientation="vertical"
+    android:paddingBottom="4dp">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="156dp">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/imgKos"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.KosKu.Photo"
+            tools:src="@drawable/kos_1" />
+
+        <TextView
+            android:id="@+id/tvBadge"
+            style="@style/Widget.KosKu.Tag"
+            android:layout_gravity="top|start"
+            android:layout_margin="10dp"
+            android:backgroundTint="@color/white"
+            android:drawablePadding="4dp"
+            android:text="@string/badge_popular"
+            android:textColor="@color/ink"
+            android:visibility="gone"
+            app:drawableStartCompat="@drawable/ic_flame"
+            tools:visibility="visible" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tvName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.KosKu.ItemTitle"
+        tools:text="Griya Asri" />
+
+    <TextView
+        android:id="@+id/tvMeta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.KosKu.Meta"
+        android:textSize="14sp"
+        tools:text="Kemanggisan · 350 m" />
+
+    <TextView
+        android:id="@+id/tvRatingPrice"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:drawablePadding="4dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.KosKu.Label"
+        app:drawableStartCompat="@drawable/ic_star_small"
+        tools:text="4.7 · Rp1,450,000/month" />
+</LinearLayout>

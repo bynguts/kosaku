@@ -9,6 +9,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 import com.example.kosku.model.Booking;
 import com.example.kosku.model.Facilities;
 import com.example.kosku.model.Kos;
+import com.example.kosku.model.Review;
 import com.example.kosku.model.User;
 import com.example.kosku.util.PasswordUtils;
 
@@ -27,7 +28,7 @@ import java.util.Set;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "KosKu.db";
-    private static final int DATABASE_VERSION = 1;
+    private static final int DATABASE_VERSION = 2; // 2: reviews table
 
     // ---------- users table ----------
     public static final String TABLE_USERS = "users";
@@ -77,6 +78,15 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String BOOK_TOTAL = "total_price";
     public static final String BOOK_STATUS = "status";
     public static final String BOOK_CREATED_AT = "created_at";
+
+    // ---------- reviews table ----------
+    public static final String TABLE_REVIEWS = "reviews";
+    public static final String REVIEW_ID = "id";
+    public static final String REVIEW_KOS_ID = "kos_id";
+    public static final String REVIEW_AUTHOR = "author";
+    public static final String REVIEW_RATING = "rating";
+    public static final String REVIEW_COMMENT = "comment";
+    public static final String REVIEW_DATE = "review_date";
 
     private static DatabaseHelper instance;
 
@@ -150,12 +160,23 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + "FOREIGN KEY (" + BOOK_USER_ID + ") REFERENCES " + TABLE_USERS + "(" + USER_ID + ") ON DELETE CASCADE, "
                 + "FOREIGN KEY (" + BOOK_KOS_ID + ") REFERENCES " + TABLE_KOS + "(" + KOS_ID + ") ON DELETE CASCADE)");
 
-        // Insert sample kos data when the database is first created.
+        db.execSQL("CREATE TABLE " + TABLE_REVIEWS + " ("
+                + REVIEW_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + REVIEW_KOS_ID + " INTEGER NOT NULL, "
+                + REVIEW_AUTHOR + " TEXT NOT NULL, "
+                + REVIEW_RATING + " INTEGER NOT NULL, "
+                + REVIEW_COMMENT + " TEXT NOT NULL, "
+                + REVIEW_DATE + " TEXT NOT NULL, "
+                + "FOREIGN KEY (" + REVIEW_KOS_ID + ") REFERENCES " + TABLE_KOS + "(" + KOS_ID + ") ON DELETE CASCADE)");
+
+        // Insert sample kos and review data when the database is first created.
         KosSeeder.seed(db);
+        ReviewSeeder.seed(db, KosSeeder.COUNT);
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        db.execSQL("DROP TABLE IF EXISTS " + TABLE_REVIEWS);
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_BOOKINGS);
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_FAVORITES);
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_KOS);
@@ -449,6 +470,29 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 BOOK_ID + " = ? AND " + BOOK_STATUS + " = ?",
                 new String[]{String.valueOf(bookingId), Booking.STATUS_CANCELLED});
         return rows > 0;
+    }
+
+    // =====================================================================
+    //  REVIEWS
+    // =====================================================================
+
+    /** Reviews of one kos, newest first. */
+    public List<Review> getReviews(long kosId) {
+        List<Review> list = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        try (Cursor c = db.query(TABLE_REVIEWS, null, REVIEW_KOS_ID + " = ?",
+                new String[]{String.valueOf(kosId)}, null, null, REVIEW_DATE + " DESC")) {
+            while (c.moveToNext()) {
+                list.add(new Review(
+                        c.getLong(c.getColumnIndexOrThrow(REVIEW_ID)),
+                        c.getLong(c.getColumnIndexOrThrow(REVIEW_KOS_ID)),
+                        c.getString(c.getColumnIndexOrThrow(REVIEW_AUTHOR)),
+                        c.getInt(c.getColumnIndexOrThrow(REVIEW_RATING)),
+                        c.getString(c.getColumnIndexOrThrow(REVIEW_COMMENT)),
+                        c.getString(c.getColumnIndexOrThrow(REVIEW_DATE))));
+            }
+        }
+        return list;
     }
 
     public int countBookings(long userId) {

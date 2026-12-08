@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.kosku.adapter.KosAdapter;
+import com.example.kosku.adapter.KosCardAdapter;
 import com.example.kosku.data.DatabaseHelper;
 import com.example.kosku.data.SessionManager;
 import com.example.kosku.model.Kos;
@@ -38,7 +39,16 @@ import java.util.Set;
  */
 public class MainActivity extends AppCompatActivity implements KosAdapter.OnKosActionListener {
 
+    /** How many kos the vertical list shows before "See all". */
+    private static final int LIST_LIMIT = 3;
+    private static final int CAROUSEL_LIMIT = 8;
+
     private TextView tvHomeTitle, tvListTitle, tvGreeting, tvPrefSummary, tvResultCount;
+    private TextView tvNearTitle, tvTopRatedTitle, tvHelperTitle, tvHelperMessage;
+    private MaterialButton btnHelper;
+    private ImageView ivHelperIcon;
+    private KosCardAdapter nearAdapter, topRatedAdapter;
+    private int secondSort = SearchActivity.SORT_RATING;
     private View emptyView;
 
     private DatabaseHelper db;
@@ -77,9 +87,39 @@ public class MainActivity extends AppCompatActivity implements KosAdapter.OnKosA
         adapter = new KosAdapter(this);
         recyclerKos.setAdapter(adapter);
 
-        // Explicit Intents to the other screens
-        findViewById(R.id.btnSearch).setOnClickListener(v -> openSearch());
-        findViewById(R.id.btnBrowseAll).setOnClickListener(v -> openSearch());
+        // Horizontal carousels
+        nearAdapter = new KosCardAdapter(this::onKosClick);
+        ((RecyclerView) findViewById(R.id.recyclerNear)).setAdapter(nearAdapter);
+        topRatedAdapter = new KosCardAdapter(this::onKosClick);
+        ((RecyclerView) findViewById(R.id.recyclerTopRated)).setAdapter(topRatedAdapter);
+        tvNearTitle = findViewById(R.id.tvNearTitle);
+        tvTopRatedTitle = findViewById(R.id.tvTopRatedTitle);
+        tvHelperTitle = findViewById(R.id.tvHelperTitle);
+        tvHelperMessage = findViewById(R.id.tvHelperMessage);
+        btnHelper = findViewById(R.id.btnHelper);
+        ivHelperIcon = findViewById(R.id.ivHelperIcon);
+
+        // Explicit Intents to the other screens (Search gets its filters as Intent extras)
+        findViewById(R.id.btnSearch).setOnClickListener(v -> openSearch(null));
+        findViewById(R.id.btnBrowseAll).setOnClickListener(v -> openSearch(null));
+        tvResultCount.setOnClickListener(v -> openSearch(null));
+        findViewById(R.id.btnPromoLong).setOnClickListener(v -> openSearch(null));
+        findViewById(R.id.btnNearAll).setOnClickListener(v -> {
+            Intent intent = new Intent(this, SearchActivity.class);
+            intent.putExtra(SearchActivity.EXTRA_SORT, SearchActivity.SORT_DISTANCE);
+            if (user != null) {
+                intent.putExtra(SearchActivity.EXTRA_AREA, user.getArea());
+            }
+            openSearch(intent);
+        });
+        findViewById(R.id.btnTopRatedAll).setOnClickListener(v -> {
+            Intent intent = new Intent(this, SearchActivity.class);
+            intent.putExtra(SearchActivity.EXTRA_SORT, secondSort);
+            openSearch(intent);
+        });
+        bindBudgetTile(R.id.tileBudget1, 1_000_000);
+        bindBudgetTile(R.id.tileBudget2, 1_500_000);
+        bindBudgetTile(R.id.tileBudget3, 2_000_000);
         findViewById(R.id.prefStrip).setOnClickListener(v -> {
             if (user == null) {
                 signInPrompt.signIn();
@@ -114,9 +154,26 @@ public class MainActivity extends AppCompatActivity implements KosAdapter.OnKosA
         tvGreeting.setText(getString(R.string.greeting_home, user.getFirstName()));
         tvPrefSummary.setText(getString(R.string.hero_subtitle,
                 user.getArea(), user.getKosType(), FormatUtils.rupiah(user.getMaxBudget())));
-        tvResultCount.setText(getString(R.string.result_count, matches.size()));
-        adapter.setData(matches, favoriteIds, user);
+        tvResultCount.setText(R.string.see_all);
+        adapter.setData(first(matches, LIST_LIMIT), favoriteIds, user);
         emptyView.setVisibility(matches.isEmpty() ? View.VISIBLE : View.GONE);
+
+        // Near your campus: kos in the user's area, closest first
+        List<Kos> all = db.getAllKos();
+        List<Kos> near = new ArrayList<>();
+        for (Kos kos : all) {
+            if (kos.getArea().equals(user.getArea())) {
+                near.add(kos);
+            }
+        }
+        tvNearTitle.setText(R.string.home_near_title);
+        bindCarousels(near.isEmpty() ? all : near, all);
+
+        tvHelperTitle.setText(R.string.promo_compare_title);
+        tvHelperMessage.setText(R.string.promo_compare_message);
+        btnHelper.setText(R.string.promo_compare_button);
+        ivHelperIcon.setImageResource(R.drawable.ic_heart_filled);
+        btnHelper.setOnClickListener(v -> findViewById(R.id.navSaved).performClick());
     }
 
     /** Guests see every kos, best rated first; there are no preferences to match yet. */
@@ -129,13 +186,58 @@ public class MainActivity extends AppCompatActivity implements KosAdapter.OnKosA
         tvGreeting.setText(R.string.greeting_guest);
         tvPrefSummary.setText(R.string.guest_pref_strip);
         tvListTitle.setText(R.string.home_popular);
-        tvResultCount.setText(getString(R.string.result_count, all.size()));
-        adapter.setData(all, favoriteIds, null);
+        tvResultCount.setText(R.string.see_all);
+        adapter.setData(first(all, LIST_LIMIT), favoriteIds, null);
         emptyView.setVisibility(View.GONE);
+
+        tvNearTitle.setText(R.string.home_near_title_guest);
+        bindCarousels(all, all);
+
+        tvHelperTitle.setText(R.string.promo_signup_title);
+        tvHelperMessage.setText(R.string.promo_signup_message);
+        btnHelper.setText(R.string.promo_signup_button);
+        ivHelperIcon.setImageResource(R.drawable.ic_nav_profile);
+        btnHelper.setOnClickListener(v -> signInPrompt.signIn());
     }
 
-    private void openSearch() {
-        startActivity(new Intent(this, SearchActivity.class));
+    /**
+     * First carousel: closest kos. Second carousel: best rated for signed-in users,
+     * cheapest for guests (their list above is already sorted by rating).
+     */
+    private void bindCarousels(List<Kos> nearSource, List<Kos> all) {
+        List<Kos> near = new ArrayList<>(nearSource);
+        Collections.sort(near, (a, b) -> Integer.compare(a.getDistanceMeters(), b.getDistanceMeters()));
+        nearAdapter.setData(first(near, CAROUSEL_LIMIT));
+
+        List<Kos> second = new ArrayList<>(all);
+        if (user == null) {
+            tvTopRatedTitle.setText(R.string.home_budget_picks);
+            secondSort = SearchActivity.SORT_PRICE;
+            Collections.sort(second, (a, b) -> Long.compare(a.getPrice(), b.getPrice()));
+        } else {
+            tvTopRatedTitle.setText(R.string.home_top_rated);
+            secondSort = SearchActivity.SORT_RATING;
+            Collections.sort(second, (a, b) -> Double.compare(b.getRating(), a.getRating()));
+        }
+        topRatedAdapter.setData(first(second, CAROUSEL_LIMIT));
+    }
+
+    private void bindBudgetTile(int tileId, long maxPrice) {
+        findViewById(tileId).setOnClickListener(v -> {
+            Intent intent = new Intent(this, SearchActivity.class);
+            intent.putExtra(SearchActivity.EXTRA_MAX_PRICE, maxPrice);
+            intent.putExtra(SearchActivity.EXTRA_SORT, SearchActivity.SORT_PRICE);
+            openSearch(intent);
+        });
+    }
+
+    private static List<Kos> first(List<Kos> list, int limit) {
+        return new ArrayList<>(list.subList(0, Math.min(limit, list.size())));
+    }
+
+    /** Opens Search, optionally with filters already set (null = no filters). */
+    private void openSearch(Intent intent) {
+        startActivity(intent != null ? intent : new Intent(this, SearchActivity.class));
         overridePendingTransition(R.anim.nav_fade_in, R.anim.nav_hold);
     }
 

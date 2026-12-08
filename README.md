@@ -23,9 +23,10 @@ New students usually look for a kos by asking friends or walking around the neig
 - **Sign up and sign in** (passwords are stored as SHA-256 hashes)
 - **Kos preferences** in the sign-up form: campus area, kos type, facilities, and maximum budget
 - **Automatic recommendations**, sorted by how many wanted facilities each kos has
-- **Search and filter** by name/address and kos type (Male / Female / Mixed), plus "Within budget" and "My area" for signed-in users
+- **Search and filter** by name/address, campus area (photo tiles), kos type (Male / Female / Mixed), and price, with sorting by price, rating, or distance; signed-in users also get "Within budget"
 - **Floating bottom navigation**: Home, Search, Saved, Bookings, Profile
-- **Kos details**: facilities, description, rooms left, owner contact, open the location in Maps, call the owner
+- **Rich Home**: personal matches, a "Near your campus" carousel, budget tiles, a "Top rated" carousel, and promo cards
+- **Kos details**: swipeable photo gallery, reviews from tenants, facilities, description, rooms left, owner contact, similar kos nearby, share the kos, open the location in Maps, call the owner
 - **Favorites**: save kos you like
 - **Rental request**: pick a move-in date, rental period (long-stay discount), and payment method
 - **My bookings**: track request status, cancel a request, or delete it from history
@@ -35,14 +36,14 @@ New students usually look for a kos by asking friends or walking around the neig
 
 | Requirement | Implementation |
 |---|---|
-| Intent & Activity | 10 Activities. Explicit Intents to move between screens and pass data (`EXTRA_KOS_ID`, `EXTRA_EDIT_MODE`). Login is opened for a result (Activity Result API) and returns `RESULT_OK` so the screen that asked can finish the guest's action. Implicit Intents to open Maps (`geo:`) and the phone app (`ACTION_DIAL`). |
+| Intent & Activity | 10 Activities. Explicit Intents to move between screens and pass data (`EXTRA_KOS_ID`, `EXTRA_EDIT_MODE`). Login is opened for a result (Activity Result API) and returns `RESULT_OK` so the screen that asked can finish the guest's action. Implicit Intents to open Maps (`geo:`), the phone app (`ACTION_DIAL`), and the share sheet (`ACTION_SEND`). |
 | Form: Text input | Name, email, phone number (`RegisterActivity`), note (`BookingFormActivity`) |
 | Form: Password | Password + confirm password (`RegisterActivity`), sign in (`LoginActivity`) |
 | Form: Spinner | Campus area (`RegisterActivity`) |
 | Form: Checkbox / Radio | Kos type RadioButtons + facility CheckBoxes + agreement CheckBox (`RegisterActivity`); payment method RadioButtons (`BookingFormActivity`) |
 | Form: Button | Sign up / Save / Send request buttons |
 | Form: SeekBar | Maximum budget Rp500,000–Rp5,000,000 (`RegisterActivity`); rental period 1–12 months (`BookingFormActivity`) |
-| Database | SQLite (`SQLiteOpenHelper`) with 4 tables: `users`, `kos`, `favorites`, `bookings` |
+| Database | SQLite (`SQLiteOpenHelper`) with 5 tables: `users`, `kos`, `favorites`, `bookings`, `reviews` |
 
 All required form components are in **one form**: the sign-up form in `RegisterActivity`.
 
@@ -85,9 +86,10 @@ app/src/main/java/com/example/kosku/
 ├── BookingListActivity.java   my bookings, cancel, delete
 ├── FavoriteActivity.java      favorite kos list
 ├── ProfileActivity.java       profile, preferences, sign out
-├── adapter/                   KosAdapter, BookingAdapter (RecyclerView)
-├── data/                      DatabaseHelper, KosSeeder, SessionManager
-├── model/                     User, Kos, Booking, Facilities
+├── adapter/                   KosAdapter, KosCardAdapter, BookingAdapter,
+│                              ReviewAdapter, GalleryAdapter (RecyclerView / ViewPager2)
+├── data/                      DatabaseHelper, KosSeeder, ReviewSeeder, SessionManager
+├── model/                     User, Kos, Booking, Review, Facilities
 └── util/                      KosMatcher, PriceCalculator, FormatUtils,
                                PasswordUtils, KosImageHelper, SystemBars,
                                BottomNav (floating tab bar),
@@ -102,6 +104,7 @@ app/src/main/java/com/example/kosku/
 | `kos` | id, name, area, address, type, price, facilities, distance_m, owner_name, owner_phone, latitude, longitude, rating, rooms_available | 18 sample (fictional) kos, inserted by `KosSeeder` |
 | `favorites` | user_id, kos_id | User ↔ favorite kos |
 | `bookings` | id, user_id, kos_id, start_date, duration_months, payment_method, note, total_price, status | Rental requests |
+| `reviews` | id, kos_id, author, rating, comment, review_date | 3 sample (fictional) reviews per kos, inserted by `ReviewSeeder` |
 
 Creating a booking and decreasing `rooms_available` run in one **transaction**, so they always succeed or fail together. Cancelling a booking works the same way.
 
@@ -120,9 +123,11 @@ Run the unit tests (recommendation logic, pricing, and formatting) with:
 
 ## Design
 
+The logo is a house whose door is a keyhole: a home you rent. It is drawn as a vector (`ic_logo.xml`, `ic_launcher_foreground.xml`) and paired with the lowercase "kosku" wordmark in Figtree ExtraBold.
+
 The interface uses Material Components 3 with a custom theme: the Figtree typeface (SIL Open Font License, `res/font/`), a white background with one blue action color, pill-shaped buttons, and a floating bottom navigation bar.
 
-Kos photos are in `app/src/main/res/drawable-nodpi/` as `kos_<id>.jpg` (for example `kos_1.jpg` for the kos with id 1) and are loaded by name in `KosImageHelper`. A kos without a photo falls back to a colored illustration. The photos come from Unsplash under the [Unsplash License](https://unsplash.com/license); sources are listed in [PHOTO_CREDITS.md](PHOTO_CREDITS.md). All kos names, owners, and prices are fictional.
+Kos photos are in `app/src/main/res/drawable-nodpi/` as `kos_<id>.jpg` (for example `kos_1.jpg` for the kos with id 1) and are loaded by name in `KosImageHelper`. A kos without a photo falls back to a colored illustration. The detail gallery shows each kos's own photo first, followed by two photos borrowed from the same sample set. The photos come from Unsplash under the [Unsplash License](https://unsplash.com/license); sources are listed in [PHOTO_CREDITS.md](PHOTO_CREDITS.md). All kos names, owners, and prices are fictional.
 
 ## License
 
