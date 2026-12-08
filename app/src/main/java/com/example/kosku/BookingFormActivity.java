@@ -1,0 +1,219 @@
+package com.example.kosku;
+
+import android.app.DatePickerDialog;
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
+import android.widget.SeekBar;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+import com.example.kosku.data.DatabaseHelper;
+import com.example.kosku.data.SessionManager;
+import com.example.kosku.model.Booking;
+import com.example.kosku.model.Kos;
+import com.example.kosku.util.FormatUtils;
+import com.example.kosku.util.KosImageHelper;
+import com.example.kosku.util.PriceCalculator;
+import com.example.kosku.util.SystemBars;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
+
+import java.util.Calendar;
+
+/** Form pengajuan sewa kos (form kedua: tanggal, SeekBar durasi, RadioButton pembayaran). */
+public class BookingFormActivity extends AppCompatActivity {
+
+    public static final String EXTRA_KOS_ID = "extra_kos_id";
+    private static final String STATE_SELECTED_DATE = "state_selected_date";
+
+    private TextInputLayout layoutStartDate;
+    private TextInputEditText inputStartDate, inputNote;
+    private SeekBar seekDuration;
+    private RadioGroup radioGroupPayment;
+    private TextView tvDurationValue, tvPaymentError;
+    private TextView tvSubtotalLabel, tvSubtotal, tvDiscountLabel, tvDiscount, tvTotal;
+    private View rowDiscount;
+
+    private DatabaseHelper db;
+    private long userId;
+    private Kos kos;
+    private String selectedDate; // format yyyy-MM-dd
+    private DatePickerDialog datePickerDialog;
+    private AlertDialog successDialog;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        SystemBars.enableLight(this);
+        setContentView(R.layout.activity_booking_form);
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return insets;
+        });
+
+        db = DatabaseHelper.getInstance(this);
+        userId = new SessionManager(this).getUserId();
+        kos = db.getKosById(getIntent().getLongExtra(EXTRA_KOS_ID, -1));
+        if (kos == null) {
+            finish();
+            return;
+        }
+
+        ((TextView) findViewById(R.id.tvTopTitle)).setText(R.string.booking_title);
+        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+
+        // Ringkasan kos yang dipilih
+        KosImageHelper.bind(findViewById(R.id.imgKos), kos.getId(), kos.getColorIndex(), 8);
+        ((TextView) findViewById(R.id.tvKosName)).setText(kos.getName());
+        ((TextView) findViewById(R.id.tvKosArea)).setText(
+                getString(R.string.kos_type_area, kos.getType(), kos.getArea()));
+        ((TextView) findViewById(R.id.tvKosPrice)).setText(
+                getString(R.string.price_per_month, FormatUtils.rupiah(kos.getPrice())));
+
+        layoutStartDate = findViewById(R.id.layoutStartDate);
+        inputStartDate = findViewById(R.id.inputStartDate);
+        inputNote = findViewById(R.id.inputNote);
+        seekDuration = findViewById(R.id.seekDuration);
+        radioGroupPayment = findViewById(R.id.radioGroupPayment);
+        tvDurationValue = findViewById(R.id.tvDurationValue);
+        tvPaymentError = findViewById(R.id.tvPaymentError);
+        tvSubtotalLabel = findViewById(R.id.tvSubtotalLabel);
+        tvSubtotal = findViewById(R.id.tvSubtotal);
+        tvDiscountLabel = findViewById(R.id.tvDiscountLabel);
+        tvDiscount = findViewById(R.id.tvDiscount);
+        tvTotal = findViewById(R.id.tvTotal);
+        rowDiscount = findViewById(R.id.rowDiscount);
+
+        inputStartDate.setOnClickListener(v -> showDatePicker());
+        layoutStartDate.setEndIconOnClickListener(v -> showDatePicker());
+
+        seekDuration.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                updateSummary();
+            }
+
+            @Override public void onStartTrackingTouch(SeekBar seekBar) { }
+            @Override public void onStopTrackingTouch(SeekBar seekBar) { }
+        });
+        radioGroupPayment.setOnCheckedChangeListener((group, checkedId) ->
+                tvPaymentError.setVisibility(View.GONE));
+
+        // Kembalikan tanggal yang sudah dipilih kalau layar diputar (Activity dibuat ulang)
+        if (savedInstanceState != null) {
+            selectedDate = savedInstanceState.getString(STATE_SELECTED_DATE);
+        }
+
+        findViewById(R.id.btnSubmit).setOnClickListener(v -> submit());
+        updateSummary();
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(STATE_SELECTED_DATE, selectedDate);
+    }
+
+    @Override
+    protected void onDestroy() {
+        // Tutup dialog supaya tidak bocor (WindowLeaked) saat Activity dihancurkan
+        if (datePickerDialog != null) datePickerDialog.dismiss();
+        if (successDialog != null) successDialog.dismiss();
+        super.onDestroy();
+    }
+
+    /** SeekBar mulai dari 0, jadi durasi = progress + 1 (1–12 bulan). */
+    private int getMonths() {
+        return seekDuration.getProgress() + 1;
+    }
+
+    private void updateSummary() {
+        int months = getMonths();
+        long price = kos.getPrice();
+        tvDurationValue.setText(getString(R.string.duration_value, months));
+        tvSubtotalLabel.setText(getString(R.string.summary_rent, FormatUtils.rupiah(price), months));
+        tvSubtotal.setText(FormatUtils.rupiah(PriceCalculator.subtotal(price, months)));
+
+        int discountPercent = PriceCalculator.discountPercent(months);
+        rowDiscount.setVisibility(discountPercent > 0 ? View.VISIBLE : View.GONE);
+        tvDiscountLabel.setText(getString(R.string.summary_discount, discountPercent));
+        tvDiscount.setText(FormatUtils.rupiah(-PriceCalculator.discount(price, months)));
+        tvTotal.setText(FormatUtils.rupiah(PriceCalculator.total(price, months)));
+    }
+
+    private void showDatePicker() {
+        Calendar calendar = Calendar.getInstance();
+        datePickerDialog = new DatePickerDialog(this, (view, year, month, day) -> {
+            Calendar picked = Calendar.getInstance();
+            picked.set(year, month, day);
+            selectedDate = FormatUtils.toDbDate(picked.getTime());
+            inputStartDate.setText(FormatUtils.displayDate(selectedDate));
+            layoutStartDate.setError(null);
+        }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH));
+        // Tidak boleh memilih tanggal yang sudah lewat
+        datePickerDialog.getDatePicker().setMinDate(System.currentTimeMillis() - 1000);
+        datePickerDialog.show();
+    }
+
+    private void submit() {
+        boolean valid = true;
+        if (selectedDate == null) {
+            layoutStartDate.setError(getString(R.string.error_start_date));
+            valid = false;
+        }
+        int paymentId = radioGroupPayment.getCheckedRadioButtonId();
+        if (paymentId == -1) {
+            tvPaymentError.setVisibility(View.VISIBLE);
+            valid = false;
+        }
+        if (!valid) {
+            return;
+        }
+        if (db.hasPendingBooking(userId, kos.getId())) {
+            Toast.makeText(this, R.string.error_active_booking, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        Booking booking = new Booking();
+        booking.setUserId(userId);
+        booking.setKosId(kos.getId());
+        booking.setStartDate(selectedDate);
+        booking.setDurationMonths(getMonths());
+        booking.setPaymentMethod(((RadioButton) findViewById(paymentId)).getText().toString());
+        booking.setNote(inputNote.getText() == null ? "" : inputNote.getText().toString().trim());
+        booking.setTotalPrice(PriceCalculator.total(kos.getPrice(), getMonths()));
+
+        long bookingId = db.createBooking(booking);
+        if (bookingId == -1) {
+            Toast.makeText(this, R.string.kos_full_message, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        successDialog = new MaterialAlertDialogBuilder(this)
+                .setIcon(R.drawable.ic_check_circle)
+                .setTitle(R.string.booking_success_title)
+                .setMessage(R.string.booking_success_message)
+                .setCancelable(false)
+                .setPositiveButton(R.string.see_booking, (d, which) -> {
+                    Intent intent = new Intent(this, BookingListActivity.class);
+                    // Kalau Booking saya sudah terbuka di belakang, pakai yang itu (tidak dobel)
+                    intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                    startActivity(intent);
+                    finish();
+                })
+                .show();
+    }
+}

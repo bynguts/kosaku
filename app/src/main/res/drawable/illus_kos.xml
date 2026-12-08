@@ -1,0 +1,22 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp"
+    android:height="200dp"
+    android:viewportWidth="120"
+    android:viewportHeight="100">
+    <!-- tanah -->
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.18" android:pathData="M0,92h120v8h-120z" />
+    <!-- pohon -->
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.35" android:pathData="M8,68a10,10 0,1 0,20 0a10,10 0,1 0,-20 0z" />
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.45" android:pathData="M16.5,74h3v18h-3z" />
+    <!-- bangunan samping -->
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.55" android:pathData="M90,50h24v42h-24z" />
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.35" android:pathData="M95,57h6v6h-6zM105,57h6v6h-6zM95,69h6v6h-6zM105,69h6v6h-6z" />
+    <!-- atap -->
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.95" android:pathData="M28,32L60,12L92,32z" />
+    <!-- gedung utama -->
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.9" android:pathData="M33,32h54v60h-54z" />
+    <!-- jendela -->
+    <path android:fillColor="#000000" android:fillAlpha="0.16" android:pathData="M40,40h10v9h-10zM55,40h10v9h-10zM70,40h10v9h-10zM40,56h10v9h-10zM55,56h10v9h-10zM70,56h10v9h-10zM40,72h10v9h-10zM70,72h10v9h-10z" />
+    <!-- pintu -->
+    <path android:fillColor="#000000" android:fillAlpha="0.24" android:pathData="M54,74h12v18h-12z" />
+</vector>
