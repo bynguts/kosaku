@@ -20,7 +20,7 @@ import com.google.android.material.button.MaterialButton;
 import java.util.ArrayList;
 import java.util.List;
 
-/** RecyclerView adapter for the "My bookings" list. */
+/** RecyclerView adapter for the rental requests on Bookings. */
 public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingViewHolder> {
 
     public interface OnBookingActionListener {
@@ -59,28 +59,44 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
         holder.tvDateYear.setText(FormatUtils.year(booking.getStartDate()));
         holder.tvKosName.setText(booking.getKosName());
         holder.tvKosArea.setText(booking.getKosArea());
+        holder.tvTotal.setVisibility(View.VISIBLE);
+        holder.btnAction.setVisibility(View.VISIBLE);
         holder.tvSchedule.setText(context.getString(R.string.kos_type_area,
                 context.getResources().getQuantityString(R.plurals.months,
                         booking.getDurationMonths(), booking.getDurationMonths()),
                 booking.getPaymentMethod()));
         holder.tvTotal.setText(context.getString(R.string.price_total, FormatUtils.rupiah(booking.getTotalPrice())));
 
+        // Status tag and the one action that moves the request forward
         if (booking.isPending()) {
-            holder.tvStatus.setText(R.string.status_pending);
-            holder.tvStatus.setTextColor(ContextCompat.getColor(context, R.color.warning));
-            holder.tvStatus.setBackgroundTintList(ContextCompat.getColorStateList(context, R.color.warning_container));
-            holder.btnAction.setText(R.string.cancel_booking);
-            holder.btnAction.setTextColor(ContextCompat.getColor(context, R.color.danger));
-            holder.btnAction.setOnClickListener(v -> listener.onCancel(booking));
+            setStatus(holder, context, R.string.status_pending, R.color.warning, R.color.warning_container);
+            setAction(holder, context, R.string.cancel_booking, R.color.danger, v -> listener.onCancel(booking));
+        } else if (booking.isApproved()) {
+            setStatus(holder, context, R.string.status_approved, R.color.on_primary_container, R.color.primary_container);
+            setAction(holder, context, R.string.pay_now, R.color.primary, v -> listener.onBookingClick(booking));
+        } else if (booking.isPaid()) {
+            setStatus(holder, context, R.string.status_paid, R.color.success, R.color.success_container);
+            setAction(holder, context, R.string.view_details, R.color.ink, v -> listener.onBookingClick(booking));
+        } else if (booking.isActive()) {
+            setStatus(holder, context, R.string.status_active, R.color.success, R.color.success_container);
+            setAction(holder, context, R.string.view_details, R.color.ink, v -> listener.onBookingClick(booking));
         } else {
-            holder.tvStatus.setText(R.string.status_cancelled);
-            holder.tvStatus.setTextColor(ContextCompat.getColor(context, R.color.text_secondary));
-            holder.tvStatus.setBackgroundTintList(ContextCompat.getColorStateList(context, R.color.surface_muted));
-            holder.btnAction.setText(R.string.delete_booking);
-            holder.btnAction.setTextColor(ContextCompat.getColor(context, R.color.text_secondary));
-            holder.btnAction.setOnClickListener(v -> listener.onDelete(booking));
+            setStatus(holder, context, R.string.status_cancelled, R.color.text_secondary, R.color.surface_muted);
+            setAction(holder, context, R.string.delete_booking, R.color.text_secondary, v -> listener.onDelete(booking));
         }
         holder.itemView.setOnClickListener(v -> listener.onBookingClick(booking));
+    }
+
+    static void setStatus(BookingViewHolder holder, Context context, int text, int color, int background) {
+        holder.tvStatus.setText(text);
+        holder.tvStatus.setTextColor(ContextCompat.getColor(context, color));
+        holder.tvStatus.setBackgroundTintList(ContextCompat.getColorStateList(context, background));
+    }
+
+    static void setAction(BookingViewHolder holder, Context context, int text, int color, View.OnClickListener click) {
+        holder.btnAction.setText(text);
+        holder.btnAction.setTextColor(ContextCompat.getColor(context, color));
+        holder.btnAction.setOnClickListener(click);
     }
 
     @Override
@@ -88,7 +104,7 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
         return items.size();
     }
 
-    static class BookingViewHolder extends RecyclerView.ViewHolder {
+    public static class BookingViewHolder extends RecyclerView.ViewHolder {
         final ImageView imgKos;
         final TextView tvDateDay, tvDateYear, tvKosName, tvKosArea, tvStatus, tvSchedule, tvTotal;
         final MaterialButton btnAction;

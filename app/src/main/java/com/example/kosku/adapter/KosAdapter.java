@@ -95,14 +95,37 @@ public class KosAdapter extends RecyclerView.Adapter<KosAdapter.KosViewHolder> {
 
         KosImageHelper.bind(holder.imgKos, kos.getId(), kos.getColorIndex(), 14);
         holder.tvName.setText(kos.getName());
-        holder.tvLocation.setText(context.getString(R.string.kos_meta,
-                kos.getArea(), FormatUtils.distance(kos.getDistanceMeters())));
-        holder.tvFacilities.setText(kos.getFacilities().isEmpty()
+        holder.tvLocation.setText(context.getString(R.string.area_city, kos.getArea(), kos.getCity()));
+        List<String> keyFacilities = kos.getFacilities();
+        holder.tvFacilities.setText(keyFacilities.isEmpty()
                 ? context.getString(R.string.kos_type_only, kos.getType())
                 : context.getString(R.string.kos_type_facilities, kos.getType(),
-                        TextUtils.join(", ", kos.getFacilities())));
-        holder.tvRating.setText(FormatUtils.rating(kos.getRating()));
+                        TextUtils.join(", ", keyFacilities)));
+        if (kos.getNearestPlace() != null) {
+            holder.tvNearby.setVisibility(View.VISIBLE);
+            holder.tvNearby.setText(context.getString(R.string.distance_to_place,
+                    FormatUtils.distance(kos.getNearestDistance()), kos.getNearestPlace()));
+        } else {
+            holder.tvNearby.setVisibility(View.GONE);
+        }
+        holder.tvRating.setText(context.getString(R.string.rating_with_count,
+                FormatUtils.rating(kos.getRating()), kos.getReviewCount()));
         holder.tvPrice.setText(context.getString(R.string.price_per_month, FormatUtils.rupiah(kos.getPrice())));
+
+        // Tags: verified listing and the first-month deal
+        holder.tvVerified.setVisibility(kos.isVerified() ? View.VISIBLE : View.GONE);
+        if (kos.hasPromo()) {
+            holder.tvPromo.setVisibility(View.VISIBLE);
+            holder.tvPromo.setText(context.getString(R.string.badge_promo,
+                    FormatUtils.rupiahShort(kos.getPromoDiscount())));
+            holder.tvPriceNote.setVisibility(View.VISIBLE);
+            holder.tvPriceNote.setText(context.getString(R.string.first_month_price,
+                    FormatUtils.rupiah(kos.getFirstMonthPrice())));
+        } else {
+            holder.tvPromo.setVisibility(View.GONE);
+            holder.tvPriceNote.setVisibility(View.GONE);
+        }
+        holder.tagRow.setVisibility(kos.isVerified() || kos.hasPromo() ? View.VISIBLE : View.GONE);
 
         if (kos.isFull()) {
             holder.tvRooms.setText(context.getString(R.string.dot_prefix, context.getString(R.string.rooms_full)));
@@ -151,6 +174,8 @@ public class KosAdapter extends RecyclerView.Adapter<KosAdapter.KosViewHolder> {
         final ImageView imgKos;
         final ImageButton btnFavorite;
         final TextView tvRooms, tvName, tvRating, tvLocation, tvFacilities, tvPrice, tvMatch;
+        final TextView tvNearby, tvVerified, tvPromo, tvPriceNote;
+        final View tagRow;
 
         KosViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -163,6 +188,11 @@ public class KosAdapter extends RecyclerView.Adapter<KosAdapter.KosViewHolder> {
             tvFacilities = itemView.findViewById(R.id.tvFacilities);
             tvPrice = itemView.findViewById(R.id.tvPrice);
             tvMatch = itemView.findViewById(R.id.tvMatch);
+            tvNearby = itemView.findViewById(R.id.tvNearby);
+            tvVerified = itemView.findViewById(R.id.tvVerified);
+            tvPromo = itemView.findViewById(R.id.tvPromo);
+            tvPriceNote = itemView.findViewById(R.id.tvPriceNote);
+            tagRow = itemView.findViewById(R.id.tagRow);
         }
     }
 }

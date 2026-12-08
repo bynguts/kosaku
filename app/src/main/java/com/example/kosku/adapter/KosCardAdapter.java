@@ -7,6 +7,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.kosku.R;
@@ -17,7 +18,7 @@ import com.example.kosku.util.KosImageHelper;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Horizontal carousel of photo cards ("Near your campus", "Top rated", "Similar kos"). */
+/** Horizontal carousel of photo cards (deals, "More in your city", "Top rated", "Similar kos"). */
 public class KosCardAdapter extends RecyclerView.Adapter<KosCardAdapter.CardViewHolder> {
 
     public interface OnKosClickListener {
@@ -53,12 +54,25 @@ public class KosCardAdapter extends RecyclerView.Adapter<KosCardAdapter.CardView
         Kos kos = items.get(position);
         KosImageHelper.bind(holder.imgKos, kos.getId(), kos.getColorIndex(), 24);
         holder.tvName.setText(kos.getName());
-        holder.tvMeta.setText(holder.itemView.getContext().getString(R.string.card_meta,
-                kos.getArea(), FormatUtils.distance(kos.getDistanceMeters())));
-        holder.tvRatingPrice.setText(holder.itemView.getContext().getString(R.string.card_rating_price,
+        android.content.Context context = holder.itemView.getContext();
+        holder.tvMeta.setText(context.getString(R.string.area_city, kos.getArea(), kos.getCity()));
+        holder.tvRatingPrice.setText(context.getString(R.string.card_rating_price,
                 FormatUtils.rating(kos.getRating()),
-                holder.itemView.getContext().getString(R.string.price_per_month, FormatUtils.rupiah(kos.getPrice()))));
-        holder.tvBadge.setVisibility(kos.getRating() >= POPULAR_RATING ? View.VISIBLE : View.GONE);
+                context.getString(R.string.price_per_month, FormatUtils.rupiah(kos.getPrice()))));
+        // A deal wins over "Popular": it is the more useful fact
+        if (kos.hasPromo()) {
+            holder.tvBadge.setVisibility(View.VISIBLE);
+            holder.tvBadge.setText(context.getString(R.string.badge_promo, FormatUtils.rupiahShort(kos.getPromoDiscount())));
+            holder.tvBadge.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_promo_small, 0, 0, 0);
+            holder.tvBadge.setTextColor(ContextCompat.getColor(context, R.color.promo_plum));
+        } else if (kos.getRating() >= POPULAR_RATING) {
+            holder.tvBadge.setVisibility(View.VISIBLE);
+            holder.tvBadge.setText(R.string.badge_popular);
+            holder.tvBadge.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_flame, 0, 0, 0);
+            holder.tvBadge.setTextColor(ContextCompat.getColor(context, R.color.ink));
+        } else {
+            holder.tvBadge.setVisibility(View.GONE);
+        }
         holder.itemView.setOnClickListener(v -> listener.onKosClick(kos, holder.imgKos));
     }
 

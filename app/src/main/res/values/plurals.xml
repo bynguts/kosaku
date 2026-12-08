@@ -12,8 +12,24 @@
         <item quantity="one">Has %1$d of %2$d facility you want</item>
         <item quantity="other">Has %1$d of %2$d facilities you want</item>
     </plurals>
-    <plurals name="review_count">
-        <item quantity="one">Overall rating · %d recent review</item>
-        <item quantity="other">Overall rating · %d recent reviews</item>
+    <plurals name="reviews">
+        <item quantity="one">%d review</item>
+        <item quantity="other">%d reviews</item>
+    </plurals>
+    <plurals name="kos_count">
+        <item quantity="one">%d kos</item>
+        <item quantity="other">%d kos</item>
+    </plurals>
+    <plurals name="show_results">
+        <item quantity="one">Show %d kos</item>
+        <item quantity="other">Show %d kos</item>
+    </plurals>
+    <plurals name="banner_deal_action">
+        <item quantity="one">See %d deal</item>
+        <item quantity="other">See %d deals</item>
+    </plurals>
+    <plurals name="cd_messages_unread">
+        <item quantity="one">Messages, %d unread</item>
+        <item quantity="other">Messages, %d unread</item>
     </plurals>
 </resources>

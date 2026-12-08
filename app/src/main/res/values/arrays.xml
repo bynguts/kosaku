@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Campus area options for the Spinner. The first item is a placeholder. -->
-    <string-array name="area_options">
-        <item>Select campus area</item>
-        <item>Kemanggisan</item>
-        <item>Alam Sutera</item>
-        <item>Kebon Jeruk</item>
-        <item>Senayan</item>
+    <!-- City options for the Spinner on the sign-up form. The first item is a placeholder. -->
+    <string-array name="city_options">
+        <item>Select a city</item>
+        <item>Jakarta Barat</item>
+        <item>Jakarta Pusat</item>
+        <item>Jakarta Selatan</item>
+        <item>Tangerang</item>
         <item>Bekasi</item>
+        <item>Depok</item>
+        <item>Bandung</item>
+        <item>Yogyakarta</item>
     </string-array>
 </resources>

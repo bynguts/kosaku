@@ -83,6 +83,9 @@ public class ProfileActivity extends AppCompatActivity {
             startActivity(intent);
         });
         findViewById(R.id.btnLogout).setOnClickListener(v -> confirmLogout());
+        findViewById(R.id.rowMessages).setOnClickListener(v -> startActivity(new Intent(this, InboxActivity.class)));
+        findViewById(R.id.rowVisits).setOnClickListener(v -> startActivity(new Intent(this, BookingListActivity.class)
+                .putExtra(BookingListActivity.EXTRA_TAB, BookingListActivity.TAB_VISITS)));
         findViewById(R.id.rowHelp).setOnClickListener(v -> showInfo(R.string.help_title,
                 getString(R.string.help_message)));
         findViewById(R.id.rowAbout).setOnClickListener(v -> showInfo(R.string.about_title,
@@ -122,7 +125,11 @@ public class ProfileActivity extends AppCompatActivity {
         tvPhone.setText(user.getPhone());
         tvFavoriteCount.setText(String.valueOf(db.countFavorites(user.getId())));
         tvBookingCount.setText(String.valueOf(db.countBookings(user.getId())));
-        tvPrefArea.setText(user.getArea());
+        tvPrefArea.setText(user.getCity());
+        int unread = db.countUnreadMessages(user.getId());
+        TextView tvUnread = findViewById(R.id.tvProfileUnread);
+        tvUnread.setVisibility(unread > 0 ? View.VISIBLE : View.GONE);
+        tvUnread.setText(String.valueOf(unread));
         tvPrefType.setText(user.getKosType());
         tvPrefBudget.setText(FormatUtils.rupiah(user.getMaxBudget()));
 

@@ -33,6 +33,9 @@
     <!-- Promo cards and budget tiles (Home) -->
     <color name="promo_plum">#7B2D5B</color>
     <color name="promo_plum_text">#F7E4EF</color>
+    <color name="promo_plum_deep">#4A1838</color>
+    <color name="banner_text_muted">#D9FFFFFF</color>
+    <color name="banner_chip">#2EFFFFFF</color>
     <color name="tile_mint">#A9E2C3</color>
     <color name="tile_mint_text">#0F3D26</color>
     <color name="tile_green">#3C9D69</color>

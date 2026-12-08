@@ -48,7 +48,8 @@ public class BookingFormActivity extends AppCompatActivity {
     private TextView tvDurationValue, tvPaymentError;
     private TextView tvSubtotalLabel, tvSubtotal, tvDiscountLabel, tvDiscount, tvTotal;
     private long shownTotal = -1;
-    private View rowDiscount;
+    private View rowDiscount, rowPromo;
+    private TextView tvPromo;
 
     private DatabaseHelper db;
     private long userId;
@@ -84,7 +85,8 @@ public class BookingFormActivity extends AppCompatActivity {
         KosImageHelper.bind(findViewById(R.id.imgKos), kos.getId(), kos.getColorIndex(), 8);
         ((TextView) findViewById(R.id.tvKosName)).setText(kos.getName());
         ((TextView) findViewById(R.id.tvKosArea)).setText(
-                getString(R.string.kos_type_area, kos.getType(), kos.getArea()));
+                getString(R.string.kos_type_area, kos.getType(),
+                        getString(R.string.area_city, kos.getArea(), kos.getCity())));
         ((TextView) findViewById(R.id.tvKosPrice)).setText(
                 getString(R.string.price_per_month, FormatUtils.rupiah(kos.getPrice())));
 
@@ -101,6 +103,13 @@ public class BookingFormActivity extends AppCompatActivity {
         tvDiscount = findViewById(R.id.tvDiscount);
         tvTotal = findViewById(R.id.tvTotal);
         rowDiscount = findViewById(R.id.rowDiscount);
+        rowPromo = findViewById(R.id.rowPromo);
+        tvPromo = findViewById(R.id.tvPromo);
+        TextView tvDepositNote = findViewById(R.id.tvDepositNote);
+        if (kos.getDeposit() > 0) {
+            tvDepositNote.setVisibility(View.VISIBLE);
+            tvDepositNote.setText(getString(R.string.deposit_note, FormatUtils.rupiah(kos.getDeposit())));
+        }
 
         inputStartDate.setOnClickListener(v -> showDatePicker());
         layoutStartDate.setEndIconOnClickListener(v -> showDatePicker());
@@ -157,8 +166,12 @@ public class BookingFormActivity extends AppCompatActivity {
         rowDiscount.setVisibility(discountPercent > 0 ? View.VISIBLE : View.GONE);
         tvDiscountLabel.setText(getString(R.string.summary_discount, discountPercent));
         tvDiscount.setText(FormatUtils.rupiah(-PriceCalculator.discount(price, months)));
+        // The first-month deal, if the kos has one
+        long promo = PriceCalculator.promo(price, kos.getPromoDiscount());
+        rowPromo.setVisibility(promo > 0 ? View.VISIBLE : View.GONE);
+        tvPromo.setText(FormatUtils.rupiah(-promo));
         // The total counts up or down to the new amount so the change is easy to follow
-        long total = PriceCalculator.total(price, months);
+        long total = PriceCalculator.total(price, months, kos.getPromoDiscount());
         Motion.countTo(tvTotal, shownTotal < 0 ? total : shownTotal, total, FormatUtils::rupiah);
         shownTotal = total;
     }
@@ -191,7 +204,7 @@ public class BookingFormActivity extends AppCompatActivity {
         if (!valid) {
             return;
         }
-        if (db.hasPendingBooking(userId, kos.getId())) {
+        if (db.hasOpenBooking(userId, kos.getId())) {
             Toast.makeText(this, R.string.error_active_booking, Toast.LENGTH_SHORT).show();
             return;
         }
@@ -203,7 +216,8 @@ public class BookingFormActivity extends AppCompatActivity {
         booking.setDurationMonths(getMonths());
         booking.setPaymentMethod(((RadioButton) findViewById(paymentId)).getText().toString());
         booking.setNote(inputNote.getText() == null ? "" : inputNote.getText().toString().trim());
-        booking.setTotalPrice(PriceCalculator.total(kos.getPrice(), getMonths()));
+        booking.setTotalPrice(PriceCalculator.total(kos.getPrice(), getMonths(), kos.getPromoDiscount()));
+        booking.setDeposit(kos.getDeposit());
 
         long bookingId = db.createBooking(booking);
         if (bookingId == -1) {
@@ -215,10 +229,9 @@ public class BookingFormActivity extends AppCompatActivity {
         successDialog = new MaterialAlertDialogBuilder(this)
                 .setView(successView)
                 .setCancelable(false)
-                .setPositiveButton(R.string.see_booking, (d, which) -> {
-                    Intent intent = new Intent(this, BookingListActivity.class);
-                    // Reuse "My bookings" if it is already in the back stack (no duplicates)
-                    intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                .setPositiveButton(R.string.see_request, (d, which) -> {
+                    Intent intent = new Intent(this, BookingDetailActivity.class);
+                    intent.putExtra(BookingDetailActivity.EXTRA_BOOKING_ID, bookingId);
                     startActivity(intent);
                     finish();
                 })

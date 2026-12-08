@@ -56,8 +56,8 @@ public class RegisterActivity extends AppCompatActivity {
 
     private TextInputLayout layoutName, layoutEmail, layoutPhone, layoutPassword, layoutConfirm;
     private TextInputEditText inputName, inputEmail, inputPhone, inputPassword, inputConfirm;
-    private Spinner spinnerArea;
-    private TextView tvAreaError, tvTypeError, tvBudgetValue;
+    private Spinner spinnerCity;
+    private TextView tvCityError, tvTypeError, tvBudgetValue;
     private RadioGroup radioGroupType;
     private List<CheckBox> facilityCheckBoxes;
     private SeekBar seekBudget;
@@ -108,8 +108,8 @@ public class RegisterActivity extends AppCompatActivity {
         inputPhone = findViewById(R.id.inputPhone);
         inputPassword = findViewById(R.id.inputPassword);
         inputConfirm = findViewById(R.id.inputConfirm);
-        spinnerArea = findViewById(R.id.spinnerArea);
-        tvAreaError = findViewById(R.id.tvAreaError);
+        spinnerCity = findViewById(R.id.spinnerCity);
+        tvCityError = findViewById(R.id.tvCityError);
         radioGroupType = findViewById(R.id.radioGroupType);
         tvTypeError = findViewById(R.id.tvTypeError);
         seekBudget = findViewById(R.id.seekBudget);
@@ -134,25 +134,25 @@ public class RegisterActivity extends AppCompatActivity {
 
     // ---------------- Spinner ----------------
     private void setupSpinner() {
-        String[] areas = getResources().getStringArray(R.array.area_options);
-        ArrayAdapter<String> adapter = new ArrayAdapter<String>(this, R.layout.item_spinner, areas) {
+        String[] cities = getResources().getStringArray(R.array.city_options);
+        ArrayAdapter<String> adapter = new ArrayAdapter<String>(this, R.layout.item_spinner, cities) {
             @NonNull
             @Override
             public View getView(int position, View convertView, @NonNull ViewGroup parent) {
                 TextView view = (TextView) super.getView(position, convertView, parent);
-                // The first item ("Select campus area") is shown in grey like a hint
+                // The first item ("Select a city") is shown in grey like a hint
                 view.setTextColor(ContextCompat.getColor(getContext(),
                         position == 0 ? R.color.text_hint : R.color.text_primary));
                 return view;
             }
         };
         adapter.setDropDownViewResource(R.layout.item_spinner);
-        spinnerArea.setAdapter(adapter);
-        spinnerArea.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+        spinnerCity.setAdapter(adapter);
+        spinnerCity.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 if (position > 0) {
-                    tvAreaError.setVisibility(View.GONE);
+                    tvCityError.setVisibility(View.GONE);
                 }
             }
 
@@ -246,9 +246,9 @@ public class RegisterActivity extends AppCompatActivity {
         inputEmail.setText(editingUser.getEmail());
         inputPhone.setText(editingUser.getPhone());
 
-        String[] areas = getResources().getStringArray(R.array.area_options);
-        int areaIndex = Arrays.asList(areas).indexOf(editingUser.getArea());
-        spinnerArea.setSelection(Math.max(areaIndex, 0));
+        String[] cities = getResources().getStringArray(R.array.city_options);
+        int cityIndex = Arrays.asList(cities).indexOf(editingUser.getCity());
+        spinnerCity.setSelection(Math.max(cityIndex, 0));
 
         checkType(editingUser.getKosType());
         for (int i = 0; i < facilityCheckBoxes.size(); i++) {
@@ -294,8 +294,8 @@ public class RegisterActivity extends AppCompatActivity {
             }
         }
 
-        if (spinnerArea.getSelectedItemPosition() == 0) {
-            tvAreaError.setVisibility(View.VISIBLE);
+        if (spinnerCity.getSelectedItemPosition() == 0) {
+            tvCityError.setVisibility(View.VISIBLE);
             valid = false;
         }
         if (type == null) {
@@ -313,7 +313,7 @@ public class RegisterActivity extends AppCompatActivity {
         User user = isEditMode ? editingUser : new User();
         user.setName(name);
         user.setPhone(phone);
-        user.setArea(spinnerArea.getSelectedItem().toString());
+        user.setCity(spinnerCity.getSelectedItem().toString());
         user.setKosType(type);
         user.setFacilities(getSelectedFacilities());
         user.setMaxBudget(progressToBudget(seekBudget.getProgress()));

@@ -19,7 +19,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- Title row -->
+            <!-- Title row with Messages -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -30,23 +30,46 @@
                 android:paddingEnd="16dp">
 
                 <TextView
+                    android:id="@+id/tvHomeTitle"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:id="@+id/tvHomeTitle"
                     android:text="@string/home_title"
                     android:textAppearance="@style/TextAppearance.KosKu.Display" />
 
-                <ImageButton
-                    android:id="@+id/btnSearch"
+                <FrameLayout
                     android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="@drawable/bg_icon_button"
-                    android:contentDescription="@string/open_search"
-                    android:padding="13dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/ic_nav_search"
-                    app:tint="@color/ink" />
+                    android:layout_height="48dp">
+
+                    <ImageButton
+                        android:id="@+id/btnMessages"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="@drawable/bg_icon_button"
+                        android:contentDescription="@string/messages_title"
+                        android:padding="13dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_chat"
+                        app:tint="@color/ink" />
+
+                    <TextView
+                        android:id="@+id/tvUnreadBadge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="18dp"
+                        android:layout_gravity="top|end"
+                        android:background="@drawable/bg_badge"
+                        android:gravity="center"
+                        android:importantForAccessibility="no"
+                        android:minWidth="18dp"
+                        android:paddingStart="5dp"
+                        android:paddingEnd="5dp"
+                        android:textAppearance="@style/TextAppearance.KosKu.Tag"
+                        android:textColor="@color/white"
+                        android:textSize="11sp"
+                        android:visibility="gone"
+                        tools:text="2"
+                        tools:visibility="visible" />
+                </FrameLayout>
             </LinearLayout>
 
             <TextView
@@ -59,108 +82,173 @@
                 android:textAppearance="@style/TextAppearance.KosKu.Body"
                 tools:text="Hi Budi, these kos fit what you told us." />
 
+            <!-- Search pill: opens Search with the keyboard ready -->
+            <LinearLayout
+                android:id="@+id/searchPill"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginTop="18dp"
+                android:layout_marginEnd="20dp"
+                android:background="@drawable/bg_search"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_nav_search"
+                    app:tint="@color/ink" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="@string/search_hint"
+                    android:textAppearance="@style/TextAppearance.KosKu.BodyInk"
+                    android:textColor="@color/text_hint" />
+            </LinearLayout>
+
+            <!-- Promo banners -->
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:clipToPadding="false"
+                android:paddingStart="20dp"
+                android:paddingEnd="8dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/bannerRow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
             <include
                 layout="@layout/view_pref_strip"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp" />
 
-            <!-- Section header -->
+            <!-- For you / Popular kos -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="bottom"
                 android:orientation="horizontal"
                 android:paddingStart="20dp"
-                android:paddingTop="28dp"
-                android:paddingEnd="20dp"
+                android:paddingTop="24dp"
+                android:paddingEnd="8dp"
                 android:paddingBottom="2dp">
 
                 <TextView
+                    android:id="@+id/tvListTitle"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:id="@+id/tvListTitle"
                     android:text="@string/home_matches"
                     android:textAppearance="@style/TextAppearance.KosKu.Section" />
 
                 <TextView
                     android:id="@+id/tvResultCount"
                     style="@style/Widget.KosKu.SeeAll"
-                    tools:text="See all" />
+                    android:text="@string/see_all" />
             </LinearLayout>
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/recyclerKos"
-                android:layoutAnimation="@anim/layout_rise"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layoutAnimation="@anim/layout_rise"
                 android:nestedScrollingEnabled="false"
                 tools:itemCount="3"
                 tools:listitem="@layout/item_kos" />
 
             <include layout="@layout/view_empty" />
 
-            <!-- Plum promo card with a photo, like a featured offer -->
-            <LinearLayout
-                android:id="@+id/promoLong"
-                android:stateListAnimator="@animator/press_scale"
+            <!-- Cities -->
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="20dp"
-                android:layout_marginTop="28dp"
-                android:layout_marginEnd="20dp"
-                android:background="@drawable/bg_promo"
-                android:backgroundTint="@color/promo_plum"
-                android:orientation="horizontal">
+                android:paddingStart="20dp"
+                android:paddingTop="28dp"
+                android:paddingEnd="20dp"
+                android:paddingBottom="12dp"
+                android:text="@string/home_cities_title"
+                android:textAppearance="@style/TextAppearance.KosKu.Section" />
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipToPadding="false"
+                android:paddingStart="20dp"
+                android:paddingEnd="10dp"
+                android:scrollbars="none">
 
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:id="@+id/cityTiles"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:padding="18dp">
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/promo_long_title"
-                        android:textAppearance="@style/TextAppearance.KosKu.Section"
-                        android:textColor="@color/white" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text="@string/promo_long_message"
-                        android:textAppearance="@style/TextAppearance.KosKu.Body"
-                        android:textColor="@color/promo_plum_text"
-                        android:textSize="14sp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnPromoLong"
-                        style="@style/Widget.KosKu.Button.OnBlue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
-                        android:text="@string/promo_long_button" />
-                </LinearLayout>
-
-                <com.google.android.material.imageview.ShapeableImageView
-                    android:layout_width="112dp"
-                    android:layout_height="match_parent"
-                    android:importantForAccessibility="no"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/kos_14"
-                    app:shapeAppearanceOverlay="@style/ShapeAppearance.KosKu.PromoEnd" />
-            </LinearLayout>
+            <!-- Deals: kos with a first-month discount -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingStart="20dp"
-                android:paddingTop="32dp"
+                android:paddingTop="28dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="10dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/home_deals_title"
+                    android:textAppearance="@style/TextAppearance.KosKu.Section" />
+
+                <TextView
+                    android:id="@+id/btnDealsAll"
+                    style="@style/Widget.KosKu.SeeAll"
+                    android:text="@string/see_all" />
+            </LinearLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recyclerDeals"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipToPadding="false"
+                android:layoutAnimation="@anim/layout_slide_in"
+                android:nestedScrollingEnabled="false"
+                android:orientation="horizontal"
+                android:paddingStart="20dp"
+                android:paddingEnd="8dp"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                tools:itemCount="2"
+                tools:listitem="@layout/item_kos_card" />
+
+            <!-- In your city (signed in) / Top rated (guest) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="20dp"
+                android:paddingTop="28dp"
                 android:paddingEnd="8dp"
                 android:paddingBottom="10dp">
 
@@ -169,8 +257,8 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="@string/home_near_title"
-                    android:textAppearance="@style/TextAppearance.KosKu.Section" />
+                    android:textAppearance="@style/TextAppearance.KosKu.Section"
+                    tools:text="More in Jakarta Barat" />
 
                 <TextView
                     android:id="@+id/btnNearAll"
@@ -180,10 +268,10 @@
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/recyclerNear"
-                android:layoutAnimation="@anim/layout_slide_in"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:clipToPadding="false"
+                android:layoutAnimation="@anim/layout_slide_in"
                 android:nestedScrollingEnabled="false"
                 android:orientation="horizontal"
                 android:paddingStart="20dp"
@@ -191,24 +279,17 @@
                 app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
                 tools:itemCount="2"
                 tools:listitem="@layout/item_kos_card" />
-            <LinearLayout
+
+            <!-- Budget tiles -->
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
                 android:paddingStart="20dp"
-                android:paddingTop="32dp"
-                android:paddingEnd="8dp"
-                android:paddingBottom="10dp">
-
-                <TextView
-                    android:id="@+id/tvBudgetTitle"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/home_budget_title"
-                    android:textAppearance="@style/TextAppearance.KosKu.Section" />
-            </LinearLayout>
+                android:paddingTop="28dp"
+                android:paddingEnd="20dp"
+                android:paddingBottom="10dp"
+                android:text="@string/home_budget_title"
+                android:textAppearance="@style/TextAppearance.KosKu.Section" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -219,13 +300,13 @@
 
                 <LinearLayout
                     android:id="@+id/tileBudget1"
-                    android:stateListAnimator="@animator/press_scale"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="10dp"
                     android:layout_weight="1"
                     android:foreground="?attr/selectableItemBackground"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:stateListAnimator="@animator/press_scale">
 
                     <TextView
                         android:layout_width="match_parent"
@@ -247,13 +328,13 @@
 
                 <LinearLayout
                     android:id="@+id/tileBudget2"
-                    android:stateListAnimator="@animator/press_scale"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="10dp"
                     android:layout_weight="1"
                     android:foreground="?attr/selectableItemBackground"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:stateListAnimator="@animator/press_scale">
 
                     <TextView
                         android:layout_width="match_parent"
@@ -275,13 +356,12 @@
 
                 <LinearLayout
                     android:id="@+id/tileBudget3"
-                    android:stateListAnimator="@animator/press_scale"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="0dp"
                     android:layout_weight="1"
                     android:foreground="?attr/selectableItemBackground"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:stateListAnimator="@animator/press_scale">
 
                     <TextView
                         android:layout_width="match_parent"
@@ -301,13 +381,15 @@
                         android:textAppearance="@style/TextAppearance.KosKu.Label" />
                 </LinearLayout>
             </LinearLayout>
+
+            <!-- Top rated (signed in) / Budget-friendly picks (guest) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingStart="20dp"
-                android:paddingTop="32dp"
+                android:paddingTop="28dp"
                 android:paddingEnd="8dp"
                 android:paddingBottom="10dp">
 
@@ -327,10 +409,10 @@
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/recyclerTopRated"
-                android:layoutAnimation="@anim/layout_slide_in"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:clipToPadding="false"
+                android:layoutAnimation="@anim/layout_slide_in"
                 android:nestedScrollingEnabled="false"
                 android:orientation="horizontal"
                 android:paddingStart="20dp"
@@ -430,12 +512,13 @@
                         android:textColor="@color/white" />
 
                     <TextView
+                        android:id="@+id/tvBrowseAllMessage"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:text="@string/home_all_message"
                         android:textAppearance="@style/TextAppearance.KosKu.Body"
-                        android:textColor="#E0E7FF" />
+                        android:textColor="@color/on_primary_muted"
+                        tools:text="Browse all 40 kos in 8 cities, with filters for price, facilities and house rules." />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnBrowseAll"

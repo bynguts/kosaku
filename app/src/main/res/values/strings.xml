@@ -23,7 +23,6 @@
     <string name="hint_confirm_password">Confirm password</string>
     <string name="hint_new_password">New password (optional)</string>
     <string name="hint_confirm_new_password">Confirm new password</string>
-    <string name="label_area">Campus area</string>
     <string name="label_type">Kos type</string>
     <string name="label_facilities">Must-have facilities</string>
     <string name="label_budget">Monthly budget</string>
@@ -50,27 +49,23 @@
     <string name="error_phone">Phone number must start with 08 and have 10–13 digits.</string>
     <string name="error_password">Password must be at least 6 characters.</string>
     <string name="error_password_match">Passwords do not match.</string>
-    <string name="error_area">Please select a campus area.</string>
     <string name="error_type">Please select a kos type.</string>
     <string name="error_terms">Please tick the agreement first.</string>
     <string name="error_required">Required.</string>
     <string name="error_generic">Something went wrong, please try again.</string>
 
     <!-- Home -->
-    <string name="search_hint">Search by name or street</string>
+    <string name="search_hint">Area, address, campus or office</string>
     <string name="hero_subtitle">%1$s · %2$s · up to %3$s</string>
     <string name="chip_all">All types</string>
-    <string name="result_count">%1$d kos</string>
 
     <!-- Kos card -->
     <string name="price_per_month">%1$s/month</string>
     <string name="kos_type_area">%1$s · %2$s</string>
-    <string name="distance_from_campus">%1$s from %2$s campus</string>
     <string name="match_budget">Fits your budget</string>
     <string name="rooms_full">Full</string>
 
     <!-- Kos detail -->
-    <string name="detail_facilities">Facilities</string>
     <string name="detail_about">About this kos</string>
     <string name="detail_owner">Owner</string>
     <string name="detail_location">Location</string>
@@ -102,8 +97,7 @@
     <string name="error_payment">Please select a payment method.</string>
     <string name="error_active_booking">You already have an active request for this kos.</string>
     <string name="booking_success_title">Request sent</string>
-    <string name="booking_success_message">The owner will contact you on the phone number in your profile. Track the request under Bookings.</string>
-    <string name="see_booking">See my bookings</string>
+    <string name="booking_success_message">The owner will answer in a moment. Follow the progress and pay from Bookings once it is approved.</string>
 
     <!-- My bookings -->
     <string name="booking_list_title">Bookings</string>
@@ -127,17 +121,17 @@
     <string name="empty_recommend_title">No matches yet</string>
     <string name="empty_recommend_message">Nothing fits all your preferences right now. Raise your budget or switch to a Mixed kos.</string>
     <string name="empty_search_title">No kos found</string>
-    <string name="empty_search_message">Try another word or clear the filters.</string>
+    <string name="empty_search_message">Try another word, another city, or clear some filters.</string>
     <string name="empty_favorite_title">Nothing saved yet</string>
     <string name="empty_favorite_message">Tap the heart on any kos to keep it here.</string>
     <string name="empty_booking_title">No requests yet</string>
-    <string name="empty_booking_message">When you request a kos, it shows up here with its status.</string>
+    <string name="empty_booking_message">When you request a kos, it shows up here with its progress.</string>
     <string name="explore_kos">Find a kos</string>
     <string name="edit_preference">Edit preferences</string>
 
     <!-- Profile -->
     <string name="profile_title">Profile</string>
-    <string name="pref_area">Campus area</string>
+    <string name="pref_area">Preferred city</string>
     <string name="pref_type">Kos type</string>
     <string name="pref_budget">Maximum budget</string>
     <string name="pref_facilities">Facilities</string>
@@ -154,15 +148,11 @@
     <string name="home_title">For you</string>
     <string name="home_matches">Top matches</string>
     <string name="home_all_title">Want more options?</string>
-    <string name="home_all_message">Browse every kos in all five campus areas, with filters for type and budget.</string>
+    <string name="home_all_message">Browse all %1$d kos in %2$d cities, with filters for price, facilities and house rules.</string>
     <string name="home_all_button">Browse all kos</string>
-    <string name="open_search">Search kos</string>
     <string name="search_title">Search</string>
-    <string name="chip_budget">Within budget</string>
     <string name="clear_search">Clear search</string>
     <string name="search_summary_all">%1$d kos in all areas</string>
-    <string name="search_summary_area">%1$d kos in %2$s</string>
-    <string name="kos_meta">%1$s · %2$s to campus</string>
     <string name="kos_type_facilities">%1$s kos · %2$s</string>
     <string name="kos_type_only">%1$s kos</string>
     <string name="save">Save</string>
@@ -171,27 +161,26 @@
     <string name="per_month_short">/ month</string>
     <string name="saved_count">%1$d kos saved</string>
     <string name="bookings_subtitle">Rental requests you\'ve sent</string>
-    <string name="profile_account">Account</string>
     <string name="profile_saved_label">Saved kos</string>
     <string name="profile_requests_label">Rental requests</string>
     <string name="section_more">More</string>
     <string name="help_title">How Kosaku works</string>
-    <string name="help_message">1. Browse kos near your campus, no account needed.\n\n2. Save the ones you like and compare them later under Saved.\n\n3. Send a rental request with your move-in date and rental period. Stays of 6 months or more get a discount.\n\n4. The owner contacts you by phone to arrange payment and a visit. Track every request under Bookings.</string>
+    <string name="help_message">1. Browse kos in eight cities, no account needed. Filter by price, facilities, parking and house rules.\n\n2. Save the ones you like, ask the owner in chat, or book a visit to see the room first.\n\n3. Send a rental request with your move-in date and rental period. Stays of 6 months or more get a discount, and some kos take money off the first month.\n\n4. When the owner approves, pay from Bookings, then check in on your move-in date. After you move in, you can review the kos.\n\nKosaku is a student project: owners, chats and payments are simulated, no real money moves.</string>
     <string name="about_title">About Kosaku</string>
-    <string name="about_message">Kosaku %1$s\n\nFind a kos near campus that fits your budget and the facilities you need.\n\nMade by Muhammad Muqorrobin Al Anshori and Tyo Naufal Asyarif for the Mobile Application Development final project, 2026.</string>
+    <string name="about_message">Kosaku %1$s\n\nFind a kos that fits your budget, your city and the facilities you need.\n\nMade by Muhammad Muqorrobin Al Anshori and Tyo Naufal Asyarif for the Mobile Application Development final project, 2026.</string>
     <string name="ok">OK</string>
     <string name="price_total">Total %1$s</string>
     <string name="or">or</string>
-    <string name="booking_owner_note">Nothing is paid in the app. The owner contacts you to arrange payment.</string>
+    <string name="booking_owner_note">The owner answers your request in chat. Once approved, you pay from Bookings (simulated, no real money moves).</string>
     <string name="cd_saved_toggle">Save this kos</string>
-    <string name="splash_tagline">Kos near campus, matched to you</string>
+    <string name="splash_tagline">Find your next kos</string>
     <string name="dot_prefix">· %1$s</string>
     <!-- Lowercase wordmark next to the logo (the app name is "Kosaku") -->
     <string name="wordmark" translatable="false">kosaku</string>
     <string name="close">Close</string>
     <string name="home_title_guest">Find a kos</string>
-    <string name="greeting_guest">Browse kos near five campuses. Sign up and we\'ll pick the ones that fit you.</string>
-    <string name="guest_pref_strip">Get matches for your campus and budget</string>
+    <string name="greeting_guest">Kos in eight cities, with prices, facilities and house rules up front. Sign up and we\'ll pick the ones that fit you.</string>
+    <string name="guest_pref_strip">Get matches for your city and budget</string>
     <string name="home_popular">Popular kos</string>
     <string name="sign_in">Sign in</string>
     <string name="guest_saved_title">Save kos you like</string>
@@ -201,9 +190,7 @@
     <string name="guest_profile_title">You\'re browsing as a guest</string>
     <string name="guest_profile_message">Sign in to save kos, send rental requests, and get matches picked for you.</string>
     <string name="see_all">See all</string>
-    <string name="home_near_title">Near your campus</string>
-    <string name="home_near_title_guest">Closest to campus</string>
-    <string name="home_top_rated">Top rated by students</string>
+    <string name="home_top_rated">Top rated</string>
     <string name="home_budget_picks">Budget-friendly picks</string>
     <string name="home_budget_title">Browse by budget</string>
     <string name="budget_tile_1">&lt;1M</string>
@@ -213,32 +200,192 @@
     <string name="budget_tile_caption_2">Under Rp1.5M</string>
     <string name="budget_tile_caption_3">Under Rp2M</string>
     <string name="promo_long_title">Stay 12 months, save 10%</string>
-    <string name="promo_long_message">Long stays get a discount automatically when you send a request.</string>
-    <string name="promo_long_button">Find a kos</string>
     <string name="promo_compare_title">Compare before you decide</string>
     <string name="promo_compare_message">Save a few kos you like, then check them side by side in Saved.</string>
     <string name="promo_compare_button">Open Saved</string>
     <string name="promo_signup_title">Get matches picked for you</string>
-    <string name="promo_signup_message">Tell us your campus, budget, and must-haves. It takes a minute.</string>
+    <string name="promo_signup_message">Tell us your city, budget and must-haves. It takes a minute.</string>
     <string name="promo_signup_button">Sign up</string>
     <string name="card_rating_price">%1$s · %2$s</string>
-    <string name="card_meta">%1$s · %2$s</string>
     <string name="badge_popular">Popular</string>
-    <string name="search_browse_campus">Browse by campus</string>
-    <string name="sort_label">Sort: %1$s</string>
     <string name="sort_recommended">Recommended</string>
     <string name="sort_price_low">Lowest price</string>
     <string name="sort_rating">Highest rated</string>
-    <string name="sort_distance">Closest to campus</string>
-    <string name="chip_max_price">Under %1$s</string>
     <string name="share">Share</string>
     <string name="share_text">%1$s, a %2$s kos in %3$s for %4$s per month. Found on Kosaku.</string>
     <string name="share_title">Share this kos</string>
     <string name="photo_counter">%1$d/%2$d</string>
     <string name="detail_reviews">Reviews</string>
-    <string name="detail_similar">Similar kos nearby</string>
-    <string name="detail_promo">Stay 12 months and save 10% on rent</string>
     <string name="cd_rating">Rated %1$d out of 5</string>
     <string name="cd_photo">Photo %1$d of %2$d</string>
     <string name="greeting_home">Hi %1$s, these kos fit what you told us.</string>
+    <!-- Cities, location and cards -->
+    <string name="label_city">Preferred city</string>
+    <string name="error_city">Please select a city.</string>
+    <string name="area_city">%1$s, %2$s</string>
+    <string name="address_full">%1$s, %2$s, %3$s</string>
+    <string name="distance_to_place">%1$s to %2$s</string>
+    <string name="rating_with_count">%1$s (%2$d)</string>
+    <string name="badge_verified">Verified</string>
+    <string name="badge_promo">%1$s off</string>
+    <string name="first_month_price">%1$s for the first month</string>
+    <string name="first_month_short">%1$s first month</string>
+    <string name="price_per_week">%1$s/week</string>
+    <string name="price_range">%1$s – %2$s</string>
+    <string name="price_and_above">%1$s+</string>
+
+    <!-- Home -->
+    <string name="messages_title">Messages</string>
+    <string name="home_cities_title">Browse by city</string>
+    <string name="home_deals_title">Deals this month</string>
+    <string name="home_more_in_city">More in %1$s</string>
+    <string name="banner_deal_tag">First-month deals</string>
+    <string name="banner_deal_title">Up to %1$s off your first month</string>
+    <string name="banner_long_tag">Long stays</string>
+    <string name="banner_long_action">Applied automatically</string>
+    <string name="banner_city_tag">New city</string>
+    <string name="banner_city_title">Kos in Bandung, near Dago and ITB</string>
+    <string name="banner_city_action">Explore Bandung</string>
+
+    <!-- Search and filters -->
+    <string name="search_browse_city">Browse by city</string>
+    <string name="search_summary_city">%1$d kos in %2$s</string>
+    <string name="sort_price_high">Highest price</string>
+    <string name="filters">Filters</string>
+    <string name="filters_count">Filters · %1$d</string>
+    <string name="chip_deals">Deals</string>
+    <string name="filter_reset">Reset</string>
+    <string name="filter_price">Monthly price</string>
+    <string name="filter_room_facilities">In the room</string>
+    <string name="filter_shared_facilities">Shared facilities</string>
+    <string name="filter_parking">Parking</string>
+    <string name="filter_rules">House rules</string>
+    <string name="filter_more">More options</string>
+    <string name="filter_available">Rooms available now</string>
+    <string name="filter_promo">Has a first-month deal</string>
+    <string name="filter_verified">Verified kos only</string>
+    <string name="filter_weekly">Can rent weekly</string>
+
+    <!-- Kos detail -->
+    <string name="spec_room_size">Room size</string>
+    <string name="spec_electricity">Electricity</string>
+    <string name="spec_deposit">Deposit</string>
+    <string name="electricity_included">Included</string>
+    <string name="electricity_excluded">Not included</string>
+    <string name="deposit_none">None</string>
+    <string name="detail_room_facilities">In the room</string>
+    <string name="detail_shared_facilities">Shared facilities</string>
+    <string name="detail_parking">Parking</string>
+    <string name="detail_rules">House rules</string>
+    <string name="rules_none">No special rules</string>
+    <string name="detail_nearby">Nearby</string>
+    <string name="detail_prices">Prices</string>
+    <string name="detail_prices_note">The long-stay discount is applied when you send a request.</string>
+    <string name="period_weekly">Weekly</string>
+    <string name="period_monthly">Monthly</string>
+    <string name="save_percent">Save %1$d%%</string>
+    <string name="detail_similar_city">More kos in %1$s</string>
+    <string name="promo_detail_title">%1$s off your first month</string>
+    <string name="promo_detail_message">Pay %1$s for the first month, then %2$s.</string>
+    <string name="owner_stats">Owner since %1$d · %2$d rentals</string>
+    <string name="ask_owner">Ask the owner</string>
+    <string name="schedule_visit">Schedule a visit</string>
+    <string name="schedule_visit_short">Book a visit</string>
+    <string name="visit_requested">Visit requested</string>
+    <string name="see_visit">See visit</string>
+    <string name="visit_card_title">See the room first</string>
+    <string name="visit_card_message">Pick a day and time, the owner confirms it in chat.</string>
+    <string name="visit_card_message_open">Your visit is booked. Check its status under Bookings.</string>
+    <string name="aspect_cleanliness">Cleanliness</string>
+    <string name="aspect_safety">Safety</string>
+    <string name="aspect_comfort">Comfort</string>
+    <string name="aspect_value">Value for money</string>
+    <string name="write_review">Write a review</string>
+    <string name="view">View</string>
+
+    <!-- Visit sheet -->
+    <string name="visit_title">Schedule a visit</string>
+    <string name="visit_day">Day</string>
+    <string name="visit_time">Time</string>
+    <string name="tomorrow">Tomorrow</string>
+    <string name="visit_note_hint">Note for the owner (optional)</string>
+    <string name="visit_send">Request visit</string>
+    <string name="visit_sent">Visit requested for %1$s at %2$s</string>
+
+    <!-- Booking form and detail -->
+    <string name="summary_promo">First-month deal</string>
+    <string name="summary_deposit">Deposit (returned when you leave)</string>
+    <string name="deposit_note">Plus a %1$s deposit, paid with the first payment and returned when you leave.</string>
+    <string name="see_request">See my request</string>
+    <string name="booking_detail_title">Rental request</string>
+    <string name="booking_progress">Progress</string>
+    <string name="booking_details">Details</string>
+    <string name="label_note">Note</string>
+    <string name="chat_owner">Chat owner</string>
+    <string name="status_pending_message">The owner usually answers within a few minutes. We\'ll update this page.</string>
+    <string name="status_approved">Approved · pay now</string>
+    <string name="status_approved_title">Approved by the owner</string>
+    <string name="status_approved_message">Pay within 24 hours to keep the room.</string>
+    <string name="status_paid">Paid</string>
+    <string name="status_paid_title">Paid, see you soon</string>
+    <string name="status_paid_message">You can check in from %1$s, your move-in date.</string>
+    <string name="status_paid_message_today">Your move-in date is %1$s. Check in when you arrive.</string>
+    <string name="status_active">Living here</string>
+    <string name="status_active_title">Welcome home</string>
+    <string name="status_active_message">You live at %1$s now. Tell others what it\'s like with a review.</string>
+    <string name="status_cancelled_message">This request was cancelled. The room is free for others again.</string>
+    <string name="step_requested">Request sent</string>
+    <string name="step_approved">Approved by the owner</string>
+    <string name="step_paid">Payment received</string>
+    <string name="step_moved_in">Moved in</string>
+    <string name="step_waiting_owner">Waiting for the owner</string>
+    <string name="step_waiting_payment">Waiting for your payment</string>
+    <string name="step_waiting_move_in">Waiting for move-in day</string>
+    <string name="pay_now">Pay now</string>
+    <string name="pay_confirm_title">Confirm payment</string>
+    <string name="pay_confirm_message">Pay %1$s by %2$s? This is a simulation: no real money is charged.</string>
+    <string name="payment_done">Payment received</string>
+    <string name="check_in">Check in</string>
+    <string name="checked_in">Checked in. Welcome home!</string>
+    <string name="view_details">View details</string>
+    <string name="owner_answered">The owner answered your request</string>
+
+    <!-- Bookings tabs and visits -->
+    <string name="tab_rentals">Rentals</string>
+    <string name="tab_visits">Visits</string>
+    <string name="visits_subtitle">Visits you booked to see a room</string>
+    <string name="empty_visit_title">No visits yet</string>
+    <string name="empty_visit_message">Book a visit from any kos page to see the room before you rent.</string>
+    <string name="visit_at">Visit at %1$s</string>
+    <string name="visit_confirmed">Confirmed</string>
+    <string name="cancel_visit">Cancel visit</string>
+    <string name="cancel_visit_title">Cancel this visit?</string>
+    <string name="cancel_visit_message">Your visit to %1$s will be cancelled.</string>
+    <string name="visit_cancelled">Visit cancelled.</string>
+    <string name="profile_visits">My visits</string>
+
+    <!-- Chat -->
+    <string name="owner_of">Owner of %1$s</string>
+    <string name="chat_hint">Write a message</string>
+    <string name="send">Send</string>
+    <string name="chat_typing">%1$s is typing…</string>
+    <string name="chat_you_prefix">You: %1$s</string>
+    <string name="cd_message_you">You said: %1$s, %2$s</string>
+    <string name="cd_message_owner">Owner said: %1$s, %2$s</string>
+    <string name="quick_available">Is a room still available?</string>
+    <string name="quick_visit">Can I visit first?</string>
+    <string name="quick_electricity">Is electricity included?</string>
+    <string name="quick_deposit">How much is the deposit?</string>
+    <string name="quick_parking">Is there parking?</string>
+    <string name="empty_messages_title">No messages yet</string>
+    <string name="empty_messages_message">Ask an owner anything from a kos page. Their answers show up here.</string>
+
+    <!-- Review form -->
+    <string name="review_title">How was %1$s?</string>
+    <string name="review_subtitle">Rate four things about living here. Your first name is shown with the review.</string>
+    <string name="review_comment_hint">What should others know?</string>
+    <string name="post_review">Post review</string>
+    <string name="review_posted">Thanks! Your review is live.</string>
+    <string name="error_review_rating">Please rate all four.</string>
+    <string name="error_review_comment">Write at least %1$d characters.</string>
 </resources>

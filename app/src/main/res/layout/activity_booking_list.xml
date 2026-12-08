@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
@@ -30,6 +31,28 @@
             android:paddingEnd="20dp"
             android:paddingBottom="8dp"
             android:textAppearance="@style/TextAppearance.KosKu.Body" />
+
+        <!-- Rentals and visits -->
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/tabs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:background="@color/bg"
+            app:tabGravity="start"
+            app:tabIndicatorColor="@color/ink"
+            app:tabIndicatorFullWidth="false"
+            app:tabMode="scrollable"
+            app:tabRippleColor="@color/surface_muted"
+            app:tabSelectedTextColor="@color/ink"
+            app:tabTextAppearance="@style/TextAppearance.KosKu.Label"
+            app:tabTextColor="@color/text_secondary" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/outline" />
 
         <FrameLayout
             android:layout_width="match_parent"

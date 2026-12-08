@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Average rating of one aspect (cleanliness, safety...) as a bar -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingTop="3dp"
+    android:paddingBottom="3dp">
+
+    <TextView
+        android:id="@+id/tvAspect"
+        android:layout_width="96dp"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.KosKu.Meta"
+        tools:text="Cleanliness" />
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/barAspect"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:importantForAccessibility="no"
+        android:max="50"
+        app:indicatorColor="@color/ink"
+        app:trackColor="@color/outline"
+        app:trackCornerRadius="3dp"
+        app:trackThickness="6dp"
+        tools:progress="46" />
+
+    <TextView
+        android:id="@+id/tvAspectValue"
+        android:layout_width="30dp"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:textAppearance="@style/TextAppearance.KosKu.Label"
+        android:textSize="13sp"
+        tools:text="4.6" />
+</LinearLayout>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Promo banner on Home -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="315"
+        android:endColor="@color/promo_plum_deep"
+        android:startColor="@color/promo_plum" />
+    <corners android:radius="20dp" />
+</shape>

@@ -2,6 +2,8 @@
     <!-- Base application theme: white ground, ink text, one action blue, Figtree type. -->
     <style name="Base.Theme.KosKu" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/primary</item>
+        <!-- Plain white surfaces: no primary-coloured tint on raised sheets, dialogs and chips -->
+        <item name="elevationOverlayEnabled">false</item>
         <item name="colorOnPrimary">@color/white</item>
         <item name="colorPrimaryContainer">@color/primary_container</item>
         <item name="colorOnPrimaryContainer">@color/on_primary_container</item>
@@ -224,6 +226,8 @@
 
     <style name="Widget.KosKu.Chip.Filter" parent="Widget.Material3.Chip.Filter">
         <item name="chipBackgroundColor">@color/chip_filter_bg</item>
+        <!-- No tonal surface layer: in dialogs and sheets M3 tints it with the elevation colour -->
+        <item name="chipSurfaceColor">@color/white</item>
         <item name="android:textColor">@color/chip_filter_text</item>
         <item name="chipStrokeColor">@color/chip_filter_stroke</item>
         <item name="chipStrokeWidth">1dp</item>
@@ -233,19 +237,6 @@
         <item name="android:textAppearance">@style/TextAppearance.KosKu.Label</item>
         <item name="chipStartPadding">6dp</item>
         <item name="chipEndPadding">6dp</item>
-    </style>
-
-    <style name="Widget.KosKu.Chip.Info" parent="Widget.Material3.Chip.Assist">
-        <item name="chipBackgroundColor">@color/surface_muted</item>
-        <item name="android:textColor">@color/ink</item>
-        <item name="chipStrokeWidth">0dp</item>
-        <item name="chipCornerRadius">18dp</item>
-        <item name="chipMinHeight">36dp</item>
-        <item name="chipIconSize">16dp</item>
-        <item name="chipIconTint">@color/ink</item>
-        <item name="android:textAppearance">@style/TextAppearance.KosKu.Label</item>
-        <item name="android:clickable">false</item>
-        <item name="android:focusable">false</item>
     </style>
 
     <style name="Widget.KosKu.SeekBar" parent="Widget.AppCompat.SeekBar">

@@ -10,12 +10,17 @@
         <item name="cornerSize">10dp</item>
     </style>
 
-    <!-- Photo on the right edge of a promo card: only the outer corners are rounded -->
-    <style name="ShapeAppearance.KosKu.PromoEnd" parent="">
+    <!-- Photo on the right edge of a promo banner (banner corners are 20dp) -->
+    <style name="ShapeAppearance.KosKu.BannerEnd" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSizeTopLeft">0dp</item>
         <item name="cornerSizeBottomLeft">0dp</item>
-        <item name="cornerSizeTopRight">16dp</item>
-        <item name="cornerSizeBottomRight">16dp</item>
+        <item name="cornerSizeTopRight">20dp</item>
+        <item name="cornerSizeBottomRight">20dp</item>
+    </style>
+
+    <style name="ShapeAppearance.KosKu.Circle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
     </style>
 </resources>

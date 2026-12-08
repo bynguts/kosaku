@@ -41,7 +41,7 @@
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:textAppearance="@style/TextAppearance.KosKu.Meta"
-                tools:text="Kemanggisan · 350 m to campus" />
+                tools:text="Kemanggisan, Jakarta Barat" />
 
             <TextView
                 android:id="@+id/tvFacilities"
@@ -52,6 +52,21 @@
                 android:maxLines="1"
                 android:textAppearance="@style/TextAppearance.KosKu.Meta"
                 tools:text="Male kos · AC, WiFi, Private Bath" />
+
+            <TextView
+                android:id="@+id/tvNearby"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:drawablePadding="4dp"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.KosKu.Meta"
+                android:visibility="gone"
+                app:drawableStartCompat="@drawable/ic_pin_small"
+                tools:text="350 m to Binus Kemanggisan"
+                tools:visibility="visible" />
 
             <LinearLayout
                 android:layout_width="wrap_content"
@@ -80,6 +95,39 @@
                     tools:text="· 3 rooms left" />
             </LinearLayout>
 
+            <LinearLayout
+                android:id="@+id/tagRow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvVerified"
+                    style="@style/Widget.KosKu.Tag"
+                    android:layout_marginEnd="6dp"
+                    android:backgroundTint="@color/primary_container"
+                    android:drawablePadding="4dp"
+                    android:gravity="center_vertical"
+                    android:text="@string/badge_verified"
+                    android:textColor="@color/on_primary_container"
+                    android:visibility="gone"
+                    app:drawableStartCompat="@drawable/ic_verified_small"
+                    tools:visibility="visible" />
+
+                <TextView
+                    android:id="@+id/tvPromo"
+                    style="@style/Widget.KosKu.Tag"
+                    android:backgroundTint="@color/promo_plum_text"
+                    android:drawablePadding="4dp"
+                    android:gravity="center_vertical"
+                    android:textColor="@color/promo_plum"
+                    android:visibility="gone"
+                    app:drawableStartCompat="@drawable/ic_promo_small"
+                    tools:text="Rp200k off"
+                    tools:visibility="visible" />
+            </LinearLayout>
+
             <TextView
                 android:id="@+id/tvMatch"
                 style="@style/Widget.KosKu.Tag"
@@ -96,7 +144,18 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:textAppearance="@style/TextAppearance.KosKu.Price"
-                tools:text="Rp1,500,000 / month" />
+                tools:text="Rp1,500,000/month" />
+
+            <TextView
+                android:id="@+id/tvPriceNote"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:textAppearance="@style/TextAppearance.KosKu.Meta"
+                android:textColor="@color/promo_plum"
+                android:visibility="gone"
+                tools:text="Rp1,300,000 for the first month"
+                tools:visibility="visible" />
         </LinearLayout>
 
         <FrameLayout

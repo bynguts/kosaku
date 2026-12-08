@@ -85,7 +85,7 @@
             android:paddingTop="20dp"
             android:paddingEnd="20dp"
             android:paddingBottom="10dp"
-            android:text="@string/search_browse_campus"
+            android:text="@string/search_browse_city"
             android:textAppearance="@style/TextAppearance.KosKu.Section"
             app:layout_scrollFlags="scroll" />
 
@@ -105,7 +105,7 @@
                 android:orientation="horizontal" />
         </HorizontalScrollView>
 
-        <!-- Filters: kos type (single choice) and two toggles -->
+        <!-- Filters button (opens the full filter sheet), sort, and quick filters -->
         <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -121,6 +121,19 @@
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFilters"
+                    style="@style/Widget.KosKu.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:checkable="false"
+                    android:text="@string/filters"
+                    app:chipIcon="@drawable/ic_filter"
+                    app:chipIconSize="18dp"
+                    app:chipIconTint="@color/ink"
+                    app:chipIconVisible="true" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipSort"
@@ -139,7 +152,7 @@
                     app:closeIconVisible="true" />
 
                 <com.google.android.material.chip.Chip
-                    android:id="@+id/chipMaxPrice"
+                    android:id="@+id/chipPrice"
                     style="@style/Widget.KosKu.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -149,8 +162,16 @@
                     app:closeIcon="@drawable/ic_close"
                     app:closeIconSize="16dp"
                     app:closeIconVisible="true"
-                    tools:text="Under Rp1,500,000"
+                    tools:text="Rp500k – Rp1.5M"
                     tools:visibility="visible" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipDeals"
+                    style="@style/Widget.KosKu.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:text="@string/chip_deals" />
 
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/chipGroupFilter"
@@ -174,7 +195,6 @@
                         style="@style/Widget.KosKu.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:checked="false"
                         android:text="@string/type_male" />
 
                     <com.google.android.material.chip.Chip
@@ -182,7 +202,6 @@
                         style="@style/Widget.KosKu.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:checked="false"
                         android:text="@string/type_female" />
 
                     <com.google.android.material.chip.Chip
@@ -190,33 +209,7 @@
                         style="@style/Widget.KosKu.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:checked="false"
                         android:text="@string/type_mixed" />
-
-                </com.google.android.material.chip.ChipGroup>
-
-                <View
-                    android:id="@+id/chipDivider"
-                    android:layout_width="1dp"
-                    android:layout_height="24dp"
-                    android:layout_marginStart="12dp"
-                    android:layout_marginEnd="12dp"
-                    android:background="@color/outline" />
-
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/chipGroupPersonal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    app:chipSpacingHorizontal="8dp"
-                    app:singleLine="true">
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipBudget"
-                        style="@style/Widget.KosKu.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checked="false"
-                        android:text="@string/chip_budget" />
                 </com.google.android.material.chip.ChipGroup>
             </LinearLayout>
         </HorizontalScrollView>
@@ -232,7 +225,7 @@
             android:paddingEnd="20dp"
             android:paddingBottom="10dp"
             android:textAppearance="@style/TextAppearance.KosKu.Caption"
-            tools:text="18 kos in all areas" />
+            tools:text="40 kos in all cities" />
 
     </com.google.android.material.appbar.AppBarLayout>
 

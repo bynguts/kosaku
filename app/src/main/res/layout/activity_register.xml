@@ -148,11 +148,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:layout_marginBottom="8dp"
-                android:text="@string/label_area"
+                android:text="@string/label_city"
                 android:textAppearance="@style/TextAppearance.KosKu.Label" />
 
             <Spinner
-                android:id="@+id/spinnerArea"
+                android:id="@+id/spinnerCity"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:background="@drawable/bg_input"
@@ -160,12 +160,12 @@
                 android:spinnerMode="dropdown" />
 
             <TextView
-                android:id="@+id/tvAreaError"
+                android:id="@+id/tvCityError"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="4dp"
-                android:text="@string/error_area"
+                android:text="@string/error_city"
                 android:textAppearance="@style/TextAppearance.KosKu.Caption"
                 android:textColor="@color/danger"
                 android:visibility="gone" />
