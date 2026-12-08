@@ -12,11 +12,12 @@
     android:paddingEnd="16dp"
     android:paddingBottom="12dp">
 
-    <LinearLayout
+    <!-- Frosted glass: the screen behind shows through, blurred (see GlassBarLayout) -->
+    <com.example.kosku.widget.GlassBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_nav_bar"
-        android:elevation="10dp"
+        android:elevation="8dp"
         android:orientation="horizontal"
         android:padding="6dp">
 
@@ -179,5 +180,5 @@
                 android:textAppearance="@style/TextAppearance.KosKu.NavLabel"
                 android:textColor="@color/nav_item" />
         </LinearLayout>
-    </LinearLayout>
+    </com.example.kosku.widget.GlassBarLayout>
 </FrameLayout>
