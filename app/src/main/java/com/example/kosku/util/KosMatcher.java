@@ -9,30 +9,30 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Logika rekomendasi: mencocokkan kos dengan preferensi user
- * (area kampus, tipe kos, budget, dan fasilitas).
+ * Recommendation logic: matches each kos against the user's preferences
+ * (campus area, kos type, budget, and facilities).
  */
 public final class KosMatcher {
 
     private KosMatcher() { }
 
-    /** Kos "Campur" menerima siapa saja; selain itu tipe harus sama. */
+    /** A "Mixed" kos accepts anyone; otherwise the type must be the same. */
     public static boolean isTypeCompatible(String kosType, String wantedType) {
-        return Kos.TYPE_CAMPUR.equals(kosType) || kosType.equals(wantedType);
+        return Kos.TYPE_MIXED.equals(kosType) || kosType.equals(wantedType);
     }
 
     public static boolean isWithinBudget(Kos kos, User user) {
         return kos.getPrice() <= user.getMaxBudget();
     }
 
-    /** Kos direkomendasikan kalau area, tipe, dan budget sesuai. */
+    /** A kos is recommended when the area, type, and budget all match. */
     public static boolean isRecommended(Kos kos, User user) {
         return kos.getArea().equals(user.getArea())
                 && isTypeCompatible(kos.getType(), user.getKosType())
                 && isWithinBudget(kos, user);
     }
 
-    /** Berapa fasilitas yang diinginkan user yang dimiliki kos ini. */
+    /** How many of the user's wanted facilities this kos has. */
     public static int countMatchedFacilities(Kos kos, List<String> wanted) {
         int count = 0;
         for (String facility : wanted) {
@@ -44,8 +44,8 @@ public final class KosMatcher {
     }
 
     /**
-     * Ambil kos yang cocok, diurutkan: fasilitas paling banyak cocok dulu,
-     * kalau sama, yang lebih murah dulu.
+     * Returns matching kos, sorted by most matching facilities first,
+     * then by the cheaper price.
      */
     public static List<Kos> recommend(List<Kos> all, User user) {
         List<Kos> result = new ArrayList<>();
@@ -66,7 +66,7 @@ public final class KosMatcher {
         return result;
     }
 
-    /** Filter berdasarkan kata kunci (nama/alamat/area) dan tipe. type null = semua tipe. */
+    /** Filters by keyword (name/address/area) and type. A null type means all types. */
     public static List<Kos> filter(List<Kos> source, String query, String type) {
         String q = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
         List<Kos> result = new ArrayList<>();

@@ -7,19 +7,19 @@ import android.widget.ImageView;
 import com.example.kosku.R;
 
 /**
- * Menampilkan gambar kos.
- * Kalau ada foto di res/drawable bernama "kos_<id>" (contoh: kos_1.jpg), foto itu yang dipakai.
- * Kalau belum ada, tampilkan ilustrasi gedung dengan latar gradasi warna.
+ * Shows the kos image.
+ * If res/drawable has a photo named "kos_<id>" (e.g. kos_1.jpg), that photo is used.
+ * Otherwise a building illustration on a colored gradient is shown.
  */
 public final class KosImageHelper {
 
     private static final int[][] PALETTE = {
-            {0xFF2F7D66, 0xFF1E5B4F}, // hijau
-            {0xFFF0B45A, 0xFFD9822B}, // kuning
-            {0xFF4A7FB5, 0xFF2C5A8A}, // biru
-            {0xFFD9785C, 0xFFB5523A}, // terakota
-            {0xFF8C6BB1, 0xFF634A8A}, // ungu
-            {0xFF3AA6A0, 0xFF23787A}, // tosca
+            {0xFF2F7D66, 0xFF1E5B4F}, // green
+            {0xFFF0B45A, 0xFFD9822B}, // amber
+            {0xFF4A7FB5, 0xFF2C5A8A}, // blue
+            {0xFFD9785C, 0xFFB5523A}, // terracotta
+            {0xFF8C6BB1, 0xFF634A8A}, // purple
+            {0xFF3AA6A0, 0xFF23787A}, // teal
     };
 
     private KosImageHelper() { }

@@ -32,7 +32,7 @@ import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.Calendar;
 
-/** Form pengajuan sewa kos (form kedua: tanggal, SeekBar durasi, RadioButton pembayaran). */
+/** Rental request form (second form: date, duration SeekBar, payment RadioButtons). */
 public class BookingFormActivity extends AppCompatActivity {
 
     public static final String EXTRA_KOS_ID = "extra_kos_id";
@@ -75,7 +75,7 @@ public class BookingFormActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.tvTopTitle)).setText(R.string.booking_title);
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
 
-        // Ringkasan kos yang dipilih
+        // Summary of the selected kos
         KosImageHelper.bind(findViewById(R.id.imgKos), kos.getId(), kos.getColorIndex(), 8);
         ((TextView) findViewById(R.id.tvKosName)).setText(kos.getName());
         ((TextView) findViewById(R.id.tvKosArea)).setText(
@@ -112,7 +112,7 @@ public class BookingFormActivity extends AppCompatActivity {
         radioGroupPayment.setOnCheckedChangeListener((group, checkedId) ->
                 tvPaymentError.setVisibility(View.GONE));
 
-        // Kembalikan tanggal yang sudah dipilih kalau layar diputar (Activity dibuat ulang)
+        // Restore the chosen date when the screen rotates (the Activity is recreated)
         if (savedInstanceState != null) {
             selectedDate = savedInstanceState.getString(STATE_SELECTED_DATE);
         }
@@ -129,13 +129,13 @@ public class BookingFormActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
-        // Tutup dialog supaya tidak bocor (WindowLeaked) saat Activity dihancurkan
+        // Dismiss dialogs so they do not leak (WindowLeaked) when the Activity is destroyed
         if (datePickerDialog != null) datePickerDialog.dismiss();
         if (successDialog != null) successDialog.dismiss();
         super.onDestroy();
     }
 
-    /** SeekBar mulai dari 0, jadi durasi = progress + 1 (1–12 bulan). */
+    /** The SeekBar starts at 0, so duration = progress + 1 (1–12 months). */
     private int getMonths() {
         return seekDuration.getProgress() + 1;
     }
@@ -143,8 +143,9 @@ public class BookingFormActivity extends AppCompatActivity {
     private void updateSummary() {
         int months = getMonths();
         long price = kos.getPrice();
-        tvDurationValue.setText(getString(R.string.duration_value, months));
-        tvSubtotalLabel.setText(getString(R.string.summary_rent, FormatUtils.rupiah(price), months));
+        String monthsText = getResources().getQuantityString(R.plurals.months, months, months);
+        tvDurationValue.setText(monthsText);
+        tvSubtotalLabel.setText(getString(R.string.summary_rent, FormatUtils.rupiah(price), monthsText));
         tvSubtotal.setText(FormatUtils.rupiah(PriceCalculator.subtotal(price, months)));
 
         int discountPercent = PriceCalculator.discountPercent(months);
@@ -163,7 +164,7 @@ public class BookingFormActivity extends AppCompatActivity {
             inputStartDate.setText(FormatUtils.displayDate(selectedDate));
             layoutStartDate.setError(null);
         }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH));
-        // Tidak boleh memilih tanggal yang sudah lewat
+        // Past dates cannot be selected
         datePickerDialog.getDatePicker().setMinDate(System.currentTimeMillis() - 1000);
         datePickerDialog.show();
     }
@@ -209,7 +210,7 @@ public class BookingFormActivity extends AppCompatActivity {
                 .setCancelable(false)
                 .setPositiveButton(R.string.see_booking, (d, which) -> {
                     Intent intent = new Intent(this, BookingListActivity.class);
-                    // Kalau Booking saya sudah terbuka di belakang, pakai yang itu (tidak dobel)
+                    // Reuse "My bookings" if it is already in the back stack (no duplicates)
                     intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
                     startActivity(intent);
                     finish();

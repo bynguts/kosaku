@@ -20,7 +20,7 @@ import com.google.android.material.button.MaterialButton;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Adapter RecyclerView untuk daftar "Booking saya". */
+/** RecyclerView adapter for the "My bookings" list. */
 public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingViewHolder> {
 
     public interface OnBookingActionListener {
@@ -58,7 +58,9 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
         holder.tvKosName.setText(booking.getKosName());
         holder.tvKosArea.setText(booking.getKosArea());
         holder.tvSchedule.setText(context.getString(R.string.booking_start,
-                FormatUtils.displayDate(booking.getStartDate()), booking.getDurationMonths()));
+                FormatUtils.displayDate(booking.getStartDate()),
+                context.getResources().getQuantityString(R.plurals.months,
+                        booking.getDurationMonths(), booking.getDurationMonths())));
         holder.tvPayment.setText(booking.getPaymentMethod());
         holder.tvTotal.setText(FormatUtils.rupiah(booking.getTotalPrice()));
 

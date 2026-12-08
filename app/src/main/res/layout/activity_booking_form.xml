@@ -26,7 +26,7 @@
             android:paddingEnd="20dp"
             android:paddingBottom="24dp">
 
-            <!-- Ringkasan kos -->
+            <!-- Selected kos summary -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
@@ -71,7 +71,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
                             android:textAppearance="@style/TextAppearance.KosKu.Body"
-                            tools:text="Kos Putra · Kemanggisan" />
+                            tools:text="Male · Kemanggisan" />
 
                         <TextView
                             android:id="@+id/tvKosPrice"
@@ -81,12 +81,12 @@
                             android:textColor="@color/primary"
                             android:textSize="14sp"
                             android:textStyle="bold"
-                            tools:text="Rp1.450.000/bulan" />
+                            tools:text="Rp1,450,000/month" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Form booking -->
+            <!-- Booking form -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -141,7 +141,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:textAppearance="@style/TextAppearance.KosKu.Price"
-                            tools:text="3 bulan" />
+                            tools:text="3 months" />
                     </LinearLayout>
 
                     <SeekBar
@@ -224,7 +224,7 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Ringkasan biaya -->
+            <!-- Cost summary -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -254,7 +254,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:textAppearance="@style/TextAppearance.KosKu.Body"
-                            tools:text="Sewa Rp1.450.000 × 3 bulan" />
+                            tools:text="Rent Rp1,450,000 × 3 months" />
 
                         <TextView
                             android:id="@+id/tvSubtotal"
@@ -262,7 +262,7 @@
                             android:layout_height="wrap_content"
                             android:textColor="@color/text_primary"
                             android:textSize="14sp"
-                            tools:text="Rp4.350.000" />
+                            tools:text="Rp4,350,000" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -279,7 +279,7 @@
                             android:layout_weight="1"
                             android:textColor="@color/success"
                             android:textSize="14sp"
-                            tools:text="Diskon sewa panjang (5%)" />
+                            tools:text="Long-stay discount (5%)" />
 
                         <TextView
                             android:id="@+id/tvDiscount"
@@ -287,7 +287,7 @@
                             android:layout_height="wrap_content"
                             android:textColor="@color/success"
                             android:textSize="14sp"
-                            tools:text="-Rp435.000" />
+                            tools:text="-Rp435,000" />
                     </LinearLayout>
 
                     <View
@@ -317,7 +317,7 @@
                             android:textColor="@color/primary"
                             android:textSize="20sp"
                             android:textStyle="bold"
-                            tools:text="Rp4.350.000" />
+                            tools:text="Rp4,350,000" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

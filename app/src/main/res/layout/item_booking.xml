@@ -73,7 +73,7 @@
                 android:textColor="@color/warning"
                 android:textSize="12sp"
                 android:textStyle="bold"
-                tools:text="Menunggu konfirmasi" />
+                tools:text="Awaiting confirmation" />
         </LinearLayout>
 
         <View
@@ -93,7 +93,7 @@
             android:textSize="14sp"
             app:drawableStartCompat="@drawable/ic_event"
             app:drawableTint="@color/text_hint"
-            tools:text="Mulai 15 Jan 2027 · 6 bulan" />
+            tools:text="Starts 15 Jan 2027 · 6 months" />
 
         <TextView
             android:id="@+id/tvPayment"
@@ -106,7 +106,7 @@
             android:textSize="14sp"
             app:drawableStartCompat="@drawable/ic_wallet"
             app:drawableTint="@color/text_hint"
-            tools:text="Transfer bank" />
+            tools:text="Bank transfer" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -121,7 +121,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:textAppearance="@style/TextAppearance.KosKu.Price"
-                tools:text="Rp8.265.000" />
+                tools:text="Rp8,265,000" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnAction"
@@ -131,7 +131,7 @@
                 android:minHeight="40dp"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
-                tools:text="Batalkan" />
+                tools:text="Cancel" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

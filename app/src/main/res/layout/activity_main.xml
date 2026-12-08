@@ -15,7 +15,7 @@
         app:elevation="0dp"
         app:liftOnScroll="false">
 
-        <!-- Bagian ini ikut tergulung saat list di-scroll -->
+        <!-- This part scrolls away together with the list -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -43,7 +43,7 @@
                         android:layout_height="wrap_content"
                         android:maxLines="1"
                         android:textAppearance="@style/TextAppearance.KosKu.Title"
-                        tools:text="Halo, Budi" />
+                        tools:text="Hi, Budi" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -88,7 +88,7 @@
                     tools:text="BS" />
             </LinearLayout>
 
-            <!-- Kartu ringkasan rekomendasi -->
+            <!-- Recommendation summary card -->
             <LinearLayout
                 android:id="@+id/heroCard"
                 android:layout_width="match_parent"
@@ -115,7 +115,7 @@
                         android:textColor="@color/white"
                         android:textSize="20sp"
                         android:textStyle="bold"
-                        tools:text="3 kos cocok untukmu" />
+                        tools:text="3 kos match you" />
 
                     <TextView
                         android:id="@+id/tvHeroSubtitle"
@@ -125,7 +125,7 @@
                         android:alpha="0.85"
                         android:textColor="@color/white"
                         android:textSize="13sp"
-                        tools:text="Kemanggisan · Putra · maks Rp2.000.000" />
+                        tools:text="Kemanggisan · Male · max Rp2,000,000" />
                 </LinearLayout>
 
                 <ImageView
@@ -136,7 +136,7 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Bagian ini tetap terlihat (pencarian + filter) -->
+        <!-- This part stays pinned (search + filter) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -222,25 +222,25 @@
                         android:text="@string/chip_all" />
 
                     <com.google.android.material.chip.Chip
-                        android:id="@+id/chipPutra"
+                        android:id="@+id/chipMale"
                         style="@style/Widget.KosKu.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/type_putra" />
+                        android:text="@string/type_male" />
 
                     <com.google.android.material.chip.Chip
-                        android:id="@+id/chipPutri"
+                        android:id="@+id/chipFemale"
                         style="@style/Widget.KosKu.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/type_putri" />
+                        android:text="@string/type_female" />
 
                     <com.google.android.material.chip.Chip
-                        android:id="@+id/chipCampur"
+                        android:id="@+id/chipMixed"
                         style="@style/Widget.KosKu.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/type_campur" />
+                        android:text="@string/type_mixed" />
                 </com.google.android.material.chip.ChipGroup>
             </HorizontalScrollView>
 
@@ -252,7 +252,7 @@
                 android:layout_marginTop="4dp"
                 android:layout_marginBottom="8dp"
                 android:textAppearance="@style/TextAppearance.KosKu.Label"
-                tools:text="3 kos ditemukan" />
+                tools:text="3 kos found" />
         </LinearLayout>
     </com.google.android.material.appbar.AppBarLayout>
 

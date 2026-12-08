@@ -65,7 +65,7 @@
                             android:textColor="@color/primary_dark"
                             android:textSize="12sp"
                             android:textStyle="bold"
-                            tools:text="Kos Putra" />
+                            tools:text="Male" />
 
                         <TextView
                             android:id="@+id/tvRooms"
@@ -81,7 +81,7 @@
                             android:textColor="@color/on_accent_container"
                             android:textSize="12sp"
                             android:textStyle="bold"
-                            tools:text="Sisa 3 kamar" />
+                            tools:text="3 rooms left" />
 
                         <View
                             android:layout_width="0dp"
@@ -103,7 +103,7 @@
                             android:textColor="@color/text_primary"
                             android:textSize="14sp"
                             android:textStyle="bold"
-                            tools:text="4,7" />
+                            tools:text="4.7" />
                     </LinearLayout>
 
                     <TextView
@@ -136,7 +136,7 @@
                         android:textAppearance="@style/TextAppearance.KosKu.Body"
                         app:drawableStartCompat="@drawable/ic_school"
                         app:drawableTint="@color/text_hint"
-                        tools:text="350 m dari kampus Kemanggisan" />
+                        tools:text="350 m from Kemanggisan campus" />
 
                     <View
                         android:layout_width="match_parent"
@@ -170,7 +170,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:textAppearance="@style/TextAppearance.KosKu.Body"
-                        tools:text="Kos putra 3 lantai..." />
+                        tools:text="A three-storey male kos..." />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -218,7 +218,7 @@
                                     android:textColor="@color/text_primary"
                                     android:textSize="15sp"
                                     android:textStyle="bold"
-                                    tools:text="Pak Hendra" />
+                                    tools:text="Mr. Hendra" />
 
                                 <TextView
                                     android:id="@+id/tvOwnerPhone"
@@ -260,7 +260,7 @@
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
 
-        <!-- Bar bawah: harga + tombol ajukan sewa -->
+        <!-- Bottom bar: price + book button -->
         <LinearLayout
             android:id="@+id/bottomBar"
             android:layout_width="match_parent"
@@ -286,7 +286,7 @@
                     android:textColor="@color/primary"
                     android:textSize="20sp"
                     android:textStyle="bold"
-                    tools:text="Rp1.450.000" />
+                    tools:text="Rp1,450,000" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -306,7 +306,7 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Tombol kembali & favorit di atas gambar -->
+    <!-- Back and favorite buttons over the image -->
     <LinearLayout
         android:id="@+id/topOverlay"
         android:layout_width="match_parent"

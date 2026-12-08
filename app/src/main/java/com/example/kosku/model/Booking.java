@@ -1,10 +1,10 @@
 package com.example.kosku.model;
 
-/** Pengajuan sewa kos (tabel "bookings"). */
+/** A rental request (the "bookings" table). */
 public class Booking {
 
-    public static final String STATUS_PENDING = "MENUNGGU";
-    public static final String STATUS_CANCELLED = "DIBATALKAN";
+    public static final String STATUS_PENDING = "PENDING";
+    public static final String STATUS_CANCELLED = "CANCELLED";
 
     private long id;
     private long userId;

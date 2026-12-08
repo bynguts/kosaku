@@ -25,7 +25,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Daftar kos yang ditandai favorit oleh user. */
+/** Kos the user marked as favorite. */
 public class FavoriteActivity extends AppCompatActivity implements KosAdapter.OnKosActionListener {
 
     private DatabaseHelper db;
@@ -99,7 +99,7 @@ public class FavoriteActivity extends AppCompatActivity implements KosAdapter.On
 
     @Override
     public void onFavoriteClick(Kos kos) {
-        // Di halaman favorit, menekan hati = hapus dari daftar
+        // On the favorites screen, tapping the heart removes the kos from the list
         db.toggleFavorite(user.getId(), kos.getId());
         loadFavorites();
     }

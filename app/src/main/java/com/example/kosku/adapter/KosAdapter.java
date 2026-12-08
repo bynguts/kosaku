@@ -25,7 +25,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Adapter RecyclerView untuk daftar kos (dipakai di Beranda dan Favorit). */
+/** RecyclerView adapter for the kos list (used on Home and Favorites). */
 public class KosAdapter extends RecyclerView.Adapter<KosAdapter.KosViewHolder> {
 
     public interface OnKosActionListener {
@@ -42,7 +42,7 @@ public class KosAdapter extends RecyclerView.Adapter<KosAdapter.KosViewHolder> {
         this.listener = listener;
     }
 
-    /** user dipakai untuk menampilkan badge "Cocok x/y fasilitas". */
+    /** user is used to show the "x/y facilities match" badge. */
     public void setData(List<Kos> kosList, Set<Long> favorites, User user) {
         items.clear();
         items.addAll(kosList);
@@ -91,7 +91,8 @@ public class KosAdapter extends RecyclerView.Adapter<KosAdapter.KosViewHolder> {
             holder.tvRooms.setText(R.string.rooms_full);
             holder.tvRooms.setBackgroundTintList(ContextCompat.getColorStateList(context, R.color.danger));
         } else {
-            holder.tvRooms.setText(context.getString(R.string.rooms_left, kos.getRoomsAvailable()));
+            holder.tvRooms.setText(context.getResources().getQuantityString(
+                    R.plurals.rooms_left, kos.getRoomsAvailable(), kos.getRoomsAvailable()));
             holder.tvRooms.setBackgroundTintList(ContextCompat.getColorStateList(context, R.color.scrim_dark));
         }
 

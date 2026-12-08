@@ -24,7 +24,7 @@ import com.google.android.material.snackbar.Snackbar;
 
 import java.util.List;
 
-/** Daftar pengajuan sewa milik user: bisa dibatalkan atau dihapus dari riwayat. */
+/** The user's rental requests: they can be cancelled or deleted from history. */
 public class BookingListActivity extends AppCompatActivity implements BookingAdapter.OnBookingActionListener {
 
     private DatabaseHelper db;

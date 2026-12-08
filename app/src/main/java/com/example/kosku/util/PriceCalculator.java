@@ -1,8 +1,8 @@
 package com.example.kosku.util;
 
 /**
- * Hitung biaya sewa. Sewa panjang dapat diskon:
- * 6–11 bulan = 5%, 12 bulan = 10%.
+ * Calculates the rental cost. Long stays get a discount:
+ * 6–11 months = 5%, 12 months = 10%.
  */
 public final class PriceCalculator {
 

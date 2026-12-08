@@ -33,7 +33,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Beranda: rekomendasi kos, pencarian, dan filter tipe kos. */
+/** Home: kos recommendations, search, and kos type filter. */
 public class MainActivity extends AppCompatActivity implements KosAdapter.OnKosActionListener {
 
     private TextView tvGreeting, tvAvatar, tvHeroTitle, tvHeroSubtitle, tvResultCount;
@@ -86,7 +86,7 @@ public class MainActivity extends AppCompatActivity implements KosAdapter.OnKosA
         adapter = new KosAdapter(this);
         recyclerKos.setAdapter(adapter);
 
-        // Navigasi ke Activity lain pakai Intent
+        // Navigate to other Activities with Intents
         findViewById(R.id.btnFavorites).setOnClickListener(v ->
                 startActivity(new Intent(this, FavoriteActivity.class)));
         findViewById(R.id.btnBookings).setOnClickListener(v ->
@@ -110,7 +110,7 @@ public class MainActivity extends AppCompatActivity implements KosAdapter.OnKosA
     @Override
     protected void onResume() {
         super.onResume();
-        // Muat ulang setiap kembali ke Beranda (profil / favorit / sisa kamar bisa berubah)
+        // Reload every time Home is shown again (profile / favorites / rooms may have changed)
         user = db.getUserById(session.getUserId());
         if (user == null) {
             session.logout();
@@ -146,12 +146,12 @@ public class MainActivity extends AppCompatActivity implements KosAdapter.OnKosA
         String type = null;
         if (checkedId == R.id.chipRecommended) {
             source = KosMatcher.recommend(allKos, user);
-        } else if (checkedId == R.id.chipPutra) {
-            type = Kos.TYPE_PUTRA;
-        } else if (checkedId == R.id.chipPutri) {
-            type = Kos.TYPE_PUTRI;
-        } else if (checkedId == R.id.chipCampur) {
-            type = Kos.TYPE_CAMPUR;
+        } else if (checkedId == R.id.chipMale) {
+            type = Kos.TYPE_MALE;
+        } else if (checkedId == R.id.chipFemale) {
+            type = Kos.TYPE_FEMALE;
+        } else if (checkedId == R.id.chipMixed) {
+            type = Kos.TYPE_MIXED;
         }
 
         List<Kos> result = KosMatcher.filter(source, query, type);

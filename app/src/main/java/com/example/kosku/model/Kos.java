@@ -3,12 +3,12 @@ package com.example.kosku.model;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Satu data kos (tabel "kos"). */
+/** One kos (the "kos" table). */
 public class Kos {
 
-    public static final String TYPE_PUTRA = "Putra";
-    public static final String TYPE_PUTRI = "Putri";
-    public static final String TYPE_CAMPUR = "Campur";
+    public static final String TYPE_MALE = "Male";
+    public static final String TYPE_FEMALE = "Female";
+    public static final String TYPE_MIXED = "Mixed";
 
     private long id;
     private String name;

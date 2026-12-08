@@ -29,7 +29,7 @@ import com.google.android.material.chip.ChipGroup;
 
 import java.util.Locale;
 
-/** Detail satu kos. Menerima id kos lewat Intent extra EXTRA_KOS_ID. */
+/** Details of one kos. Receives the kos id through the Intent extra EXTRA_KOS_ID. */
 public class DetailKosActivity extends AppCompatActivity {
 
     public static final String EXTRA_KOS_ID = "extra_kos_id";
@@ -49,7 +49,7 @@ public class DetailKosActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // Status bar transparan dengan ikon putih karena tertimpa gambar kos
+        // Transparent status bar with white icons because it sits over the kos image
         SystemBars.enableDarkTop(this);
         setContentView(R.layout.activity_detail_kos);
 
@@ -97,7 +97,7 @@ public class DetailKosActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        // Dimuat ulang di onResume supaya sisa kamar ter-update setelah booking
+        // Reloaded in onResume so the room count is fresh after a booking
         kos = db.getKosById(kosId);
         if (kos == null) {
             finish();
@@ -108,7 +108,7 @@ public class DetailKosActivity extends AppCompatActivity {
 
     private void bindKos() {
         KosImageHelper.bind(imgKos, kos.getId(), kos.getColorIndex(), 48);
-        tvType.setText(getString(R.string.kos_type_label, kos.getType()));
+        tvType.setText(kos.getType());
         tvRating.setText(FormatUtils.rating(kos.getRating()));
         tvName.setText(kos.getName());
         tvAddress.setText(kos.getAddress());
@@ -126,7 +126,8 @@ public class DetailKosActivity extends AppCompatActivity {
             tvRooms.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.danger_container));
             btnApply.setEnabled(false);
         } else {
-            tvRooms.setText(getString(R.string.rooms_left, kos.getRoomsAvailable()));
+            tvRooms.setText(getResources().getQuantityString(
+                    R.plurals.rooms_left, kos.getRoomsAvailable(), kos.getRoomsAvailable()));
             tvRooms.setTextColor(ContextCompat.getColor(this, R.color.on_accent_container));
             tvRooms.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.accent_container));
             btnApply.setEnabled(true);
@@ -156,14 +157,14 @@ public class DetailKosActivity extends AppCompatActivity {
                 favorite ? R.color.danger : R.color.text_primary));
     }
 
-    /** Implicit Intent: buka lokasi kos di aplikasi peta. */
+    /** Implicit Intent: open the kos location in a maps app. */
     private void openMaps() {
         String coordinate = String.format(Locale.US, "%f,%f", kos.getLatitude(), kos.getLongitude());
         Uri geoUri = Uri.parse("geo:" + coordinate + "?q=" + coordinate + "(" + Uri.encode(kos.getName()) + ")");
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, geoUri));
         } catch (ActivityNotFoundException e) {
-            // Tidak ada aplikasi peta: buka Google Maps lewat browser
+            // No maps app installed: open Google Maps in the browser
             Uri webUri = Uri.parse("https://www.google.com/maps/search/?api=1&query=" + coordinate);
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW, webUri));
@@ -173,7 +174,7 @@ public class DetailKosActivity extends AppCompatActivity {
         }
     }
 
-    /** Implicit Intent: buka aplikasi telepon dengan nomor pemilik. */
+    /** Implicit Intent: open the phone app with the owner's number. */
     private void callOwner() {
         Intent intent = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + kos.getOwnerPhone()));
         try {
@@ -202,7 +203,7 @@ public class DetailKosActivity extends AppCompatActivity {
             return "?";
         }
         String[] parts = name.trim().split("\\s+");
-        // "Pak Hendra" -> "H" (lewati sapaan Pak/Ibu)
+        // "Mr. Hendra" -> "H" (skip the Mr./Mrs. title)
         return parts[parts.length - 1].substring(0, 1).toUpperCase(Locale.ROOT);
     }
 }
