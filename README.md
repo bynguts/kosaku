@@ -8,8 +8,8 @@ Final Project, Mobile Application Development, Semester 2026-1.
 
 | Name | Student ID | Part |
 |---|---|---|
-| _(name)_ | _(student ID)_ | Foundation & Account (Member 1) |
-| _(name)_ | _(student ID)_ | Kos & Booking (Member 2) |
+| Muhammad Muqorrobin Al Anshori | 001202500093 | Foundation & Account (Member 1) |
+| Tyo Naufal Asyarif | 001202500186 | Kos & Booking (Member 2) |
 
 ## Problem
 
