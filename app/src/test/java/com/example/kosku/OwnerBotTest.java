@@ -54,4 +54,13 @@ public class OwnerBotTest {
         // A question about the amount gets the price, not the payment methods
         assertTrue(OwnerBot.reply(kos(), "What's the monthly payment?").startsWith("The rent is"));
     }
+
+    @Test
+    public void availableAboutSomethingElseAnswersThatTopic() {
+        // "available" is asked about parking or WiFi, not about free rooms
+        assertTrue(OwnerBot.reply(kos(), "Is parking available for a motorbike?").startsWith("There"));
+        assertTrue(OwnerBot.reply(kos(), "Is WiFi available?").contains("WiFi"));
+        assertTrue(OwnerBot.reply(kos(), "Is a weekly rent available?").contains("per month"));
+        assertTrue(OwnerBot.reply(kos(), "Is a discount available?").startsWith("The rent is"));
+    }
 }

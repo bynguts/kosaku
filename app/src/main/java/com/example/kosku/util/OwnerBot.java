@@ -26,15 +26,7 @@ public final class OwnerBot {
     public static String reply(Kos kos, String question) {
         String q = question == null ? "" : question.toLowerCase(Locale.ROOT);
 
-        if (has(q, "available", "vacant", "empty", "room left", "rooms left", "still a room", "kamar", "kosong")) {
-            if (kos.isFull()) {
-                return "Sorry, all rooms are taken right now. Save the kos and I'll let you know when one is free.";
-            }
-            return kos.getRoomsAvailable() == 1
-                    ? "Yes, one room is still free. It usually goes quickly, so request it soon if you like it."
-                    : "Yes, " + kos.getRoomsAvailable() + " rooms are still free. Each room is "
-                    + kos.getRoomSize() + ".";
-        }
+        // Specific topics come first: "Is parking available?" is about parking, not about free rooms
         if (has(q, "visit", "survey", "see the room", "view", "look", "lihat", "survei")) {
             return "Of course, you're welcome to visit first. Tap \"Schedule a visit\" on the kos page and pick a "
                     + "time, and I'll confirm it here.";
@@ -89,6 +81,15 @@ public final class OwnerBot {
                 "cash", "bayar", "qris", "gopay", "ovo")) {
             return "You can pay by bank transfer, e-wallet, or on site when you move in. Choose the method in "
                     + "your rental request, then pay from Bookings once I approve it.";
+        }
+        if (has(q, "available", "vacant", "empty", "room left", "rooms left", "still a room", "kamar", "kosong")) {
+            if (kos.isFull()) {
+                return "Sorry, all rooms are taken right now. Save the kos and I'll let you know when one is free.";
+            }
+            return kos.getRoomsAvailable() == 1
+                    ? "Yes, one room is still free. It usually goes quickly, so request it soon if you like it."
+                    : "Yes, " + kos.getRoomsAvailable() + " rooms are still free. Each room is "
+                    + kos.getRoomSize() + ".";
         }
         if (has(q, "where", "address", "location", "nearby", "lokasi", "alamat") || hasWord(q, "near", "far")) {
             String answer = "We're at " + kos.getAddress() + ", " + kos.getArea() + ".";
