@@ -56,12 +56,12 @@ public final class OwnerBot {
                     ? "Yes, married couples are welcome. Please bring a copy of your marriage certificate when you move in."
                     : "Sorry, this kos doesn't accept couples.";
         }
-        if (has(q, "pet", "cat", "dog", "kucing", "hewan")) {
+        if (has(q, "pets", "kucing", "hewan") || hasWord(q, "pet", "cat", "cats", "dog", "dogs")) {
             return kos.getRules().contains(KosFeatures.PETS)
                     ? "Pets are welcome, as long as they stay in your room and the room is kept clean."
                     : "Sorry, pets aren't allowed here.";
         }
-        if (has(q, "park", "motor", "car", "mobil", "parkir")) {
+        if (has(q, "park", "motor", "mobil", "parkir") || hasWord(q, "car", "cars")) {
             return kos.getParking().isEmpty()
                     ? "There's no parking space here, but public transport is close by."
                     : "There is parking for: " + join(kos.getParking()).toLowerCase(Locale.ROOT) + ".";
@@ -76,7 +76,8 @@ public final class OwnerBot {
                     ? "Yes, you can rent weekly for " + FormatUtils.rupiah(kos.getWeeklyPrice()) + " a week."
                     : "Sorry, we only rent per month, with discounts for 6 and 12 months.";
         }
-        if (has(q, "price", "cost", "how much", "rent", "harga", "discount", "promo", "cheaper", "nego")) {
+        if (has(q, "price", "cost", "how much", "rent", "monthly payment", "harga", "discount", "promo",
+                "cheaper", "nego")) {
             String answer = "The rent is " + FormatUtils.rupiah(kos.getPrice()) + " a month";
             if (kos.hasPromo()) {
                 answer += ", and this month you get " + FormatUtils.rupiah(kos.getPromoDiscount())
@@ -84,7 +85,12 @@ public final class OwnerBot {
             }
             return answer + ". Stay 6 months for 5% off, or 12 months for 10% off.";
         }
-        if (has(q, "where", "address", "location", "near", "far", "lokasi", "alamat")) {
+        if (has(q, "pay by", "pay with", "payment method", "bank transfer", "card", "e-wallet", "ewallet",
+                "cash", "bayar", "qris", "gopay", "ovo")) {
+            return "You can pay by bank transfer, e-wallet, or on site when you move in. Choose the method in "
+                    + "your rental request, then pay from Bookings once I approve it.";
+        }
+        if (has(q, "where", "address", "location", "nearby", "lokasi", "alamat") || hasWord(q, "near", "far")) {
             String answer = "We're at " + kos.getAddress() + ", " + kos.getArea() + ".";
             if (kos.getNearestPlace() != null) {
                 answer += " " + kos.getNearestPlace() + " is " + FormatUtils.distance(kos.getNearestDistance()) + " away.";

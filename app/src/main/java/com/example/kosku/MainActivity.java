@@ -47,6 +47,9 @@ public class MainActivity extends AppCompatActivity implements KosAdapter.OnKosA
 
     /** How many kos the vertical list shows before "See all". */
     private static final int LIST_LIMIT = 3;
+    /** Account actions that can wait for a guest to sign in (see SignInPrompt). */
+    private static final String ACTION_SAVE = "save";
+    private static final String ACTION_MESSAGES = "messages";
     private static final int CAROUSEL_LIMIT = 8;
 
     private TextView tvHomeTitle, tvListTitle, tvGreeting, tvPrefSummary, tvUnreadBadge;
@@ -83,6 +86,13 @@ public class MainActivity extends AppCompatActivity implements KosAdapter.OnKosA
         db = DatabaseHelper.getInstance(this);
         session = new SessionManager(this);
         signInPrompt = new SignInPrompt(this);
+        // A guest who signs in to save a kos: it is saved unless that account already saved it
+        signInPrompt.register(ACTION_MESSAGES, arg -> startActivity(new Intent(this, InboxActivity.class)));
+        signInPrompt.register(ACTION_SAVE, kosId -> {
+            if (!db.isFavorite(session.getUserId(), kosId)) {
+                toggleFavorite(kosId);
+            }
+        });
 
         tvHomeTitle = findViewById(R.id.tvHomeTitle);
         tvListTitle = findViewById(R.id.tvListTitle);
@@ -117,13 +127,15 @@ public class MainActivity extends AppCompatActivity implements KosAdapter.OnKosA
             openSearch(intent);
         });
         findViewById(R.id.btnMessages).setOnClickListener(v ->
-                signInPrompt.run(() -> startActivity(new Intent(this, InboxActivity.class))));
+                signInPrompt.run(ACTION_MESSAGES));
         findViewById(R.id.btnBrowseAll).setOnClickListener(v -> openSearch(new KosFilter()));
         findViewById(R.id.tvResultCount).setOnClickListener(v -> {
             KosFilter filter = new KosFilter();
             if (user != null) {
                 // The full list of matches: same city, type and budget
                 filter.city = user.getCity();
+                filter.type = user.getKosType();
+                filter.orMixed = true; // a Mixed kos accepts everyone, like the matches on Home
                 filter.maxPrice = Math.min(user.getMaxBudget(), KosFilter.PRICE_MAX);
             } else {
                 filter.sort = KosFilter.SORT_RATING;
@@ -361,22 +373,22 @@ public class MainActivity extends AppCompatActivity implements KosAdapter.OnKosA
             toggleFavorite(kos);
         } else {
             // A guest signs in first; the kos is then saved (unless that account already saved it)
-            signInPrompt.run(() -> {
-                if (!db.isFavorite(session.getUserId(), kos.getId())) {
-                    toggleFavorite(kos);
-                }
-            });
+            signInPrompt.run(ACTION_SAVE, kos.getId());
         }
     }
 
     private void toggleFavorite(Kos kos) {
-        boolean favorite = db.toggleFavorite(session.getUserId(), kos.getId());
+        toggleFavorite(kos.getId());
+    }
+
+    private void toggleFavorite(long kosId) {
+        boolean favorite = db.toggleFavorite(session.getUserId(), kosId);
         if (favorite) {
-            favoriteIds.add(kos.getId());
+            favoriteIds.add(kosId);
         } else {
-            favoriteIds.remove(kos.getId());
+            favoriteIds.remove(kosId);
         }
-        adapter.setFavorite(kos.getId(), favorite);
+        adapter.setFavorite(kosId, favorite);
         Snackbar.make(findViewById(R.id.main),
                 favorite ? R.string.favorite_added : R.string.favorite_removed,
                 Snackbar.LENGTH_SHORT).setAnchorView(R.id.bottomNav).show();

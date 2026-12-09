@@ -117,4 +117,16 @@ public class KosFilterTest {
         assertTrue(copy.verifiedOnly);
         assertFalse(copy.features.isEmpty());
     }
+
+    @Test
+    public void matchesListAlsoShowsMixedKos() {
+        KosFilter f = new KosFilter();
+        f.city = "Jakarta Barat";
+        f.type = Kos.TYPE_FEMALE;
+        assertEquals(0, f.apply(sample()).size());
+        // A Mixed kos accepts everyone, so a user's matches include it
+        f.orMixed = true;
+        assertEquals(1, f.apply(sample()).size());
+        assertEquals(3, f.apply(sample()).get(0).getId());
+    }
 }

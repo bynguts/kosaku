@@ -40,6 +40,7 @@ public class BookingFormActivity extends AppCompatActivity {
 
     public static final String EXTRA_KOS_ID = "extra_kos_id";
     private static final String STATE_SELECTED_DATE = "state_selected_date";
+    private static final String STATE_SENT_BOOKING = "state_sent_booking";
 
     private TextInputLayout layoutStartDate;
     private TextInputEditText inputStartDate, inputNote;
@@ -57,6 +58,8 @@ public class BookingFormActivity extends AppCompatActivity {
     private String selectedDate; // format yyyy-MM-dd
     private DatePickerDialog datePickerDialog;
     private AlertDialog successDialog;
+    /** The request sent from this screen, so the success dialog survives a rotation. */
+    private long sentBookingId = -1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -129,16 +132,21 @@ public class BookingFormActivity extends AppCompatActivity {
         // Restore the chosen date when the screen rotates (the Activity is recreated)
         if (savedInstanceState != null) {
             selectedDate = savedInstanceState.getString(STATE_SELECTED_DATE);
+            sentBookingId = savedInstanceState.getLong(STATE_SENT_BOOKING, -1);
         }
 
         findViewById(R.id.btnSubmit).setOnClickListener(v -> submit());
         updateSummary();
+        if (sentBookingId != -1) {
+            showSuccess(sentBookingId);
+        }
     }
 
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putString(STATE_SELECTED_DATE, selectedDate);
+        outState.putLong(STATE_SENT_BOOKING, sentBookingId);
     }
 
     @Override
@@ -191,9 +199,17 @@ public class BookingFormActivity extends AppCompatActivity {
     }
 
     private void submit() {
+        if (sentBookingId != -1) {
+            showSuccess(sentBookingId); // already sent (double tap)
+            return;
+        }
         boolean valid = true;
         if (selectedDate == null) {
             layoutStartDate.setError(getString(R.string.error_start_date));
+            valid = false;
+        } else if (selectedDate.compareTo(FormatUtils.toDbDate(new java.util.Date())) < 0) {
+            // Picked earlier and the day has passed since (yyyy-MM-dd sorts like a date)
+            layoutStartDate.setError(getString(R.string.error_start_date_past));
             valid = false;
         }
         int paymentId = radioGroupPayment.getCheckedRadioButtonId();
@@ -221,10 +237,19 @@ public class BookingFormActivity extends AppCompatActivity {
 
         long bookingId = db.createBooking(booking);
         if (bookingId == -1) {
-            Toast.makeText(this, R.string.kos_full_message, Toast.LENGTH_SHORT).show();
+            Kos latest = db.getKosById(kos.getId());
+            Toast.makeText(this, latest == null || latest.isFull()
+                    ? R.string.kos_full_message : R.string.error_generic, Toast.LENGTH_SHORT).show();
             return;
         }
+        sentBookingId = bookingId;
+        showSuccess(bookingId);
+    }
 
+    private void showSuccess(long bookingId) {
+        if (successDialog != null && successDialog.isShowing()) {
+            return;
+        }
         View successView = getLayoutInflater().inflate(R.layout.dialog_success, null);
         successDialog = new MaterialAlertDialogBuilder(this)
                 .setView(successView)

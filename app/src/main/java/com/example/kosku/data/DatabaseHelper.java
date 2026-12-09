@@ -288,6 +288,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     @Override
+    public void onDowngrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        // An older build installed over a newer database (for example after switching
+        // branches): start again with fresh sample data instead of crashing
+        onUpgrade(db, oldVersion, newVersion);
+    }
+
+    @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         // Sample app: the old tables are dropped and recreated with fresh sample data
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_REVIEWS);
@@ -534,13 +541,27 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     /** True while the user has a request for this kos that is not cancelled or finished. */
     public boolean hasOpenBooking(long userId, long kosId) {
+        return getOpenBookingId(userId, kosId) != -1;
+    }
+
+    /**
+     * The user's request for this kos that is still going (waiting, approved, paid) or
+     * whose rental period they are living in now, or -1. One person rents one room per kos
+     * at a time.
+     */
+    public long getOpenBookingId(long userId, long kosId) {
         SQLiteDatabase db = getReadableDatabase();
-        try (Cursor cursor = db.rawQuery("SELECT 1 FROM " + TABLE_BOOKINGS
-                        + " WHERE " + BOOK_USER_ID + " = ? AND " + BOOK_KOS_ID + " = ? AND "
-                        + BOOK_STATUS + " IN (?, ?, ?)",
+        try (Cursor cursor = db.rawQuery("SELECT " + BOOK_ID + " FROM " + TABLE_BOOKINGS
+                        + " WHERE " + BOOK_USER_ID + " = ? AND " + BOOK_KOS_ID + " = ? AND ("
+                        + BOOK_STATUS + " IN (?, ?, ?)"
+                        // A tenant who moved in counts until the rental period is over
+                        + " OR (" + BOOK_STATUS + " = ? AND date(" + BOOK_START_DATE + ", '+' || "
+                        + BOOK_DURATION + " || ' months') > date('now', 'localtime')))"
+                        + " ORDER BY " + BOOK_ID + " DESC LIMIT 1",
                 new String[]{String.valueOf(userId), String.valueOf(kosId),
-                        Booking.STATUS_PENDING, Booking.STATUS_APPROVED, Booking.STATUS_PAID})) {
-            return cursor.moveToFirst();
+                        Booking.STATUS_PENDING, Booking.STATUS_APPROVED, Booking.STATUS_PAID,
+                        Booking.STATUS_ACTIVE})) {
+            return cursor.moveToFirst() ? cursor.getLong(0) : -1;
         }
     }
 
@@ -686,7 +707,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     /** True while the user has a visit to this kos that is not cancelled. */
     public boolean hasOpenSurvey(long userId, long kosId) {
         try (Cursor c = getReadableDatabase().rawQuery("SELECT 1 FROM " + TABLE_SURVEYS
-                        + " WHERE " + SURVEY_USER_ID + " = ? AND " + SURVEY_KOS_ID + " = ? AND " + SURVEY_STATUS + " != ?",
+                        + " WHERE " + SURVEY_USER_ID + " = ? AND " + SURVEY_KOS_ID + " = ? AND " + SURVEY_STATUS + " != ?"
+                        // A visit whose day has passed no longer blocks booking a new one
+                        + " AND " + SURVEY_DATE + " >= date('now', 'localtime')",
                 new String[]{String.valueOf(userId), String.valueOf(kosId), Survey.STATUS_CANCELLED})) {
             return c.moveToFirst();
         }
@@ -934,6 +957,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = getWritableDatabase();
         db.beginTransaction();
         try {
+            // One review per tenant and kos, also when Post is tapped twice
+            if (!canReview(review.getUserId(), review.getKosId())) {
+                return -1;
+            }
             ContentValues v = new ContentValues();
             v.put(REVIEW_KOS_ID, review.getKosId());
             v.put(REVIEW_USER_ID, review.getUserId());

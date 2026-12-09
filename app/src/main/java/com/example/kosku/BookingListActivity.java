@@ -137,7 +137,7 @@ public class BookingListActivity extends AppCompatActivity
     @Override
     protected void onResume() {
         super.onResume();
-        if (session.isLoggedIn()) {
+        if (signInPrompt.isSignedIn()) {
             db.processOwnerReplies(session.getUserId());
         }
         load();
@@ -161,7 +161,7 @@ public class BookingListActivity extends AppCompatActivity
     }
 
     private void load() {
-        if (!session.isLoggedIn()) {
+        if (!signInPrompt.isSignedIn()) {
             // Guest: no bookings without an account, invite them to sign in
             tabs.setVisibility(View.GONE);
             recyclerView.setAdapter(bookingAdapter);
@@ -207,7 +207,7 @@ public class BookingListActivity extends AppCompatActivity
     /** Keep checking for the owner's answer only while something is waiting for it. */
     private void scheduleRefresh() {
         handler.removeCallbacks(refresh);
-        if (!session.isLoggedIn()) {
+        if (!signInPrompt.isSignedIn()) {
             return;
         }
         boolean waiting = false;

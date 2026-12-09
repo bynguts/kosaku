@@ -34,7 +34,10 @@ import com.example.kosku.util.SystemBars;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Chat with the owner of one kos (kos id as an Intent extra). Messages are stored in the
@@ -63,7 +66,8 @@ public class ChatActivity extends AppCompatActivity {
     private TextView tvTyping;
     private final Handler handler = new Handler(Looper.getMainLooper());
     /** Owner replies still to be sent (they are sent right away if the screen closes). */
-    private final java.util.ArrayList<String> pendingQuestions = new java.util.ArrayList<>();
+    /** Owner answers already saved but still "being typed" (hidden for a moment). */
+    private final Set<Long> typingReplies = new HashSet<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -138,12 +142,9 @@ public class ChatActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
-        // Don't lose an answer that was still "being typed"
+        // The answers are already saved; only their "typing" delay is dropped
         handler.removeCallbacksAndMessages(null);
-        for (String question : pendingQuestions) {
-            db.sendMessage(new ChatMessage(userId, kos.getId(), ChatMessage.FROM_OWNER, OwnerBot.reply(kos, question)));
-        }
-        pendingQuestions.clear();
+        typingReplies.clear();
         super.onDestroy();
     }
 
@@ -166,23 +167,27 @@ public class ChatActivity extends AppCompatActivity {
             return;
         }
         db.sendMessage(new ChatMessage(userId, kos.getId(), ChatMessage.FROM_USER, body));
-        reload();
-        // The owner "types" for a moment, then answers
-        pendingQuestions.add(body);
+        // The answer is saved right away, so it is never lost if the app is closed,
+        // but it stays hidden while the owner "types" for a moment
+        long replyId = db.sendMessage(new ChatMessage(userId, kos.getId(), ChatMessage.FROM_OWNER,
+                OwnerBot.reply(kos, body)));
+        typingReplies.add(replyId);
         tvTyping.setVisibility(View.VISIBLE);
+        reload();
         handler.postDelayed(() -> {
-            if (pendingQuestions.isEmpty()) {
-                return;
-            }
-            String question = pendingQuestions.remove(0);
-            db.sendMessage(new ChatMessage(userId, kos.getId(), ChatMessage.FROM_OWNER, OwnerBot.reply(kos, question)));
-            tvTyping.setVisibility(pendingQuestions.isEmpty() ? View.GONE : View.VISIBLE);
+            typingReplies.remove(replyId);
+            tvTyping.setVisibility(typingReplies.isEmpty() ? View.GONE : View.VISIBLE);
             reload();
         }, REPLY_DELAY_MS);
     }
 
     private void reload() {
-        List<ChatMessage> messages = db.getMessages(userId, kos.getId());
+        List<ChatMessage> messages = new ArrayList<>();
+        for (ChatMessage message : db.getMessages(userId, kos.getId())) {
+            if (!typingReplies.contains(message.getId())) {
+                messages.add(message);
+            }
+        }
         db.markChatRead(userId, kos.getId());
         adapter.setData(messages);
         if (adapter.getItemCount() > 0) {

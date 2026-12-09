@@ -95,7 +95,8 @@
     <string name="submit_booking">Send request</string>
     <string name="error_start_date">Please select a move-in date.</string>
     <string name="error_payment">Please select a payment method.</string>
-    <string name="error_active_booking">You already have an active request for this kos.</string>
+    <string name="error_active_booking">You already have a request for this kos, or you live there now.</string>
+    <string name="error_start_date_past">This date has passed. Pick today or a later day.</string>
     <string name="booking_success_title">Request sent</string>
     <string name="booking_success_message">The owner will answer in a moment. Follow the progress and pay from Bookings once it is approved.</string>
 
@@ -341,6 +342,7 @@
     <string name="step_waiting_owner">Waiting for the owner</string>
     <string name="step_waiting_payment">Waiting for your payment</string>
     <string name="step_waiting_move_in">Waiting for move-in day</string>
+    <string name="step_ready_check_in">Ready to check in</string>
     <string name="pay_now">Pay now</string>
     <string name="pay_confirm_title">Confirm payment</string>
     <string name="pay_confirm_message">Pay %1$s by %2$s? This is a simulation: no real money is charged.</string>

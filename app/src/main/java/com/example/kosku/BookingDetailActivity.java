@@ -178,8 +178,9 @@ public class BookingDetailActivity extends AppCompatActivity {
         listSteps.removeAllViews();
         String[] times = {booking.getCreatedAt(), booking.getApprovedAt(), booking.getPaidAt(), booking.getMovedInAt()};
         int[] titles = {R.string.step_requested, R.string.step_approved, R.string.step_paid, R.string.step_moved_in};
+        boolean moveInDay = FormatUtils.toDbDate(new Date()).compareTo(booking.getStartDate()) >= 0;
         int[] waiting = {R.string.step_requested, R.string.step_waiting_owner, R.string.step_waiting_payment,
-                R.string.step_waiting_move_in};
+                moveInDay ? R.string.step_ready_check_in : R.string.step_waiting_move_in};
         int reached = booking.getStep();
         for (int i = 0; i < titles.length; i++) {
             View row = LayoutInflater.from(this).inflate(R.layout.item_step, listSteps, false);

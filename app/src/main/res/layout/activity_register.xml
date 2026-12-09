@@ -10,6 +10,7 @@
     tools:context=".RegisterActivity">
 
     <ScrollView
+        android:id="@+id/scrollForm"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:fillViewport="true">
@@ -385,6 +386,16 @@
                 android:text="@string/agree_terms"
                 android:textAppearance="@style/TextAppearance.KosKu.Body"
                 app:buttonCompat="@null" />
+
+            <TextView
+                android:id="@+id/tvAgreeError"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/error_terms"
+                android:textAppearance="@style/TextAppearance.KosKu.Caption"
+                android:textColor="@color/danger"
+                android:visibility="gone" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSubmit"

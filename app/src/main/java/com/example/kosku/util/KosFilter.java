@@ -29,6 +29,8 @@ public class KosFilter implements Serializable {
     public String city;
     /** null = every type */
     public String type;
+    /** With a type set: also show Mixed kos, which accept everyone (used for a user's matches). */
+    public boolean orMixed;
     public long minPrice = PRICE_MIN;
     public long maxPrice = PRICE_MAX;
     /** Room facilities, shared facilities, parking and rules the kos must all have. */
@@ -44,6 +46,7 @@ public class KosFilter implements Serializable {
         f.query = query;
         f.city = city;
         f.type = type;
+        f.orMixed = orMixed;
         f.minPrice = minPrice;
         f.maxPrice = maxPrice;
         f.features = new LinkedHashSet<>(features);
@@ -70,6 +73,7 @@ public class KosFilter implements Serializable {
     /** Clears the filter sheet options; the search text, city and sort order stay. */
     public void resetSheet() {
         type = null;
+        orMixed = false;
         minPrice = PRICE_MIN;
         maxPrice = PRICE_MAX;
         features.clear();
@@ -81,7 +85,8 @@ public class KosFilter implements Serializable {
 
     public boolean matches(Kos kos) {
         if (city != null && !city.equals(kos.getCity())) return false;
-        if (type != null && !type.equals(kos.getType())) return false;
+        if (type != null && !type.equals(kos.getType())
+                && !(orMixed && Kos.TYPE_MIXED.equals(kos.getType()))) return false;
         if (kos.getPrice() < minPrice) return false;
         // The top of the slider means "and above"
         if (maxPrice < PRICE_MAX && kos.getPrice() > maxPrice) return false;

@@ -2,6 +2,7 @@ package com.example.kosku;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Patterns;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
@@ -84,6 +85,9 @@ public class LoginActivity extends AppCompatActivity {
         boolean valid = true;
         if (email.isEmpty()) {
             layoutEmail.setError(getString(R.string.error_required));
+            valid = false;
+        } else if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            layoutEmail.setError(getString(R.string.error_email));
             valid = false;
         }
         if (password.isEmpty()) {

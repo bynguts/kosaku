@@ -57,6 +57,8 @@ public class SearchActivity extends AppCompatActivity implements KosAdapter.OnKo
 
     /** Optional KosFilter sent by Home (banners, city tiles, budget tiles, "See all"). */
     public static final String EXTRA_FILTER = "extra_filter";
+    /** Account action that can wait for a guest to sign in (see SignInPrompt). */
+    private static final String ACTION_SAVE = "save";
     /** Open with the keyboard up, ready to type. */
     public static final String EXTRA_FOCUS_SEARCH = "extra_focus_search";
 
@@ -103,6 +105,12 @@ public class SearchActivity extends AppCompatActivity implements KosAdapter.OnKo
         db = DatabaseHelper.getInstance(this);
         session = new SessionManager(this);
         signInPrompt = new SignInPrompt(this);
+        // A guest who signs in to save a kos: it is saved unless that account already saved it
+        signInPrompt.register(ACTION_SAVE, kosId -> {
+            if (!db.isFavorite(session.getUserId(), kosId)) {
+                toggleFavorite(kosId);
+            }
+        });
         inputSearch = findViewById(R.id.inputSearch);
         btnClearSearch = findViewById(R.id.btnClearSearch);
         chipGroupFilter = findViewById(R.id.chipGroupFilter);
@@ -155,6 +163,7 @@ public class SearchActivity extends AppCompatActivity implements KosAdapter.OnKo
             filter.type = id == R.id.chipMale ? Kos.TYPE_MALE
                     : id == R.id.chipFemale ? Kos.TYPE_FEMALE
                     : id == R.id.chipMixed ? Kos.TYPE_MIXED : null;
+            filter.orMixed = false; // a chip picked by hand means exactly that type
             applyFilter();
         });
         chipDeals.setOnCheckedChangeListener((button, checked) -> {
@@ -361,10 +370,12 @@ public class SearchActivity extends AppCompatActivity implements KosAdapter.OnKo
         syncing = false;
 
         chipSort.setText(SORT_LABELS[filter.sort]);
-        int sheetCount = filter.countSheetFilters() - (filter.type != null ? 1 : 0) - (filter.promoOnly ? 1 : 0);
+        boolean priceSet = filter.minPrice > KosFilter.PRICE_MIN || filter.maxPrice < KosFilter.PRICE_MAX;
+        // Type, deals and price have their own chips, so the badge counts the rest
+        int sheetCount = filter.countSheetFilters() - (filter.type != null ? 1 : 0)
+                - (filter.promoOnly ? 1 : 0) - (priceSet ? 1 : 0);
         chipFilters.setText(sheetCount > 0 ? getString(R.string.filters_count, sheetCount) : getString(R.string.filters));
         chipFilters.setChipBackgroundColorResource(sheetCount > 0 ? R.color.primary_container : R.color.chip_filter_bg);
-        boolean priceSet = filter.minPrice > KosFilter.PRICE_MIN || filter.maxPrice < KosFilter.PRICE_MAX;
         chipPrice.setVisibility(priceSet ? View.VISIBLE : View.GONE);
         if (priceSet) {
             chipPrice.setText(priceRangeLabel(filter));
@@ -399,22 +410,22 @@ public class SearchActivity extends AppCompatActivity implements KosAdapter.OnKo
             toggleFavorite(kos);
         } else {
             // A guest signs in first; the kos is then saved (unless that account already saved it)
-            signInPrompt.run(() -> {
-                if (!db.isFavorite(session.getUserId(), kos.getId())) {
-                    toggleFavorite(kos);
-                }
-            });
+            signInPrompt.run(ACTION_SAVE, kos.getId());
         }
     }
 
     private void toggleFavorite(Kos kos) {
-        boolean favorite = db.toggleFavorite(session.getUserId(), kos.getId());
+        toggleFavorite(kos.getId());
+    }
+
+    private void toggleFavorite(long kosId) {
+        boolean favorite = db.toggleFavorite(session.getUserId(), kosId);
         if (favorite) {
-            favoriteIds.add(kos.getId());
+            favoriteIds.add(kosId);
         } else {
-            favoriteIds.remove(kos.getId());
+            favoriteIds.remove(kosId);
         }
-        adapter.setFavorite(kos.getId(), favorite);
+        adapter.setFavorite(kosId, favorite);
         Snackbar.make(findViewById(R.id.main),
                 favorite ? R.string.favorite_added : R.string.favorite_removed,
                 Snackbar.LENGTH_SHORT).setAnchorView(R.id.bottomNav).show();

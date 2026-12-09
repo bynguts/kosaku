@@ -83,6 +83,11 @@ public class DetailKosActivity extends AppCompatActivity {
     private static final String SHARED_PHOTO = "kos_photo";
     private static final String[] VISIT_TIMES = {"09:00", "11:00", "13:00", "15:00", "17:00", "19:00"};
     private static final int SIMILAR_LIMIT = 8;
+    /** Account actions that can wait for a guest to sign in (see SignInPrompt). */
+    private static final String ACTION_SAVE = "save";
+    private static final String ACTION_VISIT = "visit";
+    private static final String ACTION_CHAT = "chat";
+    private static final String ACTION_APPLY = "apply";
 
     /** The list photo that was tapped last; only one view may carry the shared name. */
     private static WeakReference<View> lastSharedPhoto;
@@ -117,6 +122,7 @@ public class DetailKosActivity extends AppCompatActivity {
     private final ReviewAdapter reviewAdapter = new ReviewAdapter();
     private KosCardAdapter similarAdapter;
     private MaterialButton btnFavorite, btnApply, btnVisit, btnVisitCard, btnWriteReview;
+    private BottomSheetDialog visitSheet;
     private TextView tvVerified, tvRooms, tvName, tvAreaCity, tvRating, tvType;
     private TextView tvRoomSize, tvElectricity, tvDeposit, tvDescription, tvAddress;
     private TextView tvOwnerInitial, tvOwnerName, tvOwnerStats, tvPrice, tvPriceNote, tvSimilarTitle;
@@ -224,27 +230,40 @@ public class DetailKosActivity extends AppCompatActivity {
         btnBack.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         // Saving, visiting, chatting and renting need an account: guests sign in first,
         // then the action continues
+        // A guest who signs in to save: the kos is saved unless that account already saved it
+        // (These can run before onResume when the screen was recreated behind Login,
+        // so they load the kos themselves.)
+        signInPrompt.register(ACTION_SAVE, arg -> {
+            if (loadKos() && !db.isFavorite(session.getUserId(), kos.getId())) {
+                toggleFavorite();
+            }
+        });
+        signInPrompt.register(ACTION_VISIT, arg -> {
+            if (loadKos()) showVisitSheet();
+        });
+        signInPrompt.register(ACTION_CHAT, arg -> {
+            if (loadKos()) ChatActivity.open(this, kos.getId());
+        });
+        signInPrompt.register(ACTION_APPLY, arg -> {
+            if (loadKos()) openBookingForm();
+        });
         btnFavorite.setOnClickListener(v -> {
             if (signInPrompt.isSignedIn()) {
                 toggleFavorite();
             } else {
-                signInPrompt.run(() -> {
-                    if (!db.isFavorite(session.getUserId(), kos.getId())) {
-                        toggleFavorite();
-                    }
-                });
+                signInPrompt.run(ACTION_SAVE);
             }
         });
-        View.OnClickListener visit = v -> signInPrompt.run(this::showVisitSheet);
+        View.OnClickListener visit = v -> signInPrompt.run(ACTION_VISIT);
         btnVisit.setOnClickListener(visit);
         btnVisitCard.setOnClickListener(visit);
-        View.OnClickListener chat = v -> signInPrompt.run(() -> ChatActivity.open(this, kos.getId()));
+        View.OnClickListener chat = v -> signInPrompt.run(ACTION_CHAT);
         findViewById(R.id.btnChat).setOnClickListener(chat);
         findViewById(R.id.btnChatOwner).setOnClickListener(chat);
         findViewById(R.id.btnShare).setOnClickListener(v -> shareKos());
         findViewById(R.id.btnMaps).setOnClickListener(v -> openMaps());
         findViewById(R.id.btnCall).setOnClickListener(v -> callOwner());
-        btnApply.setOnClickListener(v -> signInPrompt.run(this::openBookingForm));
+        btnApply.setOnClickListener(v -> signInPrompt.run(ACTION_APPLY));
         btnWriteReview.setOnClickListener(v -> {
             Intent intent = new Intent(this, ReviewFormActivity.class);
             intent.putExtra(ReviewFormActivity.EXTRA_KOS_ID, kos.getId());
@@ -262,6 +281,14 @@ public class DetailKosActivity extends AppCompatActivity {
             return;
         }
         bindKos();
+    }
+
+    /** Makes sure the kos is loaded; false when it no longer exists. */
+    private boolean loadKos() {
+        if (kos == null) {
+            kos = db.getKosById(kosId);
+        }
+        return kos != null;
     }
 
     private void bindKos() {
@@ -286,12 +313,19 @@ public class DetailKosActivity extends AppCompatActivity {
             tvRooms.setTextColor(ContextCompat.getColor(this, R.color.danger));
             tvRooms.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.danger_container));
             btnApply.setEnabled(false);
+            btnApply.setText(R.string.apply_rent);
         } else {
             tvRooms.setText(getResources().getQuantityString(
                     R.plurals.rooms_left, kos.getRoomsAvailable(), kos.getRoomsAvailable()));
             tvRooms.setTextColor(ContextCompat.getColor(this, R.color.warning));
             tvRooms.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.warning_container));
             btnApply.setEnabled(true);
+            btnApply.setText(R.string.apply_rent);
+        }
+        // Already asked for (or living in) this kos: the button leads to that request instead
+        if (signInPrompt.isSignedIn() && db.hasOpenBooking(session.getUserId(), kos.getId())) {
+            btnApply.setEnabled(true);
+            btnApply.setText(R.string.see_request);
         }
 
         // Room specs
@@ -493,7 +527,11 @@ public class DetailKosActivity extends AppCompatActivity {
                     .putExtra(BookingListActivity.EXTRA_TAB, BookingListActivity.TAB_VISITS));
             return;
         }
+        if (visitSheet != null && visitSheet.isShowing()) {
+            return; // already open (double tap)
+        }
         BottomSheetDialog sheet = new BottomSheetDialog(this);
+        visitSheet = sheet;
         View content = LayoutInflater.from(this).inflate(R.layout.bottom_sheet_visit, null);
         sheet.setContentView(content);
         sheet.getBehavior().setSkipCollapsed(true);
@@ -530,6 +568,13 @@ public class DetailKosActivity extends AppCompatActivity {
             if (dayChip == null || timeChip == null) {
                 return;
             }
+            if (db.hasOpenSurvey(session.getUserId(), kos.getId())) {
+                // Sent already (double tap): don't book a second visit
+                sheet.dismiss();
+                bindVisit();
+                return;
+            }
+            v.setEnabled(false);
             TextInputEditText note = content.findViewById(R.id.inputVisitNote);
             Survey survey = new Survey();
             survey.setUserId(session.getUserId());
@@ -538,6 +583,7 @@ public class DetailKosActivity extends AppCompatActivity {
             survey.setTime(timeChip.getText().toString());
             survey.setNote(note.getText() == null ? "" : note.getText().toString().trim());
             if (db.createSurvey(survey) == -1) {
+                v.setEnabled(true);
                 Toast.makeText(this, R.string.error_generic, Toast.LENGTH_SHORT).show();
                 return;
             }
@@ -702,12 +748,16 @@ public class DetailKosActivity extends AppCompatActivity {
     }
 
     private void openBookingForm() {
-        if (kos.isFull()) {
-            Toast.makeText(this, R.string.kos_full_message, Toast.LENGTH_SHORT).show();
+        long openBookingId = db.getOpenBookingId(session.getUserId(), kos.getId());
+        if (openBookingId != -1) {
+            // One request per kos: show the one that is already going
+            Intent intent = new Intent(this, BookingDetailActivity.class);
+            intent.putExtra(BookingDetailActivity.EXTRA_BOOKING_ID, openBookingId);
+            startActivity(intent);
             return;
         }
-        if (db.hasOpenBooking(session.getUserId(), kos.getId())) {
-            Toast.makeText(this, R.string.error_active_booking, Toast.LENGTH_SHORT).show();
+        if (kos.isFull()) {
+            Toast.makeText(this, R.string.kos_full_message, Toast.LENGTH_SHORT).show();
             return;
         }
         Intent intent = new Intent(this, BookingFormActivity.class);
@@ -722,5 +772,13 @@ public class DetailKosActivity extends AppCompatActivity {
         String[] parts = name.trim().split("\\s+");
         // "Mr. Hendra" -> "H" (skip the Mr./Mrs. title)
         return parts[parts.length - 1].substring(0, 1).toUpperCase(Locale.ROOT);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (visitSheet != null && visitSheet.isShowing()) {
+            visitSheet.dismiss();
+        }
+        super.onDestroy();
     }
 }

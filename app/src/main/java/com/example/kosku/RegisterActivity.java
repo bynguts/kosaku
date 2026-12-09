@@ -13,6 +13,7 @@ import android.widget.RadioGroup;
 import android.widget.SeekBar;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.ScrollView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -62,6 +63,8 @@ public class RegisterActivity extends AppCompatActivity {
     private List<CheckBox> facilityCheckBoxes;
     private SeekBar seekBudget;
     private CheckBox cbAgree;
+    private TextView tvAgreeError;
+    private ScrollView scrollForm;
 
     private DatabaseHelper db;
     private SessionManager session;
@@ -115,6 +118,11 @@ public class RegisterActivity extends AppCompatActivity {
         seekBudget = findViewById(R.id.seekBudget);
         tvBudgetValue = findViewById(R.id.tvBudgetValue);
         cbAgree = findViewById(R.id.cbAgree);
+        tvAgreeError = findViewById(R.id.tvAgreeError);
+        scrollForm = findViewById(R.id.scrollForm);
+        cbAgree.setOnCheckedChangeListener((button, checked) -> {
+            if (checked) tvAgreeError.setVisibility(View.GONE);
+        });
 
         // Checkbox order matches the order of Facilities.ALL
         facilityCheckBoxes = Arrays.asList(
@@ -267,19 +275,20 @@ public class RegisterActivity extends AppCompatActivity {
         String confirm = textOf(inputConfirm);
         String type = getSelectedType();
 
-        boolean valid = true;
+        // The first field with a problem; the form scrolls to it
+        View firstError = null;
 
         if (name.length() < 3) {
             layoutName.setError(getString(R.string.error_name));
-            valid = false;
+            firstError = layoutName;
         }
         if (!isEditMode && !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
             layoutEmail.setError(getString(R.string.error_email));
-            valid = false;
+            if (firstError == null) firstError = layoutEmail;
         }
         if (!phone.matches("08\\d{8,11}")) {
             layoutPhone.setError(getString(R.string.error_phone));
-            valid = false;
+            if (firstError == null) firstError = layoutPhone;
         }
 
         // Password is required on sign up; in edit mode it is only checked when filled in
@@ -287,26 +296,27 @@ public class RegisterActivity extends AppCompatActivity {
         if (passwordRequired) {
             if (password.length() < 6) {
                 layoutPassword.setError(getString(R.string.error_password));
-                valid = false;
+                if (firstError == null) firstError = layoutPassword;
             } else if (!password.equals(confirm)) {
                 layoutConfirm.setError(getString(R.string.error_password_match));
-                valid = false;
+                if (firstError == null) firstError = layoutConfirm;
             }
         }
 
         if (spinnerCity.getSelectedItemPosition() == 0) {
             tvCityError.setVisibility(View.VISIBLE);
-            valid = false;
+            if (firstError == null) firstError = spinnerCity;
         }
         if (type == null) {
             tvTypeError.setVisibility(View.VISIBLE);
-            valid = false;
+            if (firstError == null) firstError = tvTypeError;
         }
         if (!isEditMode && !cbAgree.isChecked()) {
-            Toast.makeText(this, R.string.error_terms, Toast.LENGTH_SHORT).show();
-            valid = false;
+            tvAgreeError.setVisibility(View.VISIBLE);
+            if (firstError == null) firstError = cbAgree;
         }
-        if (!valid) {
+        if (firstError != null) {
+            scrollTo(firstError);
             return;
         }
 
@@ -358,5 +368,17 @@ public class RegisterActivity extends AppCompatActivity {
             }
             @Override public void afterTextChanged(Editable s) { }
         });
+    }
+
+    /** Scrolls the form so the given field is near the top of the screen. */
+    private void scrollTo(View field) {
+        int top = 0;
+        View view = field;
+        while (view != null && view != scrollForm) {
+            top += view.getTop();
+            view = view.getParent() instanceof View ? (View) view.getParent() : null;
+        }
+        int margin = Math.round(32 * getResources().getDisplayMetrics().density);
+        scrollForm.smoothScrollTo(0, Math.max(0, top - margin));
     }
 }

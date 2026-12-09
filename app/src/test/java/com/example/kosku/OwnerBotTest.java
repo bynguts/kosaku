@@ -43,4 +43,15 @@ public class OwnerBotTest {
         // "which" contains "hi" but is not a greeting
         assertTrue(OwnerBot.reply(kos(), "which bus goes there").contains("081234567890"));
     }
+
+    @Test
+    public void shortKeywordsDoNotMatchInsideOtherWords() {
+        // "card" starts with "car" but is about paying, not parking
+        assertTrue(OwnerBot.reply(kos(), "Can I pay by card?").contains("bank transfer"));
+        // "petrol" starts with "pet" but is not about pets
+        assertTrue(OwnerBot.reply(kos(), "is there a petrol station").contains("081234567890"));
+        assertTrue(OwnerBot.reply(kos(), "Where can I park my car?").startsWith("There"));
+        // A question about the amount gets the price, not the payment methods
+        assertTrue(OwnerBot.reply(kos(), "What's the monthly payment?").startsWith("The rent is"));
+    }
 }

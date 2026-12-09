@@ -98,6 +98,11 @@ public class ReviewFormActivity extends AppCompatActivity {
             return;
         }
 
+        if (!db.canReview(user.getId(), kos.getId())) {
+            finish(); // posted already (double tap) or no longer allowed
+            return;
+        }
+        findViewById(R.id.btnSubmitReview).setEnabled(false);
         Review review = new Review();
         review.setKosId(kos.getId());
         review.setUserId(user.getId());
@@ -109,6 +114,7 @@ public class ReviewFormActivity extends AppCompatActivity {
         review.setRating(Review.overallOf(cleanliness, safety, comfort, value));
         review.setComment(comment);
         if (db.addReview(review) == -1) {
+            findViewById(R.id.btnSubmitReview).setEnabled(true);
             Toast.makeText(this, R.string.error_generic, Toast.LENGTH_SHORT).show();
             return;
         }
